@@ -9,7 +9,7 @@
 - **Status:** open
 - **Blocks:** push, release flow
 - **Who answers:** the user
-- **Proposed answer:** the local repository currently uses `master`; no remote exists.
+- **Proposed answer:** the main branch is `master`, the default (user, 2026-12-04: commit on the default branch); no remote exists.
 
 ## Q-018 · Are the terms in CONTEXT.md right, and is there other material to read?
 - **Status:** open
