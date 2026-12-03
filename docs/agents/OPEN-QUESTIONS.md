@@ -10,24 +10,24 @@
 
 ## Index
 ### [Gameplay](questions/gameplay.md)
-- Q-004 · How does a game run from start to winner, and which screens exist? · _deferred_
-- Q-005 · How do players join, do they need an account, and do they play alone or in teams? · _deferred_
-- Q-006 · How many players per game and games at once must work? · _deferred_
-- Q-007 · Which question types exist, and how do scoring, rounds and tie-breakers work? · _deferred_
-- Q-008 · How does latency compensation work, and what happens on disconnect or late join? · _deferred_
+- Q-004 · How does a game run from start to winner, and which screens exist? · _answered_
+- Q-005 · How do players join, do they need an account, and do they play alone or in teams? · _investigating_
+- Q-006 · How many players per game and games at once must work? · _investigating_
+- Q-007 · Which question types exist, and how do scoring, rounds and tie-breakers work? · _investigating_
+- Q-008 · How does latency compensation work, and what happens on disconnect or late join? · _investigating_
 
 ### [Product](questions/product.md)
-- Q-001 · What are the requirements, and what must the first version do?
-- Q-002 · Which features that Kahoot charges for must PingPint include?
+- Q-001 · What are the requirements, and what must the first version do? · _answered_
+- Q-002 · Which features that Kahoot charges for must PingPint include? · _investigating_
 - Q-003 · Is there a business model (free, per venue, per event)?
 - Q-009 · Who writes quizzes, and is there a shared library, import or AI generation? · _investigating_
-- Q-010 · What is saved after a game, and are there bar features such as prizes or sponsors? · _deferred_
+- Q-010 · What is saved after a game, and are there bar features such as prizes or sponsors? · _investigating_
 - Q-011 · What are the branding, colors, fonts and mood? · _deferred_
 
 ### [Technology](questions/technology.md)
 - Q-012 · Where is PingPint hosted, and what is the monthly budget?
 - Q-013 · Which personal data and age rules apply? · _deferred_
-- Q-014 · TypeScript or JavaScript, which server and real-time libraries, test tools and folder layout?
+- Q-014 · TypeScript or JavaScript, which server and real-time libraries, test tools and folder layout? · _investigating_
 - Q-015 · How do we screenshot the app?
 
 ### [Workflow](questions/workflow.md)

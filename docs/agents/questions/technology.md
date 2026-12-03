@@ -12,9 +12,10 @@
 - **Who answers:** the user
 
 ## Q-014 · TypeScript or JavaScript, which server and real-time libraries, test tools and folder layout?
-- **Status:** open
+- **Status:** investigating
 - **Blocks:** the first code
 - **Who answers:** the user
+- **Proposed answer:** `docs/REQUIREMENTS.md` requires WebSocket with a fallback. Language, libraries, test tools and layout are open.
 
 ## Q-015 · How do we screenshot the app?
 - **Status:** open

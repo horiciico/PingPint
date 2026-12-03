@@ -17,6 +17,7 @@ non-fast-forward or on uncommitted changes you did not make.
 | You rely on an entry | the entry, or its topic file under `docs/agents/<kind>/` |
 | Structural work | `docs/agents/ARCHITECTURE.md` |
 | Old code or a past decision needs explaining | `docs/agents/DECISIONS-SUPERSEDED.md`, `PATTERNS-SUPERSEDED.md` (never obeyed) |
+| Planning or building any feature | `docs/REQUIREMENTS.md` |
 | UI work | `docs/design/DESIGN.md`, `docs/design/registry.yaml` |
 
 **Flow:** a change to more than a few lines, or one with a design choice, starts with
@@ -93,12 +94,13 @@ python3 -X utf8 docs/agents/tools/ledger-lint.py   # check the ledger; add --fix
 On Windows, keep `-X utf8` on the lint command.
 
 ## 3. Layout
+- `docs/REQUIREMENTS.md`: the project requirements.
 - `docs/agents/`: knowledge ledger, architecture and lint tool.
 - `docs/design/`: design rules, screen registry, mocks and screenshots.
 - `.claude/`: the plan and build skills, planner and builder agents.
 
 ## 4. Rules for this repo
-No repo-specific rules yet.
+- The project follows `docs/REQUIREMENTS.md` (in Romanian). Every plan names the requirements it covers.
 
 ## 5. Release
 Not defined yet (Q-012, Q-017). Nothing is pushed or deployed without the user's go.
@@ -107,3 +109,4 @@ Not defined yet (Q-012, Q-017). Nothing is pushed or deployed without the user's
 - Tests, build and type-check pass, once their commands exist (Q-014).
 - Screenshots of every changed screen, light and dark, compared with DESIGN.md (command: Q-015).
 - New practices recorded as candidate patterns; open points recorded as Q- entries.
+- The whole project is done only when the Definition of Done in `docs/REQUIREMENTS.md` is met.

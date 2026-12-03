@@ -1,15 +1,16 @@
 # Open questions: product
 
 ## Q-001 · What are the requirements, and what must the first version do?
-- **Status:** open
+- **Status:** answered 2026-12-04
 - **Blocks:** all feature planning
 - **Who answers:** the user
-- **Proposed answer:** the user said they will upload a requirements list.
+- **Answer:** `docs/REQUIREMENTS.md`: the first version covers the must requirements and the Definition of Done.
 
 ## Q-002 · Which features that Kahoot charges for must PingPint include?
-- **Status:** open
+- **Status:** investigating
 - **Blocks:** feature scope
 - **Who answers:** the user
+- **Proposed answer:** `docs/REQUIREMENTS.md` names no paid Kahoot feature. It criticises monthly cost, player limits and crashes in a full room.
 
 ## Q-003 · Is there a business model (free, per venue, per event)?
 - **Status:** open
@@ -20,13 +21,13 @@
 - **Status:** investigating
 - **Blocks:** quiz editor, data model
 - **Who answers:** the user
-- **Proposed answer:** platform users write their own quizzes (the user answered "the user").
+- **Proposed answer:** platform users write their own quizzes; `docs/REQUIREMENTS.md` requires an editor and CSV import. A shared library and AI generation are not listed.
 
 ## Q-010 · What is saved after a game, and are there bar features such as prizes or sponsors?
-- **Status:** deferred
+- **Status:** investigating
 - **Blocks:** data model, leaderboards
 - **Who answers:** the user
-- **Proposed answer:** the user will decide later; bar features are probably not needed.
+- **Proposed answer:** `docs/REQUIREMENTS.md` requires event history, per-question statistics and exportable final results. Bar features are not listed.
 
 ## Q-011 · What are the branding, colors, fonts and mood?
 - **Status:** deferred
