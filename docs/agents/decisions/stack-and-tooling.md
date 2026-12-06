@@ -53,3 +53,12 @@
 - **Rejected:** pnpm
 - **Evidence:** user answer to the project-structure plan, 2026-12-06; Node version assumed from the installed one (not stated by the user)
 - **Source:** user · confidence high
+
+## D-021 · React Router for page navigation
+- **Status:** approved
+- **Date:** 2026-12-06
+- **Rule:** The web app uses React Router for its pages. The pages and addresses are listed in ARCHITECTURE.md.
+- **Why:** The user asked for a navigable set of pages as the project skeleton.
+- **Rejected:** none discussed
+- **Evidence:** user answers in the chat, 2026-12-06 ("yes, put it on the same branch" after the proposed page list)
+- **Source:** user · confidence high

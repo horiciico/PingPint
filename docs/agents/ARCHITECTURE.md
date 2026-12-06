@@ -6,7 +6,7 @@
 <!-- graffino-agentic:end -->
 
 ## Overview
-A runnable skeleton exists: health routes, a Socket.IO connection and a placeholder page. No game logic yet. Decisions: D-001, D-003, D-012 to D-015, D-019.
+A runnable skeleton exists: health routes, a Socket.IO connection and navigable placeholder pages. No game logic yet. Decisions: D-001, D-003, D-012 to D-015, D-019, D-021.
 
 ```text
 browser: React + Vite app  <-- WebSocket (Socket.IO) -->  cloud: Node.js server (Fastify)  -->  PostgreSQL (via Prisma)
@@ -19,6 +19,22 @@ browser: React + Vite app  <-- WebSocket (Socket.IO) -->  cloud: Node.js server 
 | Backend | `apps/server` | game and platform logic | frontend, database |
 | Database | PostgreSQL container `db` (Prisma schema in `apps/server/prisma`, no models yet) | stored data | backend |
 | Shared code | `packages/shared` | types used by both | frontend, backend |
+
+### Web pages
+Placeholder pages: a heading and a line on what the page is for. They carry no design and no `DS-` entry; each gets one when its mock is confirmed. Routes are in `apps/web/src/routes.tsx`, the sitemap in `apps/web/src/navLinks.ts`.
+
+| Address | Page | For |
+|---|---|---|
+| `/` | Home | enter a game code and a name |
+| `/play/:code` | Player game | the player's phone during a game |
+| `/login`, `/register` | Log in, Create account | anyone can host (D-017) |
+| `/host` | Host dashboard | my quizzes and past events |
+| `/host/quizzes/:id` | Quiz editor | rounds, questions, CSV import |
+| `/host/games/:id` | Host game control | code and QR, running the questions |
+| `/display/:code` | Projection screen | live leaderboard for the projector |
+| `/host/events/:id` | Event results | results, history, statistics |
+| `/admin` | Admin | administration |
+| anything else | Page not found | |
 
 ## Data flow
 States: lobby, question, results, leaderboard, final (D-008). Time is decided by the server (D-006). Details are open (Q-008).

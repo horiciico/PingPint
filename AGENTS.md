@@ -84,12 +84,13 @@ It is a faculty project that may become a product.
 Its aims: fair speed scoring on bad Wi-Fi (D-002) and features Kahoot charges for (Q-002).
 
 ## 2. Stack and commands
-TypeScript everywhere: React + Vite frontend, Node.js backend with Fastify and Socket.IO, PostgreSQL with Prisma, Vitest, Cypress (D-001, D-012 to D-016). npm workspaces on Node 24; all code runs in Docker (D-019, D-020).
+TypeScript everywhere: React + Vite + React Router frontend, Node.js backend with Fastify and Socket.IO, PostgreSQL with Prisma, Vitest, Cypress (D-001, D-012 to D-016, D-021). npm workspaces on Node 24; all code runs in Docker (D-019, D-020).
 
 ```bash
 cp .env.example .env                                  # first time only
 docker compose up --build                             # dev: db, server :3000, web :5173
-docker compose run --rm server npm test               # all tests (Compose starts the db)
+docker compose run --rm server npm test               # server and shared tests (Compose starts the db)
+docker compose run --rm web npm test                  # web tests (page routes)
 docker compose -f docker-compose.prod.yml up --build  # production images: site :8080, server :3000
 # type-check and lint: not set up yet (Q-021)
 # screenshot: Cypress (D-016); not set up yet
@@ -112,7 +113,7 @@ On Windows, keep `-X utf8` on the lint command.
 Production runs the same Docker setup (D-019). Hosting and release steps are open (Q-012, Q-017). Nothing is pushed or deployed without the user's go.
 
 ## 6. Definition of done
-- `docker compose run --rm server npm test` passes.
+- `docker compose run --rm server npm test` and `docker compose run --rm web npm test` pass.
 - `docker compose -f docker-compose.prod.yml build` passes.
 - Type-check and lint: once they are set up (Q-021).
 - Screenshots of every changed screen, light and dark, compared with DESIGN.md (Cypress, D-016; not set up yet).

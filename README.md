@@ -6,9 +6,11 @@ A web platform for live quiz games in bars and at events, similar to Kahoot. The
 
 | Path | What |
 |---|---|
-| `apps/web` | React + Vite frontend (TypeScript) |
+| `apps/web` | React + Vite frontend with React Router (TypeScript) |
 | `apps/server` | Node.js backend: Fastify, Socket.IO, Prisma + PostgreSQL (TypeScript) |
 | `packages/shared` | types and constants used by both |
+
+The web app has placeholder pages you can click through; the list is in `docs/agents/ARCHITECTURE.md`. They are unstyled: real screens are designed and confirmed first (`docs/design/DESIGN.md`).
 
 Everything runs in Docker, in development and in production. Nothing needs to be installed on your computer except Docker.
 
@@ -26,7 +28,8 @@ docker compose up --build         # database, server and web app
 Source changes in `apps/web/src`, `apps/server/src` and `packages/shared/src` reload automatically. Changes to `package.json`, config files or the Prisma schema need `docker compose up --build`. The server reads the built `packages/shared`, so rebuild after changing it.
 
 ```bash
-docker compose run --rm server npm test    # all tests; Compose starts the database
+docker compose run --rm server npm test    # server and shared tests; Compose starts the database
+docker compose run --rm web npm test       # web tests (page routes)
 docker compose down                        # stop; add -v to also delete the database
 ```
 
