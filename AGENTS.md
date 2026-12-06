@@ -84,16 +84,23 @@ It is a faculty project that may become a product.
 Its aims: fair speed scoring on bad Wi-Fi (D-002) and features Kahoot charges for (Q-002).
 
 ## 2. Stack and commands
-TypeScript everywhere: React + Vite frontend, Node.js backend with Fastify and Socket.IO, PostgreSQL with Prisma, Vitest, Cypress (D-001, D-012 to D-016). No code yet.
+TypeScript everywhere: React + Vite + React Router frontend, Node.js backend with Fastify and Socket.IO, PostgreSQL with Prisma, Vitest, Cypress (D-001, D-012 to D-016, D-021). npm workspaces on Node 24; all code runs in Docker (D-019, D-020).
 
 ```bash
-# install, build, run, test, lint, type-check: not run: no code yet
-# screenshot: Cypress (D-016); not run: no app yet
+cp .env.example .env                                  # first time only
+docker compose up --build                             # dev: db, server :3000, web :5173
+docker compose run --rm server npm test               # server and shared tests (Compose starts the db)
+docker compose run --rm web npm test                  # web tests (page routes)
+docker compose -f docker-compose.prod.yml up --build  # production images: site :8080, server :3000
+# type-check and lint: not set up yet (Q-021)
+# screenshot: Cypress (D-016); not set up yet
 python3 -X utf8 docs/agents/tools/ledger-lint.py   # check the ledger; add --fix to rebuild indexes
 ```
 On Windows, keep `-X utf8` on the lint command.
 
 ## 3. Layout
+- `apps/web`, `apps/server`, `packages/shared`: the code (D-014).
+- `docker-compose.yml`, `docker-compose.prod.yml`: development and production-image stacks.
 - `docs/REQUIREMENTS.md`: the project requirements.
 - `docs/agents/`: knowledge ledger, architecture and lint tool.
 - `docs/design/`: design rules, screen registry, mocks and screenshots.
@@ -103,10 +110,12 @@ On Windows, keep `-X utf8` on the lint command.
 - The project follows `docs/REQUIREMENTS.md` (in Romanian). Every plan names the requirements it covers.
 
 ## 5. Release
-Not defined yet (Q-012, Q-017). Nothing is pushed or deployed without the user's go.
+Production runs the same Docker setup (D-019). Hosting and release steps are open (Q-012, Q-017). Nothing is pushed or deployed without the user's go.
 
 ## 6. Definition of done
-- Tests, build and type-check pass, once their commands exist.
-- Screenshots of every changed screen, light and dark, compared with DESIGN.md (Cypress, D-016).
+- `docker compose run --rm server npm test` and `docker compose run --rm web npm test` pass.
+- `docker compose -f docker-compose.prod.yml build` passes.
+- Type-check and lint: once they are set up (Q-021).
+- Screenshots of every changed screen, light and dark, compared with DESIGN.md (Cypress, D-016; not set up yet).
 - New practices recorded as candidate patterns; open points recorded as Q- entries.
 - The whole project is done only when the Definition of Done in `docs/REQUIREMENTS.md` is met.

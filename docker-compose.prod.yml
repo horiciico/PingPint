@@ -1,0 +1,38 @@
+# Production images, run locally to prove that production behaves like development.
+# Start with: docker compose -f docker-compose.prod.yml up --build
+# Site on http://localhost:8080, server on http://localhost:3000.
+name: pingpint-prod
+
+services:
+  db:
+    extends:
+      file: docker-compose.yml
+      service: db
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  server:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+      target: prod
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      HOST: 0.0.0.0
+      PORT: "3000"
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: prod
+    ports:
+      - "8080:80"
+
+volumes:
+  db-data:

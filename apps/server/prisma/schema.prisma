@@ -1,0 +1,10 @@
+// Prisma schema. No data models yet: they are added when the data model is designed.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
