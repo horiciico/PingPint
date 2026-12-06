@@ -26,6 +26,8 @@
 - D-013 · Fastify, Socket.IO, Vitest
 - D-014 · One repository, three packages
 - D-016 · Cypress for browser tests and screenshots
+- D-019 · All code runs in Docker, in development and in production
+- D-020 · npm workspaces on Node 24
 
 ### [Timing and scoring](decisions/timing-and-scoring.md)
 - D-002 · A slow connection must not cost the fast-answer bonus
