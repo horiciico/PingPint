@@ -4,7 +4,7 @@
 - **Status:** open
 - **Blocks:** deployment
 - **Who answers:** the user
-- **Proposed answer:** candidates the user named: AWS, Render, Oracle Cloud, Azure.
+- **Proposed answer:** candidates the user named: AWS, Render, Oracle Cloud, Azure. The host must run Docker containers (D-019).
 
 ## Q-013 · Which personal data and age rules apply?
 - **Status:** deferred
@@ -22,4 +22,4 @@
 - **Status:** answered 2026-12-06
 - **Blocks:** design checks in the definition of done
 - **Who answers:** the user
-- **Answer:** Cypress (D-016). The exact screenshot command is written into AGENTS.md when the app exists.
+- **Answer:** Cypress (D-016). The user wants Cypress set up only when there is something to test; the exact command is written into AGENTS.md then.

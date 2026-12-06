@@ -22,3 +22,9 @@
 - **Blocks:** the Definition of Done in `docs/REQUIREMENTS.md`
 - **Who answers:** the user
 - **Proposed answer:** none yet. Needed: date, venue, organizer, host, expected players, question types used.
+
+## Q-021 · Which linting, formatting and type-check tools do we use?
+- **Status:** deferred
+- **Blocks:** the type-check and lint checks in the definition of done
+- **Who answers:** the user
+- **Proposed answer:** the user said these come "a little later" (2026-12-06). Agent suggestion, not confirmed: ESLint and Prettier, plus `tsc --noEmit`.
