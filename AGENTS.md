@@ -84,11 +84,11 @@ It is a faculty project that may become a product.
 Its aims: fair speed scoring on bad Wi-Fi (D-002) and features Kahoot charges for (Q-002).
 
 ## 2. Stack and commands
-React + Vite frontend, Node.js backend, PostgreSQL with Prisma (D-001). No code yet.
+TypeScript everywhere: React + Vite frontend, Node.js backend with Fastify and Socket.IO, PostgreSQL with Prisma, Vitest, Cypress (D-001, D-012 to D-016). No code yet.
 
 ```bash
-# install, build, run, test, lint, type-check: not run: no code yet (Q-014)
-# screenshot: not run: no app yet (Q-015)
+# install, build, run, test, lint, type-check: not run: no code yet
+# screenshot: Cypress (D-016); not run: no app yet
 python3 -X utf8 docs/agents/tools/ledger-lint.py   # check the ledger; add --fix to rebuild indexes
 ```
 On Windows, keep `-X utf8` on the lint command.
@@ -106,7 +106,7 @@ On Windows, keep `-X utf8` on the lint command.
 Not defined yet (Q-012, Q-017). Nothing is pushed or deployed without the user's go.
 
 ## 6. Definition of done
-- Tests, build and type-check pass, once their commands exist (Q-014).
-- Screenshots of every changed screen, light and dark, compared with DESIGN.md (command: Q-015).
+- Tests, build and type-check pass, once their commands exist.
+- Screenshots of every changed screen, light and dark, compared with DESIGN.md (Cypress, D-016).
 - New practices recorded as candidate patterns; open points recorded as Q- entries.
 - The whole project is done only when the Definition of Done in `docs/REQUIREMENTS.md` is met.

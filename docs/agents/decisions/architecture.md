@@ -1,0 +1,55 @@
+# Decisions: architecture
+
+## D-001 · Stack: React + Vite, Node.js, PostgreSQL + Prisma
+- **Status:** approved
+- **Date:** 2026-12-04
+- **Rule:** Build the frontend with React and Vite, the backend with Node.js, the database with PostgreSQL and Prisma.
+- **Why:** The user named this stack, with average web development experience.
+- **Rejected:** none discussed
+- **Evidence:** user's answers in the setup chat, 2026-12-04
+- **Source:** user · confidence high
+
+## D-003 · Cloud server that tolerates poor connections
+- **Status:** approved
+- **Date:** 2026-12-04
+- **Rule:** The server runs in the cloud. A game tolerates slow or dropping connections. A game with no internet at all is not required.
+- **Why:** Venue connectivity can be poor.
+- **Rejected:** a local server in the venue for fully offline games; offline mode in later stages
+- **Evidence:** user's answers in the setup chat, 2026-12-04
+- **Source:** user · confidence high
+
+## D-007 · WebSocket with a fallback
+- **Status:** approved
+- **Date:** 2026-12-06
+- **Rule:** Live communication uses WebSocket with a fallback transport.
+- **Why:** Venue networks are unreliable and some block WebSocket.
+- **Rejected:** plain polling only
+- **Evidence:** user approval in the chat, 2026-12-06; `docs/REQUIREMENTS.md` (Cerințe tehnice)
+- **Source:** user · confidence high
+
+## D-008 · Server-controlled game states
+- **Status:** approved
+- **Date:** 2026-12-06
+- **Rule:** The server owns the game state machine: lobby, question, results, leaderboard, final. Transitions are validated. Every invalid transition has a test.
+- **Why:** Clients must not be able to move a game into a wrong state.
+- **Rejected:** state held by the host's browser
+- **Evidence:** user approval in the chat, 2026-12-06; `docs/REQUIREMENTS.md` (Cerințe tehnice)
+- **Source:** user · confidence high
+
+## D-011 · State recovers from the server
+- **Status:** approved
+- **Date:** 2026-12-06
+- **Rule:** Host and player screens recover their state from the server after a refresh or a reconnect.
+- **Why:** A lost connection must not break the game.
+- **Rejected:** state kept only in the browser
+- **Evidence:** user approval in the chat, 2026-12-06; `docs/REQUIREMENTS.md` (Cerințe funcționale, Cerințe tehnice)
+- **Source:** user · confidence high
+
+## D-015 · Game state in memory, saved to PostgreSQL
+- **Status:** approved
+- **Date:** 2026-12-06
+- **Rule:** A running game's state is held in server memory and saved to PostgreSQL.
+- **Why:** One process is enough for 100 players.
+- **Rejected:** state only in the database
+- **Evidence:** user answer "yes" to the Q-014 recommendation, 2026-12-06
+- **Source:** user · confidence high

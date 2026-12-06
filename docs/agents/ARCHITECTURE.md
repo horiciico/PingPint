@@ -6,30 +6,31 @@
 <!-- graffino-agentic:end -->
 
 ## Overview
-No code exists yet. This page shows only what is decided (D-001, D-003).
+No code exists yet. This page shows only what is decided (D-001, D-003, D-012 to D-015).
 
 ```text
-browser: React + Vite app  <-- internet -->  cloud: Node.js server  -->  PostgreSQL (via Prisma)
+browser: React + Vite app  <-- WebSocket (Socket.IO) -->  cloud: Node.js server (Fastify)  -->  PostgreSQL (via Prisma)
 ```
 
 ## Parts
 | Part | Path | Responsibility | Talks to |
 |---|---|---|---|
-| Frontend | not created | UI for player, host and admin | backend |
-| Backend | not created | game and platform logic | frontend, database |
+| Frontend | `apps/web` (not created) | UI for player, host and admin | backend |
+| Backend | `apps/server` (not created) | game and platform logic | frontend, database |
 | Database | not created | stored data | backend |
+| Shared code | `packages/shared` (not created) | types used by both | frontend, backend |
 
 ## Data flow
-Not defined yet (Q-004, Q-008).
+States: lobby, question, results, leaderboard, final (D-008). Time is decided by the server (D-006). Details are open (Q-008).
 
 ## State and storage
-Not defined yet (Q-010).
+A running game's state lives in server memory and is saved to PostgreSQL (D-015). What else is saved is open (Q-010).
 
 ## Configuration
 None yet.
 
 ## Build, deploy, runtime
-Not defined yet (Q-012, Q-014).
+Not defined yet (Q-012).
 
 ## Boundaries
-Roles: player, host, admin (D-005). Personal data rules are open (Q-013).
+Roles: player, host, admin (D-005). Players join without an account (D-017). Personal data rules are open (Q-013).

@@ -11,10 +11,11 @@
 ## Index
 ### [Gameplay](questions/gameplay.md)
 - Q-004 · How does a game run from start to winner, and which screens exist? · _answered_
-- Q-005 · How do players join, do they need an account, and do they play alone or in teams? · _investigating_
-- Q-006 · How many players per game and games at once must work? · _investigating_
-- Q-007 · Which question types exist, and how do scoring, rounds and tie-breakers work? · _investigating_
+- Q-005 · How do players join, do they need an account, and do they play alone or in teams? · _answered_
+- Q-006 · How many players per game and games at once must work? · _deferred_
+- Q-007 · Which question types exist, and how do scoring, rounds and tie-breakers work? · _deferred_
 - Q-008 · How does latency compensation work, and what happens on disconnect or late join? · _investigating_
+- Q-019 · Is an event the same as a game?
 
 ### [Product](questions/product.md)
 - Q-001 · What are the requirements, and what must the first version do? · _answered_
@@ -27,12 +28,13 @@
 ### [Technology](questions/technology.md)
 - Q-012 · Where is PingPint hosted, and what is the monthly budget?
 - Q-013 · Which personal data and age rules apply? · _deferred_
-- Q-014 · TypeScript or JavaScript, which server and real-time libraries, test tools and folder layout? · _investigating_
-- Q-015 · How do we screenshot the app?
+- Q-014 · TypeScript or JavaScript, which server and real-time libraries, test tools and folder layout? · _answered_
+- Q-015 · How do we screenshot the app? · _answered_
 
 ### [Workflow](questions/workflow.md)
-- Q-016 · Is there a deadline, how much time per week, and who else works on this?
+- Q-016 · Is there a deadline, how much time per week, and who else works on this? · _answered_
 - Q-017 · Which Git host is used, is the main branch master or main, and how are releases made?
 - Q-018 · Are the terms in CONTEXT.md right, and is there other material to read?
+- Q-020 · Where, when and with whom is the real event, and who is the host to interview?
 
 ---

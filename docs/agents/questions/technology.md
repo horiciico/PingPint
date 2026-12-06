@@ -12,12 +12,14 @@
 - **Who answers:** the user
 
 ## Q-014 · TypeScript or JavaScript, which server and real-time libraries, test tools and folder layout?
-- **Status:** investigating
+- **Status:** answered 2026-12-06
 - **Blocks:** the first code
 - **Who answers:** the user
 - **Proposed answer:** `docs/REQUIREMENTS.md` requires WebSocket with a fallback. Language, libraries, test tools and layout are open.
+- **Answer:** TypeScript on frontend and backend; Fastify, Socket.IO, Vitest, a workspace with apps/web, apps/server, packages/shared; game state in memory, saved to PostgreSQL (D-012 to D-015).
 
 ## Q-015 · How do we screenshot the app?
-- **Status:** open
+- **Status:** answered 2026-12-06
 - **Blocks:** design checks in the definition of done
 - **Who answers:** the user
+- **Answer:** Cypress (D-016). The exact screenshot command is written into AGENTS.md when the app exists.
