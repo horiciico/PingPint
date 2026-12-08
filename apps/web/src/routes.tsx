@@ -1,11 +1,11 @@
 import type { RouteObject } from 'react-router'
 import { Layout } from './Layout'
+import { Home } from './pages/Home'
 import {
   Admin,
   EventResults,
   HostDashboard,
   HostGameControl,
-  Home,
   Login,
   NotFound,
   PlayerGame,

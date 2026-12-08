@@ -15,6 +15,9 @@
 - D-011 · State recovers from the server
 - D-015 · Game state in memory, saved to PostgreSQL
 
+### [Design](decisions/design.md)
+- D-022 · Visual style: dark-first, minimal, amber accent, left drawer navigation
+
 ### [Product](decisions/product.md)
 - D-004 · Romanian and English
 - D-005 · Three roles: player, host, admin

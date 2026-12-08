@@ -116,6 +116,6 @@ Production runs the same Docker setup (D-019). Hosting and release steps are ope
 - `docker compose run --rm server npm test` and `docker compose run --rm web npm test` pass.
 - `docker compose -f docker-compose.prod.yml build` passes.
 - Type-check and lint: once they are set up (Q-021).
-- Screenshots of every changed screen, light and dark, compared with DESIGN.md (Cypress, D-016; not set up yet).
+- Screenshots of every changed screen, light and dark, compared with DESIGN.md (Cypress, D-016; not set up yet: until then, headless Chrome on the running dev stack).
 - New practices recorded as candidate patterns; open points recorded as Q- entries.
 - The whole project is done only when the Definition of Done in `docs/REQUIREMENTS.md` is met.

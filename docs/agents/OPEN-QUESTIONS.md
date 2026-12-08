@@ -23,7 +23,7 @@
 - Q-003 · Is there a business model (free, per venue, per event)?
 - Q-009 · Who writes quizzes, and is there a shared library, import or AI generation? · _investigating_
 - Q-010 · What is saved after a game, and are there bar features such as prizes or sponsors? · _investigating_
-- Q-011 · What are the branding, colors, fonts and mood? · _deferred_
+- Q-011 · What are the branding, colors, fonts and mood? · _investigating_
 
 ### [Technology](questions/technology.md)
 - Q-012 · Where is PingPint hosted, and what is the monthly budget?
