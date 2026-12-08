@@ -13,7 +13,8 @@ function renderAt(path: string) {
 }
 
 describe('pages', () => {
-  it.each(navLinks)('$to shows the "$title" page', ({ to, title }) => {
+  // The home page has its own heading; see pages/Home.test.tsx.
+  it.each(navLinks.filter(({ to }) => to !== '/'))('$to shows the "$title" page', ({ to, title }) => {
     renderAt(to)
     expect(screen.getByRole('heading', { level: 1, name: title })).toBeTruthy()
   })
