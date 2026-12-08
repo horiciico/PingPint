@@ -36,6 +36,8 @@ Placeholder pages: a heading and a line on what the page is for. They carry no d
 | `/admin` | Admin | administration |
 | anything else | Page not found | |
 
+**Access (D-023):** `/`, `/play/:code`, `/display/:code`, `/login` and `/register` are public. `/host/*` needs a logged-in host or admin; `/admin/*` needs an admin. The web routes only decide what is shown; the server checks each protected request (`requireAuth`, `requireAdmin`).
+
 ## Data flow
 States: lobby, question, results, leaderboard, final (D-008). Time is decided by the server (D-006). Details are open (Q-008).
 
