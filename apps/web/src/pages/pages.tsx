@@ -14,24 +14,6 @@ export function PlayerGame() {
   )
 }
 
-export function Login() {
-  return (
-    <div className="plain">
-      <h1>Log in</h1>
-      <p>Log in to create and host games.</p>
-    </div>
-  )
-}
-
-export function Register() {
-  return (
-    <div className="plain">
-      <h1>Create account</h1>
-      <p>Anyone can create an account and host a game.</p>
-    </div>
-  )
-}
-
 export function HostDashboard() {
   return (
     <div className="plain">

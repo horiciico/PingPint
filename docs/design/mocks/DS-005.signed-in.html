@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PingPint — Signed in</title>
+<!-- DS-005 — DRAFT mock, awaiting approval. Tokens: tokens.css -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+.page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--sp-5); }
+.glow { position: absolute; inset: 0 0 auto 0; height: 560px; pointer-events: none; z-index: -1;
+  background: radial-gradient(60% 70% at 50% 0%, var(--accent-glow), transparent 70%); }
+.hero-title { font-size: var(--fs-display); font-weight: var(--fw-semibold); letter-spacing: var(--ls-display); line-height: 1.04; text-wrap: balance; }
+.hero-sub { font-size: var(--fs-large); color: var(--fg-2); max-width: var(--prose-max); line-height: 1.6; text-wrap: pretty; }
+.footer { padding: var(--sp-7) 0 var(--sp-6); color: var(--fg-3); font-size: var(--fs-small); display: flex; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap; }
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="btn btn-ghost btn-icon" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10"/></svg></button>
+  <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg></span>PingPint</a>
+  <div class="topbar-end">
+    <button class="btn btn-ghost btn-icon" data-theme-toggle aria-label="Switch light or dark theme"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg></button>
+    <span class="badge" title="ana@example.com">Ana</span>
+    <button class="btn btn-secondary">Log out</button>
+  </div>
+</header>
+
+<div class="nav-scrim" data-nav-close></div>
+<nav class="nav" id="nav" aria-label="Main">
+  <div class="nav-head">
+    <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg></span>PingPint</a>
+    <button class="btn btn-ghost btn-icon" data-nav-close aria-label="Close menu"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+  </div>
+  <a class="nav-link" href="#" aria-current="page"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.2 8 2.5l5.5 4.7V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5z"/></svg>Home</a>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg>Join a game</a>
+  <div class="nav-label">Host</div>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1.5"/><path d="M6 13.5h4"/></svg>Host dashboard</a>
+  <div class="nav-label">Account</div>
+  <span class="nav-link" style="cursor:default">Ana · ana@example.com</span>
+  <button class="nav-link" style="background:none;border:0;font:inherit;cursor:pointer;text-align:left">Log out</button>
+  <div class="nav-foot"><button class="nav-link" data-theme-toggle style="background:none;border:0;font:inherit;cursor:pointer;text-align:left"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg>Switch theme</button></div>
+</nav>
+
+<main class="page"><section style="padding:var(--sp-8) 0;display:grid;gap:var(--sp-3)">
+<h1 style="font-size:var(--fs-title1);letter-spacing:var(--ls-display)">Host dashboard</h1>
+<p class="muted">Your quizzes and your past events.</p>
+<p class="muted">Signed in: the top bar shows your name and "Log out". The menu shows the Host section; Admin only for admins; Log in and Create account are gone.</p>
+</section></main>
+<script src="mock.js"></script>
+</body>
+</html>
