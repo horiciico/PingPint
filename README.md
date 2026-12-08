@@ -37,6 +37,17 @@ Your `.env` needs `JWT_SECRET` (see `.env.example`). Database migrations are app
 
 ## Checks (the same ones CI runs)
 
+With Node 24 and Docker on your computer (no `npm install` needed):
+
+```bash
+npm test             # everything: lint, type check, tests with coverage, browser tests
+npm run test:open    # the same checks, then the browser tests in Playwright's window (or: npm test -- --open)
+```
+
+A table shows the state of each step. Full output is in `output/test-logs/`. In Playwright's window, wait a minute before running the whole set again: the login limit (10 a minute) otherwise fails the later logins. The `rate-limit` test is hidden until you tick its project, and blocks logins for a minute too.
+
+The commands behind it:
+
 ```bash
 docker compose -f docker-compose.ci.yml run --build --rm quality   # lint, type check, tests with 100% coverage
 docker compose -p pingpint-e2e --env-file e2e.env -f docker-compose.prod.yml -f docker-compose.e2e.yml run --build --rm e2e   # browser tests

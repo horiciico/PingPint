@@ -4,7 +4,7 @@ import { ADMIN, DISABLED, fillLogin, HOST, logIn, PASSWORD } from './accounts'
 test('a new host registers, stays signed in after a reload and logs out', async ({ page, context }) => {
   await page.goto('/register')
   await page.getByLabel('Name').fill('New Host')
-  await page.getByLabel('Email').fill('  New@E2E.invalid ')
+  await page.getByLabel('Email').fill(`  New-${Date.now()}@E2E.invalid `)
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
   await page.getByLabel('Confirm password').fill(PASSWORD)
   await page.getByRole('main').getByRole('button', { name: 'Create account' }).click()

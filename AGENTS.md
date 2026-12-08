@@ -95,6 +95,7 @@ docker compose -f docker-compose.prod.yml up --build  # production images: site 
 docker compose -f docker-compose.ci.yml run --build --rm quality  # lint, type check, 100% coverage
 docker compose -p pingpint-e2e --env-file e2e.env -f docker-compose.prod.yml -f docker-compose.e2e.yml run --build --rm e2e  # browser tests
 # screenshot: Playwright (D-024); no screenshot script yet
+npm test                                              # all checks with a status table; npm run test:open for Playwright's window
 python3 -X utf8 docs/agents/tools/ledger-lint.py   # check the ledger; add --fix to rebuild indexes
 ```
 On Windows, keep `-X utf8` on the lint command.

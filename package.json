@@ -9,7 +9,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "npm test --workspaces --if-present",
+    "test": "node scripts/test-runner.mjs",
+    "test:open": "node scripts/test-runner.mjs --open",
+    "test:runner": "node --test scripts/test-runner.test.mjs",
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test:coverage": "npm run test:coverage --workspaces --if-present"
