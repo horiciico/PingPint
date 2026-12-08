@@ -7,3 +7,15 @@ Unealta: Claude Code (prompt liber).
 Ce am cerut (pe scurt): să extragă stilul de pe linear.app (întunecat, minimalist, modern), valabil și pentru tema luminoasă, cu bara de navigare în stânga, ascunsă și deschisă cu un buton, apoi să propună 3 ecrane de start.
 Ce am primit: tokenuri de design pentru tema întunecată și cea luminoasă (accent chihlimbar), meniul lateral ascuns și 3 variante de ecran de start (A: intră direct în joc, B: două uși, C: previzualizarea produsului), ca machete HTML.
 Ce am făcut cu ea: am ales varianta B și am păstrat contrastul negru-portocaliu din tema întunecată; tema luminoasă mi s-a părut prea simplă și ștearsă, așa că am cerut mai multă culoare (crem cald, suprafețe cu nuanță de chihlimbar). Apoi am cerut aplicarea stilului în aplicație (meniu lateral, comutator de temă, pagina de start B, testele scrise înainte de cod) și am cerut un issue și un PR pe care să le revizuiesc înainte de merge.
+
+## 2026-12-08 · Autentificare și protejarea paginilor (issue #6)
+Unealta: Claude Code (întâi întrebări și plan, apoi implementare).
+Ce am cerut (pe scurt): să citească issue-ul #6 și să-mi spună întrebările și problemele înainte de plan, apoi să implementeze conturile pentru gazde, cu email și parolă, jucătorii rămânând fără cont. Am hotărât: token în cookie HttpOnly (aveam o scăpare în issue și am cerut corectarea), sesiune de 48 de ore, parolă de minimum 8 caractere cu o majusculă și o cifră, email fără diferență între litere mari și mici, limită la încercările de login și un mesaj prietenos la eroarea 429.
+Ce am primit: tabela de utilizatori și prima migrare, rutele de înregistrare, login, logout și profil, parole stocate ca hash, machete pentru paginile de login și creare cont, apoi formularele, paginile protejate pentru gazdă și admin și un meniu care se schimbă după cine e logat, toate cu teste.
+Ce am făcut cu ea: am aprobat machetele și am cerut în plus un câmp de confirmare a parolei, ca să nu poți continua dacă parolele nu sunt identice (a fost pus pe pagina de creare cont). Login-ul special de admin l-am lăsat pentru mai târziu.
+
+## 2026-12-08 · Hot reload în Docker
+Unealta: Claude Code (prompt liber).
+Ce am cerut (pe scurt): să modifice volumele Docker ca să am hot reload în dezvoltare.
+Ce am primit: codul din web și server se reîncărca deja; problema era la pachetul comun (`packages/shared`), unde trebuia să reconstruiesc imaginile după fiecare modificare. Acum web-ul și serverul îi citesc direct sursa în dezvoltare, iar `vite.config.ts` și migrările sunt și ele montate.
+Ce am făcut cu ea: am păstrat modificarea. Reconstruiesc imaginile doar când schimb dependențe, alte fișiere de configurare sau schema Prisma.
