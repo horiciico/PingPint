@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { routes } from './routes'
+import { admin, fakeApi } from './test/fakeApi'
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
@@ -11,6 +12,7 @@ function renderAt(path: string) {
 }
 
 beforeEach(() => {
+  fakeApi(admin)
   localStorage.clear()
   delete document.documentElement.dataset.theme
 })
@@ -51,10 +53,10 @@ describe('left navigation drawer', () => {
     expect(menuButton().getAttribute('aria-expanded')).toBe('false')
   })
 
-  it('choosing a page closes it', () => {
+  it('choosing a page closes it', async () => {
     const router = renderAt('/')
     fireEvent.click(menuButton())
-    fireEvent.click(within(screen.getByRole('navigation')).getByRole('link', { name: 'Admin' }))
+    fireEvent.click(await within(screen.getByRole('navigation')).findByRole('link', { name: 'Admin' }))
     expect(router.state.location.pathname).toBe('/admin')
     expect(menuButton().getAttribute('aria-expanded')).toBe('false')
   })

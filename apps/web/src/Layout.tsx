@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { useAuth } from './auth/context'
 import { Icon } from './Icon'
 import { navLinks } from './navLinks'
 import { useTheme } from './theme'
-
-const groups = [...new Set(navLinks.map((l) => l.group))]
 
 function Brand() {
   return (
@@ -20,6 +19,9 @@ function Brand() {
 export function Layout() {
   const [open, setOpen] = useState(false)
   const [, toggleTheme] = useTheme()
+  const { user, isLoading, logout } = useAuth()
+  const navigate = useNavigate()
+  const [logoutFailed, setLogoutFailed] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
   const nav = useRef<HTMLElement>(null)
   const wasOpen = useRef(false)
@@ -36,6 +38,23 @@ export function Layout() {
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [open])
+
+  async function signOut() {
+    setOpen(false)
+    setLogoutFailed(false)
+    // Leave first, so a protected page does not send us to the login screen.
+    await navigate('/')
+    await logout().catch(() => setLogoutFailed(true))
+  }
+
+  // What this person may see. While we do not know yet, only the public pages.
+  const links = navLinks.filter(({ group }) => {
+    if (group === 'Host') return user !== null
+    if (group === 'Platform') return user?.role === 'ADMIN'
+    if (group === 'Account') return !isLoading && !user
+    return true
+  })
+  const groups = [...new Set(links.map((l) => l.group))]
 
   const themeButton = (
     <button type="button" className="btn btn-ghost btn-icon" aria-label="Switch light or dark theme" onClick={toggleTheme}>
@@ -60,12 +79,26 @@ export function Layout() {
         <Brand />
         <div className="topbar-end">
           {themeButton}
-          <Link className="btn btn-ghost" to="/login">
-            Log in
-          </Link>
-          <Link className="btn btn-secondary" to="/register">
-            Create account
-          </Link>
+          {user && (
+            <>
+              <span className="badge" title={user.email}>
+                <span className="user-name">{user.name}</span>
+              </span>
+              <button type="button" className="btn btn-secondary" onClick={signOut}>
+                Log out
+              </button>
+            </>
+          )}
+          {!user && !isLoading && (
+            <>
+              <Link className="btn btn-ghost" to="/login">
+                Log in
+              </Link>
+              <Link className="btn btn-secondary" to="/register">
+                Create account
+              </Link>
+            </>
+          )}
         </div>
       </header>
 
@@ -80,7 +113,7 @@ export function Layout() {
         {groups.map((group) => (
           <div key={group} className="nav-group">
             <div className="nav-label">{group}</div>
-            {navLinks
+            {links
               .filter((l) => l.group === group)
               .map(({ to, title, icon }) => (
                 <NavLink key={to} className="nav-link" to={to} end onClick={() => setOpen(false)}>
@@ -90,7 +123,26 @@ export function Layout() {
               ))}
           </div>
         ))}
+        {user && (
+          <div className="nav-group">
+            <div className="nav-label">Account</div>
+            <div className="nav-user">
+              {user.name}
+              <span>{user.email}</span>
+            </div>
+            <button type="button" className="nav-link" onClick={signOut}>
+              <Icon name="login" />
+              Log out
+            </button>
+          </div>
+        )}
       </nav>
+
+      {logoutFailed && (
+        <div className="alert banner" role="alert">
+          Couldn't log out. Check your connection and try again.
+        </div>
+      )}
 
       <main className="page">
         <Outlet />

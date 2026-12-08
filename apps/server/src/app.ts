@@ -1,14 +1,29 @@
+import cookie from '@fastify/cookie'
+import jwt from '@fastify/jwt'
+import rateLimit from '@fastify/rate-limit'
 import Fastify from 'fastify'
 import { Server } from 'socket.io'
+import { authRoutes } from './auth/routes.js'
+import { COOKIE_NAME } from './auth/session.js'
 
-export function buildApp({ logger = false }: { logger?: boolean } = {}) {
-  const app = Fastify({ logger })
+export function buildApp({
+  logger = false,
+  jwtSecret = process.env.JWT_SECRET,
+}: { logger?: boolean; jwtSecret?: string } = {}) {
+  if (!jwtSecret) throw new Error('JWT_SECRET is not set')
+  // One proxy (Vite or nginx) sits in front: take the client address from it.
+  const app = Fastify({ logger, trustProxy: (_address, hop) => hop === 0 })
   const io = new Server(app.server)
 
   // Closing Socket.IO also closes the HTTP server it is attached to.
   app.addHook('preClose', async () => {
     await io.close()
   })
+
+  app.register(cookie)
+  app.register(jwt, { secret: jwtSecret, cookie: { cookieName: COOKIE_NAME, signed: false } })
+  app.register(rateLimit, { global: false })
+  app.register(authRoutes, { prefix: '/api/auth' })
 
   app.get('/health', async () => ({ status: 'ok' }))
 
