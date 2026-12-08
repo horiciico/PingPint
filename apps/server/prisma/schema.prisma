@@ -1,4 +1,4 @@
-// Prisma schema. No data models yet: they are added when the data model is designed.
+// Prisma schema.
 
 generator client {
   provider = "prisma-client"
@@ -7,4 +7,21 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Role {
+  HOST
+  ADMIN
+}
+
+/// A host or admin account (D-023). Players have no account.
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(HOST)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
