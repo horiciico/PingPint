@@ -17,3 +17,27 @@ designs:
     source: apps/web/src/pages/Home.tsx
     screens: screens/DS-002.dark.png, screens/DS-002.light.png, screens/DS-002.dark.small.png
     notes: Approved 2026-12-08. Variants A and C were not chosen (mocks kept for reference). Placeholder pages use the shell and tokens but have no designs yet.
+  - id: DS-003
+    kind: screen
+    name: Log in
+    status: implemented
+    mock: mocks/DS-003.login.html
+    source: apps/web/src/pages/Login.tsx
+    screens: screens/DS-003.light.png, screens/DS-003.dark.png
+    notes: Approved 2026-12-08.
+  - id: DS-004
+    kind: screen
+    name: Create account
+    status: implemented
+    mock: mocks/DS-004.register.html
+    source: apps/web/src/pages/Register.tsx
+    screens: screens/DS-004.light.png, screens/DS-004.dark.png
+    notes: Approved 2026-12-08. Password confirmation added on the user's request.
+  - id: DS-005
+    kind: component
+    name: Signed-in top bar and drawer
+    status: implemented
+    mock: mocks/DS-005.signed-in.html
+    source: apps/web/src/Layout.tsx
+    screens: screens/DS-005.light.png, screens/DS-005.dark.png
+    notes: Approved 2026-12-08.

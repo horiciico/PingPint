@@ -53,3 +53,12 @@
 - **Rejected:** state only in the database
 - **Evidence:** user answer "yes" to the Q-014 recommendation, 2026-12-06
 - **Source:** user · confidence high
+
+## D-023 · Accounts: email and password, 48-hour JWT in an HttpOnly cookie
+- **Status:** approved
+- **Date:** 2026-12-08
+- **Rule:** Hosts and admins log in with email and password; players have no account. The server signs a JWT (`userId`, `role`) valid 48 hours into an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production). Passwords are hashed with bcryptjs (10 rounds), have at least 8 characters with a capital and a number, and at most 72 bytes. Emails are trimmed and lowercased first. Login is limited to 10 attempts per minute per IP. Input is validated with zod. The web app reaches the server through `/api` on its own address.
+- **Why:** The user's answers to issue #6; a script cannot read an HttpOnly cookie.
+- **Rejected:** token in localStorage; refresh tokens; CORS between two addresses
+- **Evidence:** issue #6 and the user's answers and plan approval in the chat, 2026-12-08
+- **Source:** user · confidence high

@@ -15,6 +15,22 @@ services:
       retries: 10
     # No published port on purpose: the host may run its own PostgreSQL on 5432.
 
+  # Applies the database migrations, then exits. The server starts after it succeeds.
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+      target: dev
+    working_dir: /app/apps/server
+    volumes:
+      - ./apps/server/prisma:/app/apps/server/prisma
+    command: ["npx", "prisma", "migrate", "deploy"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
+
   server:
     build:
       context: .
@@ -24,6 +40,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       HOST: 0.0.0.0
       PORT: "3000"
+      JWT_SECRET: ${JWT_SECRET:?Add JWT_SECRET to .env, see .env.example}
     ports:
       - "3000:3000"
     volumes:
@@ -32,6 +49,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   web:
     build:
@@ -43,6 +62,8 @@ services:
     volumes:
       - ./apps/web/src:/app/apps/web/src
       - ./apps/web/index.html:/app/apps/web/index.html
+      - ./apps/web/vite.config.ts:/app/apps/web/vite.config.ts
+      - ./packages/shared/src:/app/packages/shared/src
 
 volumes:
   db-data:

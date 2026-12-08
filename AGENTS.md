@@ -91,7 +91,7 @@ cp .env.example .env                                  # first time only
 docker compose up --build                             # dev: db, server :3000, web :5173
 docker compose run --rm server npm test               # server and shared tests (Compose starts the db)
 docker compose run --rm web npm test                  # web tests (page routes)
-docker compose -f docker-compose.prod.yml up --build  # production images: site :8080, server :3000
+docker compose -f docker-compose.prod.yml up --build  # production images: site :8080 (API under /api)
 # type-check and lint: not set up yet (Q-021)
 # screenshot: Cypress (D-016); not set up yet
 python3 -X utf8 docs/agents/tools/ledger-lint.py   # check the ledger; add --fix to rebuild indexes

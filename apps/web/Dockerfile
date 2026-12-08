@@ -17,6 +17,8 @@ FROM deps AS dev
 COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
 COPY apps/web apps/web
+# The web app imports the built shared package.
+RUN npm run build -w @pingpint/shared
 EXPOSE 5173
 CMD ["npm", "run", "dev", "-w", "@pingpint/web"]
 

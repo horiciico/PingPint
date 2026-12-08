@@ -1,35 +1,54 @@
 import type { RouteObject } from 'react-router'
+import { AuthProvider } from './auth/AuthProvider'
+import { AdminRoute, ProtectedRoute } from './auth/guards'
 import { Layout } from './Layout'
 import { Home } from './pages/Home'
+import { Login } from './pages/Login'
 import {
   Admin,
   EventResults,
   HostDashboard,
   HostGameControl,
-  Login,
   NotFound,
   PlayerGame,
   ProjectionScreen,
   QuizEditor,
-  Register,
 } from './pages/pages'
+import { Register } from './pages/Register'
 
 export { navLinks } from './navLinks'
 
 export const routes: RouteObject[] = [
   {
-    element: <Layout />,
+    element: (
+      <AuthProvider>
+        <Layout />
+      </AuthProvider>
+    ),
     children: [
+      // Public: playing never needs an account (D-023).
       { path: '/', element: <Home /> },
       { path: '/play/:code', element: <PlayerGame /> },
+      { path: '/display/:code', element: <ProjectionScreen /> },
       { path: '/login', element: <Login /> },
       { path: '/register', element: <Register /> },
-      { path: '/host', element: <HostDashboard /> },
-      { path: '/host/quizzes/:id', element: <QuizEditor /> },
-      { path: '/host/games/:id', element: <HostGameControl /> },
-      { path: '/display/:code', element: <ProjectionScreen /> },
-      { path: '/host/events/:id', element: <EventResults /> },
-      { path: '/admin', element: <Admin /> },
+      {
+        element: <ProtectedRoute />,
+        children: [
+          { path: '/host', element: <HostDashboard /> },
+          { path: '/host/quizzes/:id', element: <QuizEditor /> },
+          { path: '/host/games/:id', element: <HostGameControl /> },
+          { path: '/host/events/:id', element: <EventResults /> },
+          { path: '/host/*', element: <NotFound /> },
+        ],
+      },
+      {
+        element: <AdminRoute />,
+        children: [
+          { path: '/admin', element: <Admin /> },
+          { path: '/admin/*', element: <NotFound /> },
+        ],
+      },
       { path: '*', element: <NotFound /> },
     ],
   },
