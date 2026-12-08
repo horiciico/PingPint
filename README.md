@@ -35,6 +35,16 @@ docker compose down                        # stop; add -v to also delete the dat
 
 Your `.env` needs `JWT_SECRET` (see `.env.example`). Database migrations are applied automatically before the server starts; after adding one, run `docker compose up --build`.
 
+## Checks (the same ones CI runs)
+
+```bash
+docker compose -f docker-compose.ci.yml run --build --rm quality   # lint, type check, tests with 100% coverage
+docker compose -p pingpint-e2e --env-file e2e.env -f docker-compose.prod.yml -f docker-compose.e2e.yml run --build --rm e2e   # browser tests
+docker compose -p pingpint-e2e --env-file e2e.env -f docker-compose.prod.yml -f docker-compose.e2e.yml down -v   # clean up
+```
+
+Both use their own throwaway databases and do not touch your development data. GitHub Actions runs them on every push (`.github/workflows/ci.yml`).
+
 ## Production images
 
 ```bash
