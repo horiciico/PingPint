@@ -28,8 +28,8 @@ docker compose up --build         # database, server and web app
 Source changes in `apps/web/src`, `apps/server/src` and `packages/shared/src` reload automatically, as do `apps/web/index.html` and `vite.config.ts`. Changes to dependencies (`package.json`), other config files or the Prisma schema need `docker compose up --build`.
 
 ```bash
-docker compose run --rm server npm test    # server and shared tests; Compose starts the database
-docker compose run --rm web npm test       # web tests (page routes)
+docker compose run --rm server npm test -w @pingpint/server -w @pingpint/shared    # server and shared tests; Compose starts the database
+docker compose run --rm web npm test -w @pingpint/web       # web tests (page routes)
 docker compose down                        # stop; add -v to also delete the database
 ```
 
