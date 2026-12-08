@@ -10,5 +10,6 @@ RUN npm ci
 COPY tsconfig.base.json ./
 COPY packages packages
 COPY apps apps
+COPY scripts scripts
 RUN npm run build -w @pingpint/shared && npm run generate -w @pingpint/server
-CMD ["sh", "-c", "npm run lint && npm run typecheck && npm run test:coverage"]
+CMD ["sh", "-c", "npm run lint && npm run typecheck && npm run test:coverage && npm run test:runner"]
