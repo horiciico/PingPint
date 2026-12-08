@@ -30,7 +30,7 @@
 - **Proposed answer:** `docs/REQUIREMENTS.md` requires event history, per-question statistics and exportable final results. Bar features are not listed.
 
 ## Q-011 · What are the branding, colors, fonts and mood?
-- **Status:** deferred
-- **Blocks:** design tokens, first mocks
+- **Status:** investigating
+- **Blocks:** logo, final fonts
 - **Who answers:** the user
-- **Proposed answer:** the user will provide this later; there is no design board or Figma file.
+- **Proposed answer:** colours and mood are decided (D-022). Still open: the real logo (the app has a placeholder mark) and whether to self-host Inter (system fonts for now).

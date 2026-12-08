@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PingPint — Landing B: Two doors</title>
+<!-- DS-002 variant B — DRAFT mock, awaiting approval. Tokens: tokens.css -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+.page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--sp-5); }
+.glow { position: absolute; inset: 0 0 auto 0; height: 560px; pointer-events: none; z-index: -1;
+  background: radial-gradient(60% 70% at 50% 0%, var(--accent-glow), transparent 70%); }
+.hero-title { font-size: var(--fs-display); font-weight: var(--fw-semibold); letter-spacing: var(--ls-display); line-height: 1.04; text-wrap: balance; }
+.hero-sub { font-size: var(--fs-large); color: var(--fg-2); max-width: var(--prose-max); line-height: 1.6; text-wrap: pretty; }
+.footer { padding: var(--sp-7) 0 var(--sp-6); color: var(--fg-3); font-size: var(--fs-small); display: flex; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap; }
+
+.doors { display:grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); }
+.door { display:grid; gap: var(--sp-4); align-content:start; padding: var(--sp-6); }
+.door h2 { font-size: var(--fs-title2); font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); }
+.checks { list-style:none; margin:0; padding:0; display:grid; gap:var(--sp-2); color:var(--fg-2); }
+.checks li { display:flex; gap:var(--sp-2); align-items:flex-start; }
+.checks .ico { margin-top:3px; color: var(--accent-text); }
+.steps { display:grid; grid-template-columns: repeat(3,1fr); gap: var(--sp-4); margin-top: var(--sp-7); }
+.step { display:grid; gap:var(--sp-2); padding-top: var(--sp-4); border-top: 1px solid var(--line-1); }
+.step b { font-weight: var(--fw-semibold); font-size: var(--fs-large); letter-spacing: var(--ls-tight); }
+.step span.n { font: var(--fw-medium) var(--fs-mini)/1 var(--font-mono); color: var(--accent-text); }
+@media (max-width: 760px) { .doors, .steps { grid-template-columns: 1fr; } .door { padding: var(--sp-5); } }
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="btn btn-ghost btn-icon" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10"/></svg></button>
+  <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg></span>PingPint</a>
+  <div class="topbar-end">
+    <button class="btn btn-ghost btn-icon" data-theme-toggle aria-label="Switch light or dark theme"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg></button>
+    <a class="btn btn-ghost" href="#">Log in</a>
+    <a class="btn btn-secondary" href="#">Create account</a>
+  </div>
+</header>
+
+<div class="nav-scrim" data-nav-close></div>
+<nav class="nav" id="nav" aria-label="Main">
+  <div class="nav-head">
+    <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg></span>PingPint</a>
+    <button class="btn btn-ghost btn-icon" data-nav-close aria-label="Close menu"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+  </div>
+  <a class="nav-link" href="#" aria-current="page"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.2 8 2.5l5.5 4.7V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5z"/></svg>Home</a>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg>Join a game</a>
+  <div class="nav-label">Host</div>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1.5"/><path d="M6 13.5h4"/></svg>Host dashboard</a>
+  <div class="nav-label">Account</div>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2.5h3.5a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9M6.5 5.5 9 8l-2.5 2.5M9 8H2.5"/></svg>Log in</a>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.6-2.4 2.6-3.5 5-3.5s4.4 1.1 5 3.5"/></svg>Create account</a>
+  <div class="nav-foot"><button class="nav-link" data-theme-toggle style="background:none;border:0;font:inherit;cursor:pointer;text-align:left"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg>Switch theme</button></div>
+</nav>
+
+
+<main class="page" style="position:relative">
+  <div class="glow"></div>
+  <section style="padding:var(--sp-8) 0 var(--sp-6); display:grid; gap:var(--sp-4); max-width:760px">
+    <span class="badge badge-accent" style="justify-self:start"><span class="dot"></span>Quiz nights for bars and events</span>
+    <h1 class="hero-title">Quiz night,<br>run from your phone.</h1>
+    <p class="hero-sub">Players join with a code. The host runs the game. Everyone sees the leaderboard live.</p>
+  </section>
+  <section class="doors" aria-label="Choose what you want to do">
+    <form class="card card-raised door" onsubmit="return false">
+      <span class="eyebrow">I'm playing</span>
+      <h2>Join a game</h2>
+      <div class="field"><label for="code">Game code</label><input class="input input-code" id="code" placeholder="ABC123" maxlength="6" autocomplete="off"></div>
+      <div class="field"><label for="name">Your name</label><input class="input" id="name" placeholder="Your name" autocomplete="nickname"></div>
+      <button class="btn btn-primary btn-lg" type="submit">Join game <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+    </form>
+    <div class="card door">
+      <span class="eyebrow">I'm hosting</span>
+      <h2>Run a game</h2>
+      <ul class="checks">
+        <li><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1.5"/><path d="M6 13.5h4"/></svg>Build a quiz with rounds, time and points</li>
+        <li><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.5"/><path d="M5.5 13.5h5M8 11v2.5"/></svg>Show questions and the leaderboard on the projector</li>
+        <li><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4" height="4"/><rect x="9.5" y="2.5" width="4" height="4"/><rect x="2.5" y="9.5" width="4" height="4"/><path d="M9.5 9.5h2v2M13.5 9.5v4M9.5 13.5h2"/></svg>Players join by code or QR, no account needed</li>
+      </ul>
+      <div style="display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-2)">
+        <a class="btn btn-secondary btn-lg" href="#">Create account</a>
+        <a class="btn btn-ghost btn-lg" href="#">Log in</a>
+      </div>
+    </div>
+  </section>
+  <section class="steps" aria-label="How it works">
+    <div class="step"><span class="n">01</span><b>Host starts a game</b><span class="muted">Pick a quiz and get a code and a QR for the venue.</span></div>
+    <div class="step"><span class="n">02</span><b>Players join</b><span class="muted">Scan or type the code, choose a name, wait in the lobby.</span></div>
+    <div class="step"><span class="n">03</span><b>Answer fast, win</b><span class="muted">Faster answers score more, even on a weak connection.</span></div>
+  </section>
+  <footer class="footer"><span>PingPint</span><span>Română · English</span></footer>
+</main>
+<script src="mock.js"></script>
+</body>
+</html>

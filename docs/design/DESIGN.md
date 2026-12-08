@@ -98,10 +98,31 @@ them; a ticket with UI has a design subtask instead (team addon).
 ## Source
 - Design board: none
 - Figma: none
-- Token source in code: none yet (no code; branding is Q-011)
+- Token source in code: `apps/web/src/styles/tokens.css` (D-022). Reference mocks: `mocks/`.
 
 ## Tokens
-No tokens yet. Adding the first ones is a PROPOSAL (AGENTS.md, The gate).
+Approved by the user on 2026-12-08 (D-022, DS-001). The CSS file holds the exact values; this is the summary.
+Style: dark-first, minimal, layered surfaces, hairline borders, tight type, one amber accent. Each theme has its own values.
+
+| Group | Tokens |
+|---|---|
+| Surfaces | `--bg-0` page, `--bg-1` panel, `--bg-2` raised, `--bg-3` hover |
+| Lines | `--line-1` hairline, `--line-2` control border |
+| Text | `--fg-1` primary, `--fg-2` secondary, `--fg-3` muted |
+| Accent | `--accent`, `--accent-hover`, `--accent-text`, `--accent-tint`, `--accent-glow`, `--on-accent` |
+| Status | `--success`, `--danger`, `--focus` |
+| Type | `--font-sans`, `--font-mono`; sizes `--fs-micro` 11, `mini` 12, `small` 13, `body` 14, `large` 16, `title3` 20, `title2` 24, `title1` 36, `display` 40–64 px; weights 400, 500, 600 |
+| Spacing | `--sp-1` 4, `2` 8, `3` 12, `4` 16, `5` 24, `6` 32, `7` 48, `8` 64, `9` 96 px |
+| Radius | `--r-1` 4, `2` 6, `3` 8, `4` 12, `5` 16 px, `--r-pill` |
+| Motion | `--dur-quick` 100 ms, `--dur-regular` 160 ms, `--dur-panel` 250 ms; `--ease-out` |
+| Layout | `--topbar-h` 56, `--nav-w` 272, `--page-max` 1120, `--prose-max` 600 px |
+
+Dark: near-black page (#0b0c0e), white-alpha borders, amber accent. Light: warm cream page (#fff8ea), amber-tinted panels, white cards, brown-alpha borders.
+Contrast checked: body text 6–17:1, accent text 5.2–11:1, both themes.
+
+**Navigation:** a left drawer, hidden by default, opened by the menu button in the top bar; closes with its close button, a click outside or Escape.
+
+**Fonts:** system fonts for now (Inter is listed first and used if installed). Self-hosting Inter is open (Q-011).
 
 ## Hard-coded values found (to migrate)
-None: no code yet.
+None.

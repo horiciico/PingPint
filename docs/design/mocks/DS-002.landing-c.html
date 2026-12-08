@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PingPint — Landing C: Show the product</title>
+<!-- DS-002 variant C — DRAFT mock, awaiting approval. Tokens: tokens.css -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+.page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--sp-5); }
+.glow { position: absolute; inset: 0 0 auto 0; height: 560px; pointer-events: none; z-index: -1;
+  background: radial-gradient(60% 70% at 50% 0%, var(--accent-glow), transparent 70%); }
+.hero-title { font-size: var(--fs-display); font-weight: var(--fw-semibold); letter-spacing: var(--ls-display); line-height: 1.04; text-wrap: balance; }
+.hero-sub { font-size: var(--fs-large); color: var(--fg-2); max-width: var(--prose-max); line-height: 1.6; text-wrap: pretty; }
+.footer { padding: var(--sp-7) 0 var(--sp-6); color: var(--fg-3); font-size: var(--fs-small); display: flex; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap; }
+
+.split { display:grid; grid-template-columns: 1.05fr 1fr; gap: var(--sp-7); align-items:center; padding: var(--sp-8) 0 var(--sp-6); }
+.joinbar { display:flex; gap:var(--sp-2); margin-top: var(--sp-2); max-width: 460px; }
+.joinbar .input { min-height:48px; }
+.preview { padding: var(--sp-4); background: var(--bg-1); border-radius: var(--r-5); box-shadow: var(--shadow-2); display:grid; gap: var(--sp-4); }
+.pv-top { display:flex; align-items:center; justify-content:space-between; color:var(--fg-2); font-size:var(--fs-mini); }
+.pv-q { font-size: var(--fs-title3); font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); line-height:1.3; }
+.pv-bar { height:4px; border-radius:var(--r-pill); background:var(--bg-3); overflow:hidden; }
+.pv-bar i { display:block; height:100%; width:62%; background:var(--accent); border-radius:inherit; }
+.pv-answers { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-2); }
+.pv-a { display:flex; gap:var(--sp-3); align-items:center; padding: var(--sp-3); border-radius:var(--r-3); background:var(--bg-2); box-shadow: inset 0 0 0 1px var(--line-2); font-weight:var(--fw-medium); }
+.pv-a b { width:24px; height:24px; border-radius:var(--r-2); background:var(--bg-3); display:grid; place-items:center; font:var(--fw-semibold) var(--fs-mini)/1 var(--font-mono); color:var(--fg-2); }
+.pv-a.sel { box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-tint); }
+.pv-a.sel b { background:var(--accent); color:var(--on-accent); }
+.pv-board { display:grid; gap:2px; }
+.pv-row { display:grid; grid-template-columns: 22px 1fr auto auto; overflow:hidden; gap:var(--sp-3); align-items:center; padding: 8px var(--sp-3); border-radius:var(--r-3); }
+.pv-row:nth-child(1) { background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line-1); }
+.pv-row .rk { font:var(--fw-medium) var(--fs-mini)/1 var(--font-mono); color:var(--fg-3); }
+.pv-row .pts { font:var(--fw-medium) var(--fs-small)/1 var(--font-mono); color:var(--fg-1); }
+.tag { font-size: var(--fs-micro); font-weight:var(--fw-medium); padding:2px 8px; border-radius:var(--r-pill); background:var(--accent-tint); color:var(--accent-text); display:inline-flex; gap:4px; align-items:center; }
+.tag .ico { width:11px; height:11px; }
+.feats { display:grid; grid-template-columns:repeat(3,1fr); gap:var(--sp-4); margin-top: var(--sp-6); }
+.feat { display:grid; gap:var(--sp-2); padding:var(--sp-5); }
+.feat .ic { width:32px; height:32px; border-radius:var(--r-3); background:var(--accent-tint); color:var(--accent-text); display:grid; place-items:center; }
+.feat b { font-weight:var(--fw-semibold); font-size:var(--fs-large); letter-spacing:var(--ls-tight); }
+@media (max-width: 900px) { .split { grid-template-columns:1fr; gap:var(--sp-6); padding-top:var(--sp-6); } .feats { grid-template-columns:1fr; } }
+@media (max-width: 480px) { .joinbar { flex-direction:column; } .pv-answers { grid-template-columns:1fr; } }
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="btn btn-ghost btn-icon" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10"/></svg></button>
+  <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg></span>PingPint</a>
+  <div class="topbar-end">
+    <button class="btn btn-ghost btn-icon" data-theme-toggle aria-label="Switch light or dark theme"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg></button>
+    <a class="btn btn-ghost" href="#">Log in</a>
+    <a class="btn btn-secondary" href="#">Create account</a>
+  </div>
+</header>
+
+<div class="nav-scrim" data-nav-close></div>
+<nav class="nav" id="nav" aria-label="Main">
+  <div class="nav-head">
+    <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg></span>PingPint</a>
+    <button class="btn btn-ghost btn-icon" data-nav-close aria-label="Close menu"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+  </div>
+  <a class="nav-link" href="#" aria-current="page"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.2 8 2.5l5.5 4.7V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5z"/></svg>Home</a>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg>Join a game</a>
+  <div class="nav-label">Host</div>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1.5"/><path d="M6 13.5h4"/></svg>Host dashboard</a>
+  <div class="nav-label">Account</div>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2.5h3.5a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9M6.5 5.5 9 8l-2.5 2.5M9 8H2.5"/></svg>Log in</a>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.6-2.4 2.6-3.5 5-3.5s4.4 1.1 5 3.5"/></svg>Create account</a>
+  <div class="nav-foot"><button class="nav-link" data-theme-toggle style="background:none;border:0;font:inherit;cursor:pointer;text-align:left"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg>Switch theme</button></div>
+</nav>
+
+
+<main class="page" style="position:relative">
+  <div class="glow"></div>
+  <section class="split">
+    <div style="display:grid;gap:var(--sp-5)">
+      <span class="badge badge-accent" style="justify-self:start"><span class="dot"></span>Fair scoring, even on bad Wi-Fi</span>
+      <h1 class="hero-title">Fast answers.<br>Fair scores.</h1>
+      <p class="hero-sub">A slow connection should not cost you the fast-answer bonus. Run quiz nights at your venue, and let every player compete on equal terms.</p>
+      <form class="joinbar" onsubmit="return false" aria-label="Join a game">
+        <input class="input input-code" style="font-size:var(--fs-large);letter-spacing:.2em;text-align:left" placeholder="GAME CODE" maxlength="6" aria-label="Game code" autocomplete="off">
+        <button class="btn btn-primary btn-lg" type="submit">Join</button>
+      </form>
+      <p class="muted" style="font-size:var(--fs-small)">Want to host? <a href="#" style="color:var(--accent-text);font-weight:var(--fw-medium)">Create a game</a></p>
+    </div>
+    <div class="preview" aria-label="Preview of a live game">
+      <div class="pv-top"><span>Question 3 of 10</span><span class="badge"><span class="dot" style="color:var(--success)"></span>Live</span></div>
+      <div class="pv-q">Which country invented the pint glass shape we know today?</div>
+      <div class="pv-bar" role="img" aria-label="Time left: 12 seconds"><i></i></div>
+      <div class="pv-answers">
+        <div class="pv-a"><b>A</b>Ireland</div><div class="pv-a sel"><b>B</b>England</div>
+        <div class="pv-a"><b>C</b>Germany</div><div class="pv-a"><b>D</b>Belgium</div>
+      </div>
+      <div class="pv-board" aria-label="Leaderboard">
+        <div class="pv-row"><span class="rk">1</span><span>Maria</span><span class="tag"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 6.2a9 9 0 0 1 12.4 0M4 8.7a6 6 0 0 1 8 0M6.2 11.2a3 3 0 0 1 3.6 0"/><circle cx="8" cy="13" r=".6"/></svg>Wi-Fi compensated</span><span class="pts">1 240</span></div>
+        <div class="pv-row"><span class="rk">2</span><span>Andrei</span><span></span><span class="pts">1 180</span></div>
+        <div class="pv-row"><span class="rk">3</span><span>Table 7</span><span></span><span class="pts">1 095</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="feats" aria-label="Features">
+    <div class="card feat"><span class="ic"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4" height="4"/><rect x="9.5" y="2.5" width="4" height="4"/><rect x="2.5" y="9.5" width="4" height="4"/><path d="M9.5 9.5h2v2M13.5 9.5v4M9.5 13.5h2"/></svg></span><b>Join with a code or QR</b><span class="muted">No account for players. Scan, pick a name, play.</span></div>
+    <div class="card feat"><span class="ic"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 6.2a9 9 0 0 1 12.4 0M4 8.7a6 6 0 0 1 8 0M6.2 11.2a3 3 0 0 1 3.6 0"/><circle cx="8" cy="13" r=".6"/></svg></span><b>Fair on weak Wi-Fi</b><span class="muted">Latency compensation keeps the fast-answer bonus fair.</span></div>
+    <div class="card feat"><span class="ic"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.5"/><path d="M5.5 13.5h5M8 11v2.5"/></svg></span><b>Made for the projector</b><span class="muted">Big question, live leaderboard, readable across the room.</span></div>
+  </section>
+  <footer class="footer"><span>PingPint</span><span>Română · English</span></footer>
+</main>
+<script src="mock.js"></script>
+</body>
+</html>

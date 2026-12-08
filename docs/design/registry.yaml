@@ -1,4 +1,19 @@
 # docs/design/registry.yaml — every screen and shared component, by DS- ID.
 # Plans, commits, mocks and board files use the ID (tickets don't). kind: foundation | component | screen
 # status: draft (mock drawn) | approved (confirmed on the board) | implemented | deprecated (never delete an entry)
-designs: []
+designs:
+  - id: DS-001
+    kind: foundation
+    name: Visual style (tokens, base components, left navigation drawer)
+    status: implemented
+    mock: mocks/tokens.css
+    source: apps/web/src/styles/tokens.css, apps/web/src/Layout.tsx
+    notes: Approved 2026-12-08 (D-022). Style taken from linear.app (layered surfaces, hairline borders, tight type), not copied.
+  - id: DS-002
+    kind: screen
+    name: Landing page (variant B, two doors)
+    status: implemented
+    mock: mocks/DS-002.landing-b.html
+    source: apps/web/src/pages/Home.tsx
+    screens: screens/DS-002.dark.png, screens/DS-002.light.png, screens/DS-002.dark.small.png
+    notes: Approved 2026-12-08. Variants A and C were not chosen (mocks kept for reference). Placeholder pages use the shell and tokens but have no designs yet.
