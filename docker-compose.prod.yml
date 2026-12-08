@@ -1,6 +1,6 @@
 # Production images, run locally to prove that production behaves like development.
 # Start with: docker compose -f docker-compose.prod.yml up --build
-# Site on http://localhost:8080, server on http://localhost:3000.
+# Site on http://localhost:8080; the server is reached through it, under /api.
 name: pingpint-prod
 
 services:
@@ -11,6 +11,20 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
 
+  # Applies the database migrations, then exits. The server starts after it succeeds.
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+      target: build
+    working_dir: /app/apps/server
+    command: ["npx", "prisma", "migrate", "deploy"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
+
   server:
     build:
       context: .
@@ -20,11 +34,13 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       HOST: 0.0.0.0
       PORT: "3000"
-    ports:
-      - "3000:3000"
+      JWT_SECRET: ${JWT_SECRET:?Add JWT_SECRET to .env, see .env.example}
+    # No published port: only nginx reaches the server, so client addresses cannot be faked.
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   web:
     build:

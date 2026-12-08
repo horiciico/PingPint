@@ -1,0 +1,27 @@
+import { passwordProblem } from '@pingpint/shared'
+import { z } from 'zod'
+
+// Emails are trimmed and lowercased before they are checked or used (D-023).
+const email = z
+  .string('Enter your email address.')
+  .trim()
+  .toLowerCase()
+  .pipe(z.email('Enter a valid email address.').max(254, 'This email address is too long.'))
+
+export const registerSchema = z.object({
+  name: z
+    .string('Enter your name.')
+    .trim()
+    .min(1, 'Enter your name.')
+    .max(50, 'Use at most 50 characters.'),
+  email,
+  password: z.string('Enter a password.').superRefine((value, ctx) => {
+    const problem = passwordProblem(value)
+    if (problem) ctx.addIssue({ code: 'custom', message: problem })
+  }),
+})
+
+export const loginSchema = z.object({
+  email,
+  password: z.string('Enter your password.').min(1, 'Enter your password.').max(1000),
+})

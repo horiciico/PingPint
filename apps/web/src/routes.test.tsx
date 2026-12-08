@@ -1,8 +1,14 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { navLinks, routes } from './routes'
+import { admin, fakeApi } from './test/fakeApi'
+
+const forVisitors = ['/login', '/register']
+beforeEach(() => {
+  fakeApi(admin)
+})
 
 afterEach(cleanup)
 
@@ -14,22 +20,24 @@ function renderAt(path: string) {
 
 describe('pages', () => {
   // The home page has its own heading; see pages/Home.test.tsx.
-  it.each(navLinks.filter(({ to }) => to !== '/'))('$to shows the "$title" page', ({ to, title }) => {
+  it.each(navLinks.filter(({ to }) => to !== '/'))('$to shows the "$title" page', async ({ to, title }) => {
+    if (forVisitors.includes(to)) fakeApi(null)
     renderAt(to)
-    expect(screen.getByRole('heading', { level: 1, name: title })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy()
   })
 
-  it('the navigation links to every page', () => {
+  it('the navigation links to every page an admin can use', async () => {
     renderAt('/')
     const nav = screen.getByRole('navigation')
-    for (const { to, title } of navLinks) {
+    await within(nav).findByRole('link', { name: 'Admin' })
+    for (const { to, title } of navLinks.filter((l) => !forVisitors.includes(l.to))) {
       expect(within(nav).getByRole('link', { name: title }).getAttribute('href')).toBe(to)
     }
   })
 
-  it('clicking a navigation link opens that page', () => {
+  it('clicking a navigation link opens that page', async () => {
     const router = renderAt('/')
-    fireEvent.click(within(screen.getByRole('navigation')).getByRole('link', { name: 'Host dashboard' }))
+    fireEvent.click(await within(screen.getByRole('navigation')).findByRole('link', { name: 'Host dashboard' }))
     expect(router.state.location.pathname).toBe('/host')
     expect(screen.getByRole('heading', { level: 1, name: 'Host dashboard' })).toBeTruthy()
   })
