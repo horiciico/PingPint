@@ -28,7 +28,7 @@
 - **Source:** user · confidence high
 
 ## D-016 · Cypress for browser tests and screenshots
-- **Status:** approved
+- **Status:** superseded-by D-024
 - **Date:** 2026-12-06
 - **Rule:** Browser tests and screenshots use Cypress.
 - **Why:** The user's choice.
@@ -61,4 +61,22 @@
 - **Why:** The user asked for a navigable set of pages as the project skeleton.
 - **Rejected:** none discussed
 - **Evidence:** user answers in the chat, 2026-12-06 ("yes, put it on the same branch" after the proposed page list)
+- **Source:** user · confidence high
+
+## D-024 · Playwright for browser tests and screenshots
+- **Status:** approved
+- **Date:** 2026-12-08
+- **Rule:** Browser tests use Playwright, in `apps/web/e2e/`, against the production images. Cypress is not used.
+- **Why:** The user changed their mind in issue #8.
+- **Rejected:** Cypress (D-016)
+- **Evidence:** issue #8; the user's answer in the chat, 2026-12-08 ("change of mind, we will use playwright")
+- **Source:** user · confidence high
+
+## D-025 · The CI quality gate
+- **Status:** approved
+- **Date:** 2026-12-08
+- **Rule:** Every push, and every pull request to master, runs in GitHub Actions: ESLint with no warnings, the TypeScript type check, Vitest with 100% coverage in web, server and shared, then Playwright. All of it runs in Docker. Coverage exclusions are only files with no logic, each explained in its config. No `v8 ignore`, `eslint-disable` or `@ts-ignore` without a written reason. TypeScript stays on 6.0 until typescript-eslint supports 7. No branch protection and no deployment yet.
+- **Why:** The user wants a good CI before hosting.
+- **Rejected:** running directly on the runner (against D-019); branch protection for now
+- **Evidence:** issue #8 and the user's answers in the chat, 2026-12-08
 - **Source:** user · confidence high

@@ -1,0 +1,14 @@
+# syntax=docker/dockerfile:1
+# All workspaces with development tools, for lint, type check and tests (docker-compose.ci.yml).
+FROM node:24-slim
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY packages/shared/package.json packages/shared/
+COPY apps/server/package.json apps/server/
+COPY apps/web/package.json apps/web/
+RUN npm ci
+COPY tsconfig.base.json ./
+COPY packages packages
+COPY apps apps
+RUN npm run build -w @pingpint/shared && npm run generate -w @pingpint/server
+CMD ["sh", "-c", "npm run lint && npm run typecheck && npm run test:coverage"]

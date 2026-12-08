@@ -30,3 +30,16 @@ FROM nginx:stable-alpine AS prod
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html
 EXPOSE 80
+
+# Browser tests (docker-compose.e2e.yml). The image version must match @playwright/test.
+FROM mcr.microsoft.com/playwright:v1.65.2-noble AS e2e
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY packages/shared/package.json packages/shared/
+COPY apps/server/package.json apps/server/
+COPY apps/web/package.json apps/web/
+RUN npm ci -w @pingpint/web
+COPY apps/web/playwright.config.ts apps/web/
+COPY apps/web/e2e apps/web/e2e
+WORKDIR /app/apps/web
+CMD ["npx", "playwright", "test"]

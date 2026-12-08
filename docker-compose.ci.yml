@@ -1,0 +1,40 @@
+# The quality gate: lint, type check and tests with 100% coverage, against a throwaway database.
+# Run with: docker compose -f docker-compose.ci.yml run --build --rm quality
+# Every value here is a throwaway test value.
+name: pingpint-ci
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ci
+      POSTGRES_PASSWORD: ci-only
+      POSTGRES_DB: pingpint_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ci -d pingpint_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: pingpint-ci
+    build:
+      context: .
+      dockerfile: Dockerfile.ci
+    working_dir: /app/apps/server
+    command: ["npx", "prisma", "migrate", "deploy"]
+    environment: &env
+      DATABASE_URL: postgresql://ci:ci-only@db:5432/pingpint_test
+      JWT_SECRET: ci-only-secret
+    depends_on:
+      db:
+        condition: service_healthy
+
+  quality:
+    image: pingpint-ci
+    environment: *env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
