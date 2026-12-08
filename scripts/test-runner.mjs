@@ -108,11 +108,29 @@ function row(suite) {
   return `  ${mark[suite.status]}  ${suite.label.padEnd(14)}${bar(suite)}${summary(suite)}${time}`
 }
 
-function draw(suites, started) {
+/**
+ * Makes the lines safe to redraw in place: none may wrap, and together they must be
+ * shorter than the terminal, or the cursor cannot get back to the first one.
+ */
+export function fit(lines, columns, rows) {
+  const room = Math.max(1, rows - 1) // the cursor needs a line below the table
+  let out = lines
+  if (out.length > room) out = out.filter((line) => line !== '')
+  if (out.length > room) out = out.slice(-room)
+  return out.map((line) => {
+    const text = stripAnsi(line)
+    return text.length < columns ? line : `${text.slice(0, columns - 2)}…`
+  })
+}
+
+function draw(suites, started, last = false) {
   if (!process.stdout.isTTY) return
-  const lines = [bold('PingPint checks') + dim(`  ${((Date.now() - started) / 1000).toFixed(0)}s`), '', ...suites.map(row), '']
-  if (drawn) process.stdout.write(`\x1b[${drawn}A`)
-  for (const line of lines) process.stdout.write(`\x1b[2K${line}\n`)
+  const { columns = 80, rows = 24 } = process.stdout
+  const title = bold('PingPint checks') + dim(`  ${((Date.now() - started) / 1000).toFixed(0)}s`)
+  const lines = fit([title, '', ...suites.map(row), ''], columns, last ? Infinity : rows) // the last frame may scroll: show every step
+  // One write per frame: go to the top of the last frame, clear it, print the new one.
+  const up = drawn ? `\x1b[${drawn}A\r` : ''
+  process.stdout.write(`${up}\x1b[J${lines.join('\n')}\n`)
   drawn = lines.length
 }
 
@@ -221,7 +239,7 @@ async function main() {
     }
   } finally {
     clearInterval(timer)
-    draw(suites, started)
+    draw(suites, started, true)
     cleanCi()
     if (!open) cleanE2e()
   }
