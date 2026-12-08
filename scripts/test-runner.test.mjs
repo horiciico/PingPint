@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
-import { parseArgs, readLine, summary, failureLines, newSuite } from './test-runner.mjs'
+import { parseArgs, readLine, summary, failureLines, newSuite, fit } from './test-runner.mjs'
 
 const feed = (suite, text) => {
   for (const line of text.split('\n')) readLine(suite, line)
@@ -43,4 +43,28 @@ test('picks the lines that explain a failure', () => {
 test('falls back to the last output when no line looks like an error', () => {
   const suite = feed(newSuite('setup', 'Setup'), 'one\ntwo\nCannot connect to the Docker daemon')
   assert.equal(failureLines(suite).at(-1), 'Cannot connect to the Docker daemon')
+})
+
+// The table is redrawn by moving the cursor up, which only works if it never wraps or scrolls.
+const table = ['title', '', 'lint', 'types', 'web', '']
+const plain = (line) => line.replace(/\x1b\[[0-9;]*m/g, '')
+
+test('leaves a table that fits as it is', () => {
+  assert.deepEqual(fit(table, 80, 24), table)
+})
+
+test('cuts lines that would wrap, not counting colour codes', () => {
+  const [long, coloured] = fit(['abcdefghijklmnop', '\x1b[32mPASS\x1b[0m ok'], 10, 24)
+  assert.equal(plain(long), 'abcdefgh…')
+  assert.equal(coloured, '\x1b[32mPASS\x1b[0m ok')
+  assert.equal(plain(fit(['\x1b[32mabcdefghijklmnop\x1b[0m'], 10, 24)[0]), 'abcdefgh…')
+})
+
+test('drops the blank lines, then the title, in a short panel', () => {
+  assert.deepEqual(fit(table, 80, 6), ['title', 'lint', 'types', 'web'])
+  assert.deepEqual(fit(table, 80, 4), ['lint', 'types', 'web'])
+})
+
+test('keeps only the last rows when even those do not fit', () => {
+  assert.deepEqual(fit(table, 80, 3), ['types', 'web'])
 })
