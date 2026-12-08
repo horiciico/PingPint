@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "nodemon --legacy-watch --signal SIGTERM --watch src --ext ts --exec tsx src/index.ts",
+    "dev": "nodemon --legacy-watch --signal SIGTERM --watch src --watch ../../packages/shared/src --ext ts --exec \"tsx --conditions=source src/index.ts\"",
     "generate": "prisma generate",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/src/index.js",

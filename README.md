@@ -25,7 +25,7 @@ docker compose up --build         # database, server and web app
 - Server: http://localhost:3000 (`/health`, `/health/db`; the API is also at http://localhost:5173/api)
 - The database is not published to your computer, so it never clashes with a local PostgreSQL.
 
-Source changes in `apps/web/src`, `apps/server/src` and `packages/shared/src` reload automatically. Changes to `package.json`, config files or the Prisma schema need `docker compose up --build`. The server reads the built `packages/shared`, so rebuild after changing it.
+Source changes in `apps/web/src`, `apps/server/src` and `packages/shared/src` reload automatically, as do `apps/web/index.html` and `vite.config.ts`. Changes to dependencies (`package.json`), other config files or the Prisma schema need `docker compose up --build`.
 
 ```bash
 docker compose run --rm server npm test    # server and shared tests; Compose starts the database
