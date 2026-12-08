@@ -108,6 +108,7 @@ On Windows, keep `-X utf8` on the lint command.
 
 ## 4. Rules for this repo
 - The project follows `docs/REQUIREMENTS.md` (in Romanian). Every plan names the requirements it covers.
+- `docs/AI-LOG.md` is the user's log of AI prompts. It is completed by the user, or by the agent under the user's careful instructions and consent. Do not modify this file without explicit user approval.  
 
 ## 5. Release
 Production runs the same Docker setup (D-019). Hosting and release steps are open (Q-012, Q-017). Nothing is pushed or deployed without the user's go.
