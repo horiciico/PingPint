@@ -11,6 +11,8 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     watch: { usePolling: true },
+    // The API is on the same address as the site (D-023).
+    proxy: { '/api': { target: 'http://server:3000', xfwd: true } },
   },
   test: { environment: 'jsdom' },
 })

@@ -22,7 +22,7 @@ docker compose up --build         # database, server and web app
 ```
 
 - Web app: http://localhost:5173
-- Server: http://localhost:3000 (`/health`, `/health/db`)
+- Server: http://localhost:3000 (`/health`, `/health/db`; the API is also at http://localhost:5173/api)
 - The database is not published to your computer, so it never clashes with a local PostgreSQL.
 
 Source changes in `apps/web/src`, `apps/server/src` and `packages/shared/src` reload automatically. Changes to `package.json`, config files or the Prisma schema need `docker compose up --build`. The server reads the built `packages/shared`, so rebuild after changing it.
@@ -33,13 +33,15 @@ docker compose run --rm web npm test       # web tests (page routes)
 docker compose down                        # stop; add -v to also delete the database
 ```
 
+Your `.env` needs `JWT_SECRET` (see `.env.example`). Database migrations are applied automatically before the server starts; after adding one, run `docker compose up --build`.
+
 ## Production images
 
 ```bash
 docker compose -f docker-compose.prod.yml up --build
 ```
 
-This runs the production images locally: the site on http://localhost:8080 (nginx) and the server on http://localhost:3000. It uses its own database volume.
+This runs the production images locally: the site on http://localhost:8080 (nginx), which forwards `/api` to the server. The server has no port of its own here. It uses its own database volume.
 
 ## Project knowledge
 

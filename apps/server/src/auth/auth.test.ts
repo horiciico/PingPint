@@ -116,6 +116,21 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-001)', () => {
     })
   })
 
+  it('counts login attempts per client address, as given by the proxy in front', async () => {
+    const attempt = (forwardedFor: string) =>
+      app.inject({
+        method: 'POST',
+        url: '/api/auth/login',
+        payload: { email: `no${DOMAIN}`, password: PASSWORD },
+        headers: { 'x-forwarded-for': forwardedFor },
+      })
+    for (let i = 0; i < 10; i++) await attempt('203.0.113.1')
+    expect((await attempt('203.0.113.1')).statusCode).toBe(429)
+    expect((await attempt('203.0.113.2')).statusCode).toBe(401)
+    // An address the client adds itself, before the proxy's, changes nothing.
+    expect((await attempt('198.51.100.9, 203.0.113.1')).statusCode).toBe(429)
+  })
+
   describe('session', () => {
     let token: string
     beforeEach(async () => {

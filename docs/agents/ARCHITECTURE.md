@@ -48,6 +48,7 @@ A running game's state lives in server memory and is saved to PostgreSQL (D-015)
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `.env` (from `.env.example`) | `db`, and `DATABASE_URL` | development values only |
 | `DATABASE_URL` | Compose, built from the three above | server, Prisma | |
 | `HOST`, `PORT` | Compose | server | defaults 0.0.0.0 and 3000 |
+| `JWT_SECRET` | `.env` | server | signs the login cookie; required (D-023) |
 
 ## Build, deploy, runtime
 Everything runs in Docker (D-019). `docker-compose.yml` runs `db`, `server` and `web` for development with live reload. `docker-compose.prod.yml` runs the production images: the server compiled and run by Node as a non-root user, the site built by Vite and served by nginx. The Dockerfiles (`apps/*/Dockerfile`) have `dev` and `prod` targets. The database is not published to the host. Where it is hosted is open (Q-012).
