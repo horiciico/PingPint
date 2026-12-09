@@ -35,10 +35,10 @@ Append `pingpint-deploy.pub` to `~/.ssh/authorized_keys` on the server. Then del
 
 | Secret | Value |
 |---|---|
-| `DEPLOY_HOST` | the server's public IP |
-| `DEPLOY_USER` | the SSH user |
-| `DEPLOY_SSH_KEY` | the whole content of the private key file `pingpint-deploy` |
-| `DEPLOY_KNOWN_HOSTS` | the output of `ssh-keyscan -t ed25519 <the IP>`; compare its fingerprint with the server's (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the server) |
+| `VM_HOST` | the VM's public IP (e.g. 20.123.45.67) or the DuckDNS domain |
+| `VM_USER` | the user you log in with on the VM (usually `azureuser`) |
+| `VM_SSH_KEY` | the whole content of the private key file `pingpint-deploy` |
+| `VM_KNOWN_HOSTS` | optional, safer: the output of `ssh-keyscan -t ed25519 <the IP>`; compare its fingerprint with the server's (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the server). Without it, the workflow reads the VM's host key at deploy time and trusts it. |
 
 ## First deploy
 Push or merge to `master`, or re-run the latest CI run on `master` in the Actions tab. The `Deploy` workflow starts when CI succeeds. Its last step checks that the site and the API answer.
