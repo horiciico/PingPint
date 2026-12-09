@@ -113,7 +113,7 @@ On Windows, keep `-X utf8` on the lint command.
 - `docs/AI-LOG.md` is the user's log of AI prompts. It is completed by the user, or by the agent under the user's careful instructions and consent. Do not modify this file without explicit user approval.  
 
 ## 5. Release
-Production runs the same Docker setup (D-019). Hosting and release steps are open (Q-012, Q-017). Nothing is pushed or deployed without the user's go.
+Production runs the same Docker setup (D-019) on one Azure VM (D-026). Every push to master that passes CI is deployed by `.github/workflows/deploy.yml`; setup and secrets are in `deploy/README.md`. The monthly budget is open (Q-012). Nothing is pushed or merged without the user's go.
 
 ## 6. Definition of done
 - The quality gate passes: `docker compose -f docker-compose.ci.yml run --build --rm quality`.

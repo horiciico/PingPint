@@ -10,7 +10,7 @@
 - **Status:** open
 - **Blocks:** push, release flow
 - **Who answers:** the user
-- **Proposed answer:** the main branch is `master`, the default (user, 2026-12-04: commit on the default branch); no remote exists.
+- **Proposed answer:** GitHub; the main branch is `master`. A release is a push to master that passes CI; it is deployed automatically (D-026). Waiting for the user to confirm.
 
 ## Q-018 · Are the terms in CONTEXT.md right, and is there other material to read?
 - **Status:** open
