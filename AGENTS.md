@@ -84,16 +84,18 @@ It is a faculty project that may become a product.
 Its aims: fair speed scoring on bad Wi-Fi (D-002) and features Kahoot charges for (Q-002).
 
 ## 2. Stack and commands
-TypeScript everywhere: React + Vite + React Router frontend, Node.js backend with Fastify and Socket.IO, PostgreSQL with Prisma, Vitest, Cypress (D-001, D-012 to D-016, D-021). npm workspaces on Node 24; all code runs in Docker (D-019, D-020).
+TypeScript everywhere: React + Vite + React Router frontend, Node.js backend with Fastify and Socket.IO, PostgreSQL with Prisma, Vitest, Playwright, ESLint (D-001, D-012 to D-015, D-021, D-024, D-025). npm workspaces on Node 24; all code runs in Docker (D-019, D-020).
 
 ```bash
 cp .env.example .env                                  # first time only
 docker compose up --build                             # dev: db, server :3000, web :5173
-docker compose run --rm server npm test               # server and shared tests (Compose starts the db)
-docker compose run --rm web npm test                  # web tests (page routes)
+docker compose run --rm server npm test -w @pingpint/server -w @pingpint/shared               # server and shared tests (Compose starts the db)
+docker compose run --rm web npm test -w @pingpint/web                  # web tests (page routes)
 docker compose -f docker-compose.prod.yml up --build  # production images: site :8080 (API under /api)
-# type-check and lint: not set up yet (Q-021)
-# screenshot: Cypress (D-016); not set up yet
+docker compose -f docker-compose.ci.yml run --build --rm quality  # lint, type check, 100% coverage
+docker compose -p pingpint-e2e --env-file e2e.env -f docker-compose.prod.yml -f docker-compose.e2e.yml run --build --rm e2e  # browser tests
+# screenshot: Playwright (D-024); no screenshot script yet
+npm test                                              # all checks with a status table; npm run test:open for Playwright's window
 python3 -X utf8 docs/agents/tools/ledger-lint.py   # check the ledger; add --fix to rebuild indexes
 ```
 On Windows, keep `-X utf8` on the lint command.
@@ -114,9 +116,8 @@ On Windows, keep `-X utf8` on the lint command.
 Production runs the same Docker setup (D-019). Hosting and release steps are open (Q-012, Q-017). Nothing is pushed or deployed without the user's go.
 
 ## 6. Definition of done
-- `docker compose run --rm server npm test` and `docker compose run --rm web npm test` pass.
-- `docker compose -f docker-compose.prod.yml build` passes.
-- Type-check and lint: once they are set up (Q-021).
-- Screenshots of every changed screen, light and dark, compared with DESIGN.md (Cypress, D-016; not set up yet: until then, headless Chrome on the running dev stack).
+- The quality gate passes: `docker compose -f docker-compose.ci.yml run --build --rm quality`.
+- The browser tests pass (command in section 2); they build the production images.
+- Screenshots of every changed screen, light and dark, compared with DESIGN.md (headless Chrome or Playwright on the running app).
 - New practices recorded as candidate patterns; open points recorded as Q- entries.
 - The whole project is done only when the Definition of Done in `docs/REQUIREMENTS.md` is met.

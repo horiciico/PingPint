@@ -28,12 +28,33 @@ docker compose up --build         # database, server and web app
 Source changes in `apps/web/src`, `apps/server/src` and `packages/shared/src` reload automatically, as do `apps/web/index.html` and `vite.config.ts`. Changes to dependencies (`package.json`), other config files or the Prisma schema need `docker compose up --build`.
 
 ```bash
-docker compose run --rm server npm test    # server and shared tests; Compose starts the database
-docker compose run --rm web npm test       # web tests (page routes)
+docker compose run --rm server npm test -w @pingpint/server -w @pingpint/shared    # server and shared tests; Compose starts the database
+docker compose run --rm web npm test -w @pingpint/web       # web tests (page routes)
 docker compose down                        # stop; add -v to also delete the database
 ```
 
 Your `.env` needs `JWT_SECRET` (see `.env.example`). Database migrations are applied automatically before the server starts; after adding one, run `docker compose up --build`.
+
+## Checks (the same ones CI runs)
+
+With Node 24 and Docker on your computer (no `npm install` needed):
+
+```bash
+npm test             # everything: lint, type check, tests with coverage, browser tests
+npm run test:open    # the same checks, then the browser tests in Playwright's window (or: npm test -- --open)
+```
+
+A table shows the state of each step. Full output is in `output/test-logs/`. In Playwright's window, wait a minute before running the whole set again: the login limit (10 a minute) otherwise fails the later logins. The `rate-limit` test is hidden until you tick its project, and blocks logins for a minute too.
+
+The commands behind it:
+
+```bash
+docker compose -f docker-compose.ci.yml run --build --rm quality   # lint, type check, tests with 100% coverage
+docker compose -p pingpint-e2e --env-file e2e.env -f docker-compose.prod.yml -f docker-compose.e2e.yml run --build --rm e2e   # browser tests
+docker compose -p pingpint-e2e --env-file e2e.env -f docker-compose.prod.yml -f docker-compose.e2e.yml down -v   # clean up
+```
+
+Both use their own throwaway databases and do not touch your development data. GitHub Actions runs them on every push (`.github/workflows/ci.yml`).
 
 ## Production images
 

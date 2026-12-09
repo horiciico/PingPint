@@ -25,11 +25,19 @@ async function call(path: string, method: 'GET' | 'POST', body?: object): Promis
   }
   if (res.ok) return res
   const data = (await res.json().catch(() => ({}))) as { message?: string; errors?: Record<string, string> }
-  const message = data.message ?? 'Something went wrong on our side. Please try again.'
+  const message = data.message ?? SERVER_ERROR
   throw new ApiError(message, res.status, data.errors, Number(res.headers.get('retry-after') ?? 0))
 }
 
-const userFrom = async (res: Response) => ((await res.json()) as { user: PublicUser }).user
+const SERVER_ERROR = 'Something went wrong on our side. Please try again.'
+
+async function userFrom(res: Response): Promise<PublicUser> {
+  try {
+    return ((await res.json()) as { user: PublicUser }).user
+  } catch {
+    throw new ApiError(SERVER_ERROR, res.status)
+  }
+}
 
 export const api = {
   me: async () => userFrom(await call('me', 'GET')),

@@ -8,5 +8,7 @@
 <!-- graffino-agentic:end -->
 
 ## Index
+### [Stack and tooling](decisions/stack-and-tooling.md)
+- D-016 · Cypress for browser tests and screenshots · _superseded-by D-024_
 
 ---

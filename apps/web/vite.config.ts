@@ -1,4 +1,3 @@
-/// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
@@ -19,5 +18,4 @@ export default defineConfig({
     // The API is on the same address as the site (D-023).
     proxy: { '/api': { target: 'http://server:3000', xfwd: true } },
   },
-  test: { environment: 'jsdom' },
 })
