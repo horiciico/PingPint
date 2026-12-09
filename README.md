@@ -64,6 +64,10 @@ docker compose -f docker-compose.prod.yml up --build
 
 This runs the production images locally: the site on http://localhost:8080 (nginx), which forwards `/api` to the server. The server has no port of its own here. It uses its own database volume.
 
+## Deploying
+
+Every push to `master` that passes CI is deployed to the server with Caddy providing HTTPS (D-026). One-time setup and the GitHub secrets are in [deploy/README.md](deploy/README.md).
+
 ## Project knowledge
 
 Rules for working on this repository, decisions, open questions and the architecture are in `AGENTS.md` and `docs/agents/`.

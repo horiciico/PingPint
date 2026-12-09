@@ -80,3 +80,12 @@
 - **Rejected:** running directly on the runner (against D-019); branch protection for now
 - **Evidence:** issue #8 and the user's answers in the chat, 2026-12-08
 - **Source:** user · confidence high
+
+## D-026 · Production: one Azure VM, Docker Compose, Caddy, deploy on push to master
+- **Status:** approved
+- **Date:** 2026-12-09
+- **Rule:** Production runs on one Azure Ubuntu VM with Docker Compose (`docker-compose.prod.yml` plus `docker-compose.deploy.yml`). Caddy serves https://pingpint.duckdns.org, sends `/api/*` to the server and the rest to the web container. Every push to master that passes CI is deployed over SSH by `.github/workflows/deploy.yml`. Secrets live in the GitHub `production` environment and in the server's `.env`, never in Git.
+- **Why:** The user chose Azure, the domain and deploy over SSH.
+- **Rejected:** building images in CI and pushing them to a registry (more setup than needed now)
+- **Evidence:** the user's answers in the chat, 2026-12-09; plan approved the same day; `deploy/README.md`
+- **Source:** user · confidence high
