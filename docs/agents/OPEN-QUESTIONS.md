@@ -26,7 +26,7 @@
 - Q-011 · What are the branding, colors, fonts and mood? · _investigating_
 
 ### [Technology](questions/technology.md)
-- Q-012 · Where is PingPint hosted, and what is the monthly budget?
+- Q-012 · Where is PingPint hosted, and what is the monthly budget? · _investigating_
 - Q-013 · Which personal data and age rules apply? · _deferred_
 - Q-014 · TypeScript or JavaScript, which server and real-time libraries, test tools and folder layout? · _answered_
 - Q-015 · How do we screenshot the app? · _answered_

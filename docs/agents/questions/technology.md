@@ -1,10 +1,10 @@
 # Open questions: technology
 
 ## Q-012 · Where is PingPint hosted, and what is the monthly budget?
-- **Status:** open
+- **Status:** investigating
 - **Blocks:** deployment
 - **Who answers:** the user
-- **Proposed answer:** candidates the user named: AWS, Render, Oracle Cloud, Azure. The host must run Docker containers (D-019).
+- **Proposed answer:** Azure, one Ubuntu VM with a static IP, domain pingpint.duckdns.org (D-026). The monthly budget is still unanswered.
 
 ## Q-013 · Which personal data and age rules apply?
 - **Status:** deferred

@@ -1,0 +1,15 @@
+# Caddy terminates HTTPS and routes: /api to the server, everything else to the web container.
+# The address is the public domain; Caddy gets and renews its certificate by itself.
+# SITE_ADDRESS is only overridden to test the routing locally, without certificates.
+{$SITE_ADDRESS:pingpint.duckdns.org} {
+	encode zstd gzip
+
+	# The server sees the visitor's address in X-Forwarded-For, set by Caddy (D-023, login rate limit).
+	handle /api/* {
+		reverse_proxy server:3000
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+}

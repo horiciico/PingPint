@@ -34,6 +34,7 @@
 - D-021 · React Router for page navigation
 - D-024 · Playwright for browser tests and screenshots
 - D-025 · The CI quality gate
+- D-026 · Production: one Azure VM, Docker Compose, Caddy, deploy on push to master
 
 ### [Timing and scoring](decisions/timing-and-scoring.md)
 - D-002 · A slow connection must not cost the fast-answer bonus

@@ -1,0 +1,28 @@
+# Production on the server (D-026): the production stack plus Caddy for HTTPS.
+# Start with: docker compose -f docker-compose.prod.yml -f docker-compose.deploy.yml up -d --build
+name: pingpint-prod
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"    # certificate requests and the redirect to HTTPS
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-pingpint.duckdns.org}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data      # certificates: keep them across deploys
+      - caddy-config:/config
+    depends_on:
+      - server
+      - web
+
+  # Only Caddy is reachable from outside.
+  web:
+    ports: !reset []
+
+volumes:
+  caddy-data:
+  caddy-config:
