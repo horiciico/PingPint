@@ -19,3 +19,9 @@ Unealta: Claude Code (prompt liber).
 Ce am cerut (pe scurt): să modifice volumele Docker ca să am hot reload în dezvoltare.
 Ce am primit: codul din web și server se reîncărca deja; problema era la pachetul comun (`packages/shared`), unde trebuia să reconstruiesc imaginile după fiecare modificare. Acum web-ul și serverul îi citesc direct sursa în dezvoltare, iar `vite.config.ts` și migrările sunt și ele montate.
 Ce am făcut cu ea: am păstrat modificarea. Reconstruiesc imaginile doar când schimb dependențe, alte fișiere de configurare sau schema Prisma.
+
+## 2026-12-09 · Deploy automat pe server cu Caddy (PR #10)
+Unealta: Claude Code (întâi întrebări și plan, apoi implementare).
+Ce am cerut (pe scurt): un workflow care redeployează la fiecare push pe master și o configurare Caddy, plus ce îi trebuie de la mine. Am răspuns: server Azure cu Ubuntu și IP static, domeniul pingpint.duckdns.org, deploy prin SSH, iar deploy-ul să ruleze doar dacă CI-ul a trecut. Secretele din GitHub le adaug eu.
+Ce am primit: un Caddy în fața aplicației, cu HTTPS automat, care trimite `/api` la server și restul la site, un workflow care copiază codul pe server prin SSH și repornește Docker Compose, apoi verifică dacă site-ul răspunde, un ghid de configurare (`deploy/README.md`) și decizia D-026. A testat Caddyfile-ul, workflow-ul și rularea locală, inclusiv limita de login, dar nu deploy-ul real.
+Ce am făcut cu ea: am aprobat planul. Urmează să deschid porturile 22, 80 și 443 în Azure, să creez `.env` pe server, cheia SSH și cele patru secrete, înainte de merge.
