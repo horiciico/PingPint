@@ -1,7 +1,7 @@
 # Deploying PingPint (D-026)
 
 Every push to `master` that passes CI is deployed to the server by `.github/workflows/deploy.yml`.
-The workflow copies the code to `~/pingpint` on the server over SSH and runs
+The workflow copies the code to `~/PingPint` on the server over SSH and runs
 `docker compose -f docker-compose.prod.yml -f docker-compose.deploy.yml up -d --build`.
 Caddy serves https://pingpint.duckdns.org and gets its certificate by itself.
 
@@ -14,7 +14,7 @@ Caddy serves https://pingpint.duckdns.org and gets its certificate by itself.
 
 **The server's `.env`** (never in Git, never overwritten by a deploy). On the server:
 ```bash
-mkdir -p ~/pingpint && cd ~/pingpint
+mkdir -p ~/PingPint && cd ~/PingPint
 cat > .env <<EOF
 POSTGRES_USER=pingpint
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
@@ -49,4 +49,4 @@ Push or merge to `master`, or re-run the latest CI run on `master` in the Action
 - There are no database backups yet.
 - Certificates are kept in the `caddy-data` volume. Do not remove it, or Caddy asks for new ones (Let's Encrypt limits how often).
 - Files deleted from the repository stay on the server until removed by hand; they are not used.
-- To look at the server: `cd ~/pingpint && docker compose -f docker-compose.prod.yml -f docker-compose.deploy.yml logs -f`.
+- To look at the server: `cd ~/PingPint && docker compose -f docker-compose.prod.yml -f docker-compose.deploy.yml logs -f`.
