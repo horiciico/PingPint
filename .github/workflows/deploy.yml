@@ -1,0 +1,80 @@
+# Deploys master to the server (D-026) after CI passed on that exact commit.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [master]
+
+permissions:
+  contents: read
+
+# One deploy at a time; a running deploy is never cancelled halfway.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://pingpint.duckdns.org
+
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      # Runs can finish out of order. Only the newest master commit may be deployed.
+      - name: Check this is the newest commit
+        id: newest
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          tip=$(git ls-remote origin refs/heads/master | cut -f1)
+          if [ "$tip" = "$SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "master has moved on; the newer commit deploys itself."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up SSH
+        if: steps.newest.outputs.current == 'true'
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Copy the code and restart the stack
+        if: steps.newest.outputs.current == 'true'
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+        run: |
+          ssh_cmd="ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          # The server's .env is not in the archive, so it is never overwritten.
+          git archive HEAD | $ssh_cmd "$TARGET" 'mkdir -p ~/pingpint && tar -x -C ~/pingpint'
+          $ssh_cmd "$TARGET" 'cd ~/pingpint && test -f .env || { echo "Missing ~/pingpint/.env on the server"; exit 1; }
+            docker compose -f docker-compose.prod.yml -f docker-compose.deploy.yml up -d --build --remove-orphans
+            docker image prune -f'
+
+      # A bad deploy is reported here, not found by the first visitor.
+      - name: Check the live site
+        if: steps.newest.outputs.current == 'true'
+        run: |
+          for _ in $(seq 1 12); do
+            if curl -fsS -o /dev/null "$SITE_URL/" \
+              && [ "$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/api/auth/me")" = "401" ]; then
+              echo "Site and API are up."; exit 0
+            fi
+            sleep 10
+          done
+          echo "The site did not answer after the deploy."; exit 1

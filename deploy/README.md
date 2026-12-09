@@ -1,0 +1,52 @@
+# Deploying PingPint (D-026)
+
+Every push to `master` that passes CI is deployed to the server by `.github/workflows/deploy.yml`.
+The workflow copies the code to `~/pingpint` on the server over SSH and runs
+`docker compose -f docker-compose.prod.yml -f docker-compose.deploy.yml up -d --build`.
+Caddy serves https://pingpint.duckdns.org and gets its certificate by itself.
+
+## One-time setup
+
+**Azure and DuckDNS**
+1. The VM has a static public IP, and the DuckDNS domain `pingpint` points to it.
+2. In the VM's network security group, allow inbound TCP **22, 80 and 443**. Port 80 is needed for the certificate, even though the site uses HTTPS.
+3. Docker and the Compose plugin are installed, and the SSH user can run `docker` without `sudo` (`sudo usermod -aG docker $USER`, then log in again).
+
+**The server's `.env`** (never in Git, never overwritten by a deploy). On the server:
+```bash
+mkdir -p ~/pingpint && cd ~/pingpint
+cat > .env <<EOF
+POSTGRES_USER=pingpint
+POSTGRES_PASSWORD=$(openssl rand -hex 24)
+POSTGRES_DB=pingpint
+JWT_SECRET=$(openssl rand -hex 32)
+EOF
+chmod 600 .env
+```
+Keep a copy of this file somewhere safe. If `POSTGRES_PASSWORD` is lost or changed later, the existing database cannot be opened.
+
+**A deploy-only SSH key.** On your computer:
+```bash
+ssh-keygen -t ed25519 -f pingpint-deploy -C pingpint-deploy -N ""
+```
+Append `pingpint-deploy.pub` to `~/.ssh/authorized_keys` on the server. Then delete both key files from your computer once the secrets below are saved.
+
+**GitHub secrets.** In the repository, go to Settings → Environments → `production` (create it), and add these secrets:
+
+| Secret | Value |
+|---|---|
+| `DEPLOY_HOST` | the server's public IP |
+| `DEPLOY_USER` | the SSH user |
+| `DEPLOY_SSH_KEY` | the whole content of the private key file `pingpint-deploy` |
+| `DEPLOY_KNOWN_HOSTS` | the output of `ssh-keyscan -t ed25519 <the IP>`; compare its fingerprint with the server's (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the server) |
+
+## First deploy
+Push or merge to `master`, or re-run the latest CI run on `master` in the Actions tab. The `Deploy` workflow starts when CI succeeds. Its last step checks that the site and the API answer.
+
+## Good to know
+- A failed build leaves the running site as it was: Compose builds before it swaps containers.
+- Migrations run on every deploy. A bad migration is not undone by deploying again.
+- There are no database backups yet.
+- Certificates are kept in the `caddy-data` volume. Do not remove it, or Caddy asks for new ones (Let's Encrypt limits how often).
+- Files deleted from the repository stay on the server until removed by hand; they are not used.
+- To look at the server: `cd ~/pingpint && docker compose -f docker-compose.prod.yml -f docker-compose.deploy.yml logs -f`.
