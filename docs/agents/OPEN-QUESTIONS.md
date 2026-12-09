@@ -36,6 +36,6 @@
 - Q-017 · Which Git host is used, is the main branch master or main, and how are releases made?
 - Q-018 · Are the terms in CONTEXT.md right, and is there other material to read?
 - Q-020 · Where, when and with whom is the real event, and who is the host to interview?
-- Q-021 · Which linting, formatting and type-check tools do we use? · _deferred_
+- Q-021 · Which linting, formatting and type-check tools do we use? · _answered_
 
 ---

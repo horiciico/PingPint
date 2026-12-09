@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
-import { ApiError } from './api'
+import type { ApiError } from './api'
 import { useAuth } from './context'
 
 export type Errors = Record<string, string>
@@ -46,8 +46,8 @@ export function AuthForm({ title, subtitle, action, busyAction, check, send, blo
     setBusy(true)
     try {
       await send()
-    } catch (error) {
-      if (!(error instanceof ApiError)) throw error
+    } catch (caught) {
+      const error = caught as ApiError // the only thing the auth API throws
       if (error.status === 429) setWait(error.retryAfter || 60)
       else {
         setErrors(error.errors)

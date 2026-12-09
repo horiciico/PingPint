@@ -6,6 +6,11 @@
     "outDir": "dist",
     "rootDir": "."
   },
-  "include": ["src", "generated"],
-  "exclude": ["src/**/*.test.ts"]
+  "include": [
+    "src",
+    "generated",
+    "e2e",
+    "prisma.config.ts",
+    "vitest.config.ts"
+  ]
 }

@@ -1,0 +1,12 @@
+# Playwright's window, served as a web page on http://localhost:8077 (npm run test:open).
+# Added on top of docker-compose.prod.yml and docker-compose.e2e.yml.
+services:
+  web:
+    # The browser tests share this container's network, so their port is published here.
+    ports: !override ["127.0.0.1:8077:8077"]
+
+  e2e:
+    command: ["npx", "playwright", "test", "--ui-host=0.0.0.0", "--ui-port=8077"]
+    volumes:
+      # Edits to the browser tests show up without a rebuild.
+      - ./apps/web/e2e:/app/apps/web/e2e

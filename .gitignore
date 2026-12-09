@@ -5,3 +5,7 @@ dist/
 .env
 *.log
 apps/server/generated/
+coverage
+output/
+playwright-report
+test-results

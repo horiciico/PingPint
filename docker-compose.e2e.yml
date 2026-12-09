@@ -1,0 +1,46 @@
+# Browser tests against the production images, with a throwaway database. Added on top of
+# docker-compose.prod.yml. Run with:
+#   docker compose -p pingpint-e2e --env-file e2e.env -f docker-compose.prod.yml -f docker-compose.e2e.yml run --build --rm e2e
+#   docker compose -p pingpint-e2e --env-file e2e.env -f docker-compose.prod.yml -f docker-compose.e2e.yml down -v
+services:
+  seed:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+      target: build
+    working_dir: /app/apps/server
+    command: ["npx", "tsx", "e2e/seed.ts"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  server:
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health/db').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
+  web:
+    ports: !reset []
+
+  e2e:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: e2e
+    # Share the web container's network, so the site is http://localhost: browsers accept the
+    # Secure login cookie there without HTTPS.
+    network_mode: service:web
+    volumes:
+      - ./apps/web/playwright-report:/app/apps/web/playwright-report
+    depends_on:
+      server:
+        condition: service_healthy
+      web:
+        condition: service_started
