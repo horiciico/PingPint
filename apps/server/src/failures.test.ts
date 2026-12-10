@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildApp } from './app.js'
 
-const db = vi.hoisted(() => ({ queryRaw: vi.fn(), create: vi.fn() }))
-vi.mock('./db.js', () => ({ getDb: () => ({ $queryRaw: db.queryRaw, user: { create: db.create } }) }))
+const db = vi.hoisted(() => ({ queryRaw: vi.fn(), create: vi.fn(), findUnique: vi.fn() }))
+vi.mock('./db.js', () => ({
+  getDb: () => ({ $queryRaw: db.queryRaw, user: { create: db.create, findUnique: db.findUnique } }),
+}))
 
 const account = { name: 'Ana', email: 'ana@example.com', password: 'Abcdefg1' }
 
@@ -30,6 +32,12 @@ describe('when something is wrong', () => {
     const res = await start().inject({ method: 'POST', url: '/api/auth/register', payload: account })
     expect(res.statusCode).toBe(500)
     expect(res.cookies).toEqual([])
+  })
+
+  it('answers 409 when the same email is registered twice at the same moment', async () => {
+    db.create.mockRejectedValue(Object.assign(new Error('unique'), { code: 'P2002' }))
+    const res = await start().inject({ method: 'POST', url: '/api/auth/register', payload: account })
+    expect(res.statusCode).toBe(409)
   })
 
   it.each(['/api/auth/register', '/api/auth/login'])('%s rejects a body that is not an object', async (url) => {
