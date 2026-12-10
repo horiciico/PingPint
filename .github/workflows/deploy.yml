@@ -68,7 +68,7 @@ jobs:
           ssh_cmd="ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
           # The server's .env is not in the archive, so it is never overwritten.
           git archive HEAD | $ssh_cmd "$TARGET" 'mkdir -p ~/PingPint && tar -x -C ~/PingPint'
-          $ssh_cmd "$TARGET" 'cd ~/PingPint && test -f .env || { echo "Missing ~/PingPint/.env on the server"; exit 1; }
+          $ssh_cmd "$TARGET" 'cd ~/PingPint && test -f .env || { echo "No .env in $PWD (logged in as $(whoami)). Folders in $HOME:"; ls -la "$HOME"; exit 1; }
             docker compose -f docker-compose.prod.yml -f docker-compose.deploy.yml up -d --build --remove-orphans
             docker image prune -f'
 
