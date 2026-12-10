@@ -381,6 +381,8 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-003)', () => {
       expect(await db.emailToken.count({ where: { user: { email: account.email } } })).toBe(0)
       expect(await db.emailToken.count({ where: { user: { email: `new${DOMAIN}` } } })).toBe(1)
     })
+  })
+
   describe('password reset', () => {
     const NEW = 'Newpass12'
     const forgot = (email = account.email) => post('/api/auth/forgot-password', { email })
@@ -418,6 +420,21 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-003)', () => {
       expect(res.statusCode).toBe(429)
       expect(res.json().message).toMatch(/wait \d+ seconds/i)
       expect(Number(res.headers['retry-after'])).toBeGreaterThan(30)
+    })
+
+    it('allows 5 requests a minute from one address, whatever the emails', async () => {
+      for (let i = 0; i < 5; i++) expect((await forgot(`n${i}${DOMAIN}`)).statusCode).toBe(404)
+      const res = await forgot(`n5${DOMAIN}`)
+      expect(res.statusCode).toBe(429)
+      expect(res.json().message).toMatch(/too many requests from your network/i)
+    })
+
+    it('refuses the link of an account disabled after it was sent', async () => {
+      await forgot()
+      await getDb().user.update({ where: { email: account.email }, data: { isActive: false } })
+      expect((await check(resetToken())).statusCode).toBe(400)
+      expect((await reset(resetToken())).statusCode).toBe(400)
+      expect(mails.at(-1)!.subject).toMatch(/reset your/i) // no "password changed" email
     })
 
     it('checks a link without using it up', async () => {

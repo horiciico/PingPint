@@ -23,6 +23,10 @@ describe('verificationMail', () => {
     }
   })
 
+  it('marks each half with its language, for screen readers', () => {
+    expect(mail.html).toMatch(/<div lang="en">[\s\S]*Confirm my email[\s\S]*<\/div>[\s\S]*<div lang="ro">[\s\S]*Confirmă emailul/)
+  })
+
   it('escapes the name in the HTML', () => {
     const html = verificationMail('x@example.com', '<b>Ana</b> & co', 'https://pp.test/verify?token=abc').html
     expect(html).toContain('&lt;b&gt;Ana&lt;/b&gt; &amp; co')

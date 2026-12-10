@@ -169,19 +169,17 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
   app.post(
     '/forgot-password',
     {
-      config: {
-        rateLimit: {
-          // One reset email per address each minute (D-028); the key is the email.
-          hook: 'preHandler',
+      preHandler: [
+        perAddress(app, 'forgot'),
+        // One reset email per address each minute (D-028).
+        limit(app, {
+          name: 'forgot:email',
           max: 1,
           timeWindow: '1 minute',
-          keyGenerator: (request) => resendSchema.safeParse(request.body).data?.email ?? '',
-          errorResponseBuilder: (_request, context) => ({
-            statusCode: context.statusCode,
-            message: `Please wait ${Math.ceil(context.ttl / 1000)} seconds before asking for another link.`,
-          }),
-        },
-      },
+          key: bodyEmail,
+          message: (seconds) => `Please wait ${seconds} seconds before asking for another link.`,
+        }),
+      ],
     },
     async (request, reply) => {
       const input = parse(resendSchema, request.body, reply)
@@ -204,14 +202,15 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
   app.post('/reset-password/check', async (request, reply) => {
     const input = parse(verifySchema, request.body, reply)
     if (!input) return reply
-    return (await findEmailToken(input.token, 'RESET_PASSWORD')) ? {} : linkGone(reply)
+    return (await findEmailToken(input.token, 'RESET_PASSWORD'))?.isActive ? {} : linkGone(reply)
   })
 
   app.post('/reset-password', async (request, reply) => {
     const input = parse(resetSchema, request.body, reply)
     if (!input) return reply
     const user = await findEmailToken(input.token, 'RESET_PASSWORD')
-    if (!user) return linkGone(reply)
+    // Only an active account can reset (D-028), even with a link sent before it was disabled.
+    if (!user?.isActive) return linkGone(reply)
     if (await bcrypt.compare(input.password, user.passwordHash)) {
       return reply.code(400).send({
         message: 'Please check the highlighted fields.',
