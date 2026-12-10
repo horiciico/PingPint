@@ -6,5 +6,7 @@
 <!-- graffino-agentic:end -->
 
 ## Index
+### [Server](patterns/server.md)
+- PATTERN-001 · Outside services are passed into buildApp · candidate
 
 ---
