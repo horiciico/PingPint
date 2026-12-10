@@ -3,13 +3,13 @@ import { buildApp } from '../app.js'
 import { getDb } from '../db.js'
 import { requireAdmin, requireAuth } from './guards.js'
 import type { Mail } from './mail.js'
-import { cleanUp } from './tokens.js'
+import { cleanUp, newEmailToken } from './tokens.js'
 
 const DOMAIN = '@auth.test.invalid'
 const PASSWORD = 'Abcdefg1'
 const account = { name: 'Ana', email: `ana${DOMAIN}`, password: PASSWORD }
 
-describe.skipIf(!process.env.DATABASE_URL)('auth API (C-002)', () => {
+describe.skipIf(!process.env.DATABASE_URL)('auth API (C-003)', () => {
   let app: ReturnType<typeof buildApp>['app']
   let mails: Mail[]
 
@@ -31,6 +31,7 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-002)', () => {
     app.inject({ method: 'GET', url: '/api/auth/me', cookies: token ? { pp_session: token } : {} })
   const session = (res: Awaited<ReturnType<typeof post>>) => res.cookies.find((c) => c.name === 'pp_session')
   const linkToken = (mail = mails.at(-1)!) => /verify\?token=([\w-]+)/.exec(mail.text)![1]
+  const resetToken = (mail = mails.at(-1)!) => /reset-password\?token=([\w-]+)/.exec(mail.text)![1]
   const login = (email = account.email) => post('/api/auth/login', { email, password: PASSWORD })
   /** Registers the account and confirms its email, as a user clicking the link would. */
   const registerVerified = async () => {
@@ -380,6 +381,122 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-002)', () => {
       expect(await db.emailToken.count({ where: { user: { email: account.email } } })).toBe(0)
       expect(await db.emailToken.count({ where: { user: { email: `new${DOMAIN}` } } })).toBe(1)
     })
+  describe('password reset', () => {
+    const NEW = 'Newpass12'
+    const forgot = (email = account.email) => post('/api/auth/forgot-password', { email })
+    const check = (token: string) => post('/api/auth/reset-password/check', { token })
+    const reset = (token: string, password = NEW) => post('/api/auth/reset-password', { token, password })
+    const userId = async () => (await getDb().user.findUniqueOrThrow({ where: { email: account.email } })).id
+    beforeEach(registerVerified)
+
+    it('emails a reset link to a confirmed account, stored as a hash for 1 hour', async () => {
+      const res = await forgot(` ${account.email.toUpperCase()}`)
+      expect(res.statusCode).toBe(204)
+      expect(mails.at(-1)!.to).toBe(account.email)
+      expect(mails.at(-1)!.text).toContain(`https://pp.test/reset-password?token=${resetToken()}`)
+      const row = await getDb().emailToken.findFirstOrThrow({ where: { purpose: 'RESET_PASSWORD', user: { email: account.email } } })
+      expect(row.tokenHash).toMatch(/^[0-9a-f]{64}$/)
+      expect(row.expiresAt.getTime() - row.createdAt.getTime()).toBeCloseTo(60 * 60 * 1000, -3)
+    })
+
+    it('says there is no account for an unknown email, a pending sign-up or a disabled account', async () => {
+      await post('/api/auth/register', { ...account, email: `pending${DOMAIN}` })
+      await getDb().user.update({ where: { email: account.email }, data: { isActive: false } })
+      const sent = mails.length
+      for (const email of [`nobody${DOMAIN}`, `pending${DOMAIN}`, account.email]) {
+        const res = await forgot(email)
+        expect(res.statusCode).toBe(404)
+        expect(res.json().message).toMatch(/no account with this email/i)
+        expect(res.json().errors.email).toEqual(expect.any(String))
+      }
+      expect(mails).toHaveLength(sent)
+    })
+
+    it('allows one request per address each minute', async () => {
+      expect((await forgot()).statusCode).toBe(204)
+      const res = await forgot(account.email.toUpperCase())
+      expect(res.statusCode).toBe(429)
+      expect(res.json().message).toMatch(/wait \d+ seconds/i)
+      expect(Number(res.headers['retry-after'])).toBeGreaterThan(30)
+    })
+
+    it('checks a link without using it up', async () => {
+      await forgot()
+      expect((await check(resetToken())).statusCode).toBe(200)
+      expect((await check(resetToken())).statusCode).toBe(200)
+      expect((await reset(resetToken())).statusCode).toBe(200)
+    })
+
+    it('sets the new password once, and emails a notice in both languages', async () => {
+      await forgot()
+      const token = resetToken()
+      const res = await reset(token)
+      expect(res.statusCode).toBe(200)
+      expect(res.json()).toEqual({})
+      expect(mails.at(-1)!.subject).toMatch(/password was changed/i)
+      expect(mails.at(-1)!.text).toContain('https://pp.test/forgot-password')
+      expect((await login()).statusCode).toBe(401)
+      expect((await post('/api/auth/login', { email: account.email, password: NEW })).statusCode).toBe(200)
+      for (const res2 of [await check(token), await reset(token, 'Another12')]) {
+        expect(res2.statusCode).toBe(400)
+        expect(res2.json().message).toMatch(/expired or was already used/i)
+      }
+    })
+
+    it('refuses the current password, and a weak one, without using up the link', async () => {
+      await forgot()
+      for (const [password, problem] of [[PASSWORD, /different from your current one/], ['weakpass1', /capital/]] as const) {
+        const res = await reset(resetToken(), password)
+        expect(res.statusCode).toBe(400)
+        expect(res.json().errors.password).toMatch(problem)
+      }
+      expect((await check(resetToken())).statusCode).toBe(200)
+    })
+
+    it('logs out every session opened before the reset', async () => {
+      const before = session(await login())!.value
+      await forgot()
+      await reset(resetToken())
+      expect((await me(before)).statusCode).toBe(401)
+      const after = session(await post('/api/auth/login', { email: account.email, password: NEW }))!.value
+      expect((await me(after)).statusCode).toBe(200)
+    })
+
+    it('refuses a link older than 1 hour', async () => {
+      await forgot()
+      vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 60 * 60 * 1000 + 1000 })
+      try {
+        expect((await check(resetToken())).statusCode).toBe(400)
+        expect((await reset(resetToken())).statusCode).toBe(400)
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('lets only one of two saves at the same moment use the link', async () => {
+      await forgot()
+      const codes = (await Promise.all([reset(resetToken()), reset(resetToken(), 'Another12')])).map((r) => r.statusCode)
+      expect(codes.sort()).toEqual([200, 400])
+    })
+
+    it('keeps confirmation and reset links apart; a new reset link replaces only the older reset link', async () => {
+      const id = await userId()
+      const verifyLink = await newEmailToken(id, 'VERIFY_EMAIL')
+      const firstReset = await newEmailToken(id, 'RESET_PASSWORD')
+      const secondReset = await newEmailToken(id, 'RESET_PASSWORD')
+      expect((await check(verifyLink)).statusCode).toBe(400)
+      expect((await post('/api/auth/verify', { token: secondReset })).statusCode).toBe(400)
+      expect((await check(firstReset)).statusCode).toBe(400)
+      expect((await check(secondReset)).statusCode).toBe(200)
+      expect((await post('/api/auth/verify', { token: verifyLink })).statusCode).toBe(200)
+    })
+
+    it.each([['forgot-password', {}], ['reset-password/check', {}], ['reset-password', { token: 'x' }]])(
+      '%s rejects a malformed body',
+      async (path, body) => {
+        expect((await post(`/api/auth/${path}`, body)).statusCode).toBe(400)
+      },
+    )
   })
 
   describe('session', () => {
@@ -403,6 +520,14 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-002)', () => {
       for (const bad of [undefined, `${token}x`, expired]) {
         expect((await me(bad)).statusCode).toBe(401)
       }
+    })
+
+    it('accepts a session from before password resets existed, until the password is reset', async () => {
+      const { userId } = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString())
+      const old = app.jwt.sign({ userId, role: 'HOST' }) // no password stamp
+      expect((await me(old)).statusCode).toBe(200)
+      await getDb().user.update({ where: { id: userId }, data: { passwordChangedAt: new Date() } })
+      expect((await me(old)).statusCode).toBe(401)
     })
 
     it('a disabled account loses access at once', async () => {

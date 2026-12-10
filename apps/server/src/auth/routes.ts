@@ -3,12 +3,12 @@ import bcrypt from 'bcryptjs'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { z } from 'zod'
 import { getDb } from '../db.js'
-import { requireAuth, toPublicUser } from './guards.js'
+import { passwordStamp, requireAuth, toPublicUser } from './guards.js'
 import { bodyEmail, limit, perAddress } from './limits.js'
-import { verificationMail, type Mailer } from './mail.js'
-import { loginSchema, registerSchema, resendSchema, verifySchema } from './schemas.js'
+import { passwordChangedMail, resetMail, verificationMail, type Mail, type Mailer } from './mail.js'
+import { loginSchema, registerSchema, resendSchema, resetSchema, verifySchema } from './schemas.js'
 import { COOKIE_NAME, cookieOptions, SESSION_SECONDS } from './session.js'
-import { hasUsableToken, newEmailToken, useEmailToken } from './tokens.js'
+import { findEmailToken, hasUsableToken, newEmailToken, useEmailToken } from './tokens.js'
 
 const ROUNDS = 10
 // Compared against when there is no such account, so both cases take about as long.
@@ -29,21 +29,32 @@ export interface AuthOptions {
 }
 
 export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthOptions) {
-  /** Emails a new confirmation link (D-027). A failed send is logged; the user can resend. */
-  async function sendLink(user: { id: string; email: string; name: string }) {
-    const link = `${appUrl}/verify?token=${await newEmailToken(user.id)}`
-    mailer(verificationMail(user.email, user.name, link)).catch((error: unknown) => {
-      app.log.error({ err: error }, 'Could not send the confirmation email')
+  /** Sends without waiting. A failed send is logged; the user can ask again. */
+  function send(mail: Mail) {
+    mailer(mail).catch((error: unknown) => {
+      app.log.error({ err: error }, `Could not send the email "${mail.subject}"`)
     })
   }
+
+  /** Emails a new confirmation link (D-027). */
+  async function sendLink(user: { id: string; email: string; name: string }) {
+    const link = `${appUrl}/verify?token=${await newEmailToken(user.id, 'VERIFY_EMAIL')}`
+    send(verificationMail(user.email, user.name, link))
+  }
+
+  const LINK_GONE = 'This link no longer works. It has expired or was already used.'
+  const linkGone = (reply: FastifyReply) => reply.code(400).send({ message: LINK_GONE })
 
   /** Prepares and sends the link without waiting, so the answer time reveals nothing (D-027). */
   function sendLinkLater(user: { id: string; email: string; name: string }) {
     sendLink(user).catch((error: unknown) => app.log.error({ err: error }, 'Could not prepare the confirmation email'))
   }
 
-  async function signIn(reply: FastifyReply, user: PublicUser) {
-    const token = app.jwt.sign({ userId: user.id, role: user.role }, { expiresIn: SESSION_SECONDS })
+  async function signIn(reply: FastifyReply, user: PublicUser & { passwordChangedAt: Date | null }) {
+    const token = app.jwt.sign(
+      { userId: user.id, role: user.role, pwd: passwordStamp(user) },
+      { expiresIn: SESSION_SECONDS },
+    )
     reply.setCookie(COOKIE_NAME, token, { ...cookieOptions(), maxAge: SESSION_SECONDS })
     return { user: toPublicUser(user) }
   }
@@ -125,8 +136,10 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
   app.post('/verify', async (request, reply) => {
     const input = parse(verifySchema, request.body, reply)
     if (!input) return reply
-    if (await useEmailToken(input.token)) return {}
-    return reply.code(400).send({ message: 'This link no longer works. It has expired or was already used.' })
+    const confirmed = await useEmailToken(input.token, 'VERIFY_EMAIL', (tx, userId, now) =>
+      tx.user.update({ where: { id: userId }, data: { emailVerifiedAt: now } }),
+    )
+    return confirmed ? {} : linkGone(reply)
   })
 
   app.post(
@@ -152,6 +165,67 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
       return reply.code(204).send()
     },
   )
+
+  app.post(
+    '/forgot-password',
+    {
+      config: {
+        rateLimit: {
+          // One reset email per address each minute (D-028); the key is the email.
+          hook: 'preHandler',
+          max: 1,
+          timeWindow: '1 minute',
+          keyGenerator: (request) => resendSchema.safeParse(request.body).data?.email ?? '',
+          errorResponseBuilder: (_request, context) => ({
+            statusCode: context.statusCode,
+            message: `Please wait ${Math.ceil(context.ttl / 1000)} seconds before asking for another link.`,
+          }),
+        },
+      },
+    },
+    async (request, reply) => {
+      const input = parse(resendSchema, request.body, reply)
+      if (!input) return reply
+      const user = await getDb().user.findUnique({ where: { email: input.email } })
+      // Pending sign-ups are not accounts (D-027); the user chose to say so plainly (D-028).
+      if (!user?.isActive || !user.emailVerifiedAt) {
+        return reply.code(404).send({
+          message: 'There is no account with this email. Check it, or create an account.',
+          errors: { email: 'This email has no account.' },
+        })
+      }
+      const link = `${appUrl}/reset-password?token=${await newEmailToken(user.id, 'RESET_PASSWORD')}`
+      send(resetMail(user.email, user.name, link))
+      return reply.code(204).send()
+    },
+  )
+
+  // Opening the link only checks it; it is used up when the new password is saved (D-028).
+  app.post('/reset-password/check', async (request, reply) => {
+    const input = parse(verifySchema, request.body, reply)
+    if (!input) return reply
+    return (await findEmailToken(input.token, 'RESET_PASSWORD')) ? {} : linkGone(reply)
+  })
+
+  app.post('/reset-password', async (request, reply) => {
+    const input = parse(resetSchema, request.body, reply)
+    if (!input) return reply
+    const user = await findEmailToken(input.token, 'RESET_PASSWORD')
+    if (!user) return linkGone(reply)
+    if (await bcrypt.compare(input.password, user.passwordHash)) {
+      return reply.code(400).send({
+        message: 'Please check the highlighted fields.',
+        errors: { password: 'Choose a password different from your current one.' },
+      })
+    }
+    const passwordHash = await bcrypt.hash(input.password, ROUNDS)
+    const changed = await useEmailToken(input.token, 'RESET_PASSWORD', (tx, userId, now) =>
+      tx.user.update({ where: { id: userId }, data: { passwordHash, passwordChangedAt: now } }),
+    )
+    if (!changed) return linkGone(reply) // used by another save at the same moment
+    send(passwordChangedMail(user.email, user.name, `${appUrl}/forgot-password`))
+    return {}
+  })
 
   app.post('/logout', async (_request, reply) => {
     reply.clearCookie(COOKIE_NAME, cookieOptions())

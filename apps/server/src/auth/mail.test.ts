@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 const nodemailer = vi.hoisted(() => ({ sendMail: vi.fn(), createTransport: vi.fn() }))
 vi.mock('nodemailer', () => ({ default: { createTransport: nodemailer.createTransport } }))
 
-const { noMailer, smtpMailer, verificationMail } = await import('./mail.js')
+const { noMailer, passwordChangedMail, resetMail, smtpMailer, verificationMail } = await import('./mail.js')
 
 describe('verificationMail', () => {
   const mail = verificationMail('ana@example.com', 'Ana', 'https://pp.test/verify?token=abc')
@@ -27,6 +27,33 @@ describe('verificationMail', () => {
     const html = verificationMail('x@example.com', '<b>Ana</b> & co', 'https://pp.test/verify?token=abc').html
     expect(html).toContain('&lt;b&gt;Ana&lt;/b&gt; &amp; co')
     expect(html).not.toContain('<b>Ana</b>')
+  })
+})
+
+describe('resetMail', () => {
+  const mail = resetMail('ana@example.com', 'Ana', 'https://pp.test/reset-password?token=abc')
+
+  it('holds the reset link, in English and Romanian, valid for 1 hour', () => {
+    expect(mail.to).toBe('ana@example.com')
+    expect(mail.subject).toMatch(/reset/i)
+    expect(mail.subject).toMatch(/resetează/i)
+    for (const body of [mail.text, mail.html]) {
+      expect(body).toContain('https://pp.test/reset-password?token=abc')
+      expect(body).toMatch(/1 hour/)
+      expect(body).toMatch(/1 oră/)
+    }
+  })
+})
+
+describe('passwordChangedMail', () => {
+  const mail = passwordChangedMail('ana@example.com', 'Ana', 'https://pp.test/forgot-password')
+
+  it('tells the owner in both languages and links to a new reset', () => {
+    expect(mail.subject).toMatch(/password was changed/i)
+    expect(mail.subject).toMatch(/parola .* a fost schimbată/i)
+    expect(mail.text).toMatch(/If this wasn't you/)
+    expect(mail.text).toMatch(/Dacă nu ai fost tu/)
+    expect(mail.html).toContain('href="https://pp.test/forgot-password"')
   })
 })
 

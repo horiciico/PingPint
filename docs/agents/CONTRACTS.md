@@ -10,7 +10,8 @@
 
 ## Index
 - C-001 · Auth HTTP API · provided · _superseded-by C-002_
-- C-002 · Auth HTTP API with email verification · provided
+- C-002 · Auth HTTP API with email verification · provided · _superseded-by C-003_
+- C-003 · Auth HTTP API with email verification and password reset · provided
 
 ---
 
@@ -31,7 +32,7 @@
 - **Evidence:** issue #6; plan approved in the chat, 2026-12-08
 
 ## C-002 · Auth HTTP API with email verification
-- **Status:** approved
+- **Status:** superseded-by C-003
 - **Date:** 2026-12-10
 - **Provider:** `apps/server/src/auth/`. **Consumer:** `apps/web/src/auth/`, `apps/web/src/pages/`.
 - **Interface:** the endpoints and the user object below (D-023, D-027).
@@ -45,6 +46,25 @@
 - **Errors:** `{ message, errors?: { field: message } }`; `message` is shown to the user. `429` also sends `retry-after` (seconds).
 - **Cookie:** `pp_session`, see D-023.
 - **Evidence:** plan approved in the chat, 2026-12-10
+
+## C-003 · Auth HTTP API with email verification and password reset
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Provider:** `apps/server/src/auth/`. **Consumer:** `apps/web/src/auth/`, `apps/web/src/pages/`.
+- **Interface:** the endpoints and the user object below (D-023, D-027, D-028).
+- **User object:** `{ id, email, name, role: "HOST" | "ADMIN" }`. Never the password hash.
+- `POST /api/auth/register` `{ name, email, password }` → `201 { email }`, no cookie; sends the verification email; replaces a pending (unconfirmed) sign-up with the same email · `400` · `409` email of a confirmed or disabled account
+- `POST /api/auth/login` `{ email, password }` → `200 { user }` + session cookie · `400` · `401` · `403 { message, reason: "unverified" }` (right password, email not confirmed) · `429`
+- `POST /api/auth/verify` `{ token }` → `200 {}` · `400` link expired, already used or unknown
+- `POST /api/auth/resend-verification` `{ email }` → `204` always (also for unknown or confirmed emails) · `400` · `429` (one per 30 seconds per email)
+- `POST /api/auth/forgot-password` `{ email }` → `204` reset link sent · `400` · `404 { message, errors: { email } }` no confirmed account with this email · `429` (one per minute per email)
+- `POST /api/auth/reset-password/check` `{ token }` → `200 {}` · `400` link expired, used or unknown (the link is not used up)
+- `POST /api/auth/reset-password` `{ token, password }` → `200 {}`, sessions issued before are refused from now on · `400` link expired, used or unknown · `400 { errors: { password } }` password breaks the rules or equals the current one
+- `POST /api/auth/logout` → `204`, cookie cleared
+- `GET /api/auth/me` → `200 { user }` · `401` (also for a session issued before the last password change)
+- **Errors:** `{ message, errors?: { field: message } }`; `message` is shown to the user. `429` also sends `retry-after` (seconds).
+- **Cookie:** `pp_session`, see D-023.
+- **Evidence:** issue #13 and the user's answers in the chat, 2026-12-10
 
 ## Consumed
 
