@@ -1,19 +1,29 @@
 import { passwordProblem } from '@pingpint/shared'
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { api, type ApiError } from '../auth/api'
 import { AuthForm, Field, type Errors } from '../auth/AuthForm'
 import { Icon } from '../Icon'
+
+const linkGone = (error?: ApiError) => !error || error.status === 400
 
 type State = 'checking' | 'form' | 'changed' | { failed: ApiError | undefined }
 
 // Design DS-009: docs/design/mocks/DS-009.reset-password.html
 export function ResetPassword() {
-  const token = useSearchParams()[0].get('token')
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  // Read once, then taken out of the address bar and history: on a shared computer the link
+  // would otherwise stay usable for an hour.
+  const [token] = useState(() => params.get('token'))
   const [state, setState] = useState<State>(token ? 'checking' : { failed: undefined })
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const matches = password !== '' && password === confirm
+
+  useEffect(() => {
+    if (params.has('token')) navigate('/reset-password', { replace: true })
+  }, [params, navigate])
 
   // Opening the link only checks it; it is used up when the password is saved (D-028).
   useEffect(() => {
@@ -65,11 +75,9 @@ export function ResetPassword() {
       <div className="glow" />
       <div className="card card-raised auth-card">
         {state === 'checking' && (
-          <div className="checking">
+          <div className="checking" role="status">
             <div className="spin" aria-hidden="true" />
-            <span className="lead" role="status">
-              Checking your link…
-            </span>
+            <h1>Checking your link…</h1>
           </div>
         )}
         {state === 'changed' && (
@@ -88,18 +96,17 @@ export function ResetPassword() {
         )}
         {typeof state === 'object' && (
           <>
+            {/* A 400 (or no token) means the link itself is bad; anything else is a passing problem. */}
+            <h1>{linkGone(state.failed) ? 'This link no longer works' : "We couldn't check your link"}</h1>
             <div className="alert" role="alert">
               <span className="mark" aria-hidden="true">
                 !
               </span>
-              {/* A 400 (or no token) means the link itself is bad; anything else is a passing problem. */}
-              {!state.failed || state.failed.status === 400 ? (
-                <span>
-                  <b>This link no longer works</b>It has expired or was already used. Links work once, for 1 hour.
-                </span>
-              ) : (
-                <span>{state.failed.message}</span>
-              )}
+              <span>
+                {linkGone(state.failed)
+                  ? 'It has expired or was already used. Links work once, for 1 hour.'
+                  : state.failed!.message}
+              </span>
             </div>
             <Link className="btn btn-primary btn-lg" to="/forgot-password">
               Ask for a new link

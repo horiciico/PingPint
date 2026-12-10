@@ -471,9 +471,11 @@ describe('choose a new password (DS-009)', () => {
 
   it('checks the link, saves the new password and offers to log in', async () => {
     const fetch = fakeApi(null, { [CHECK]: reply(200, {}), [RESET]: reply(200, {}) })
-    renderAt('/reset-password?token=abc')
+    const router = renderAt('/reset-password?token=abc')
     expect(screen.getByRole('status').textContent).toBe('Checking your link…')
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Checking your link…')
     await heading('Choose a new password')
+    expect(router.state.location.search).toBe('')
     fill('Newpass12', 'Newpass1')
     expect(save().disabled).toBe(true)
     fill('Newpass12')
@@ -519,20 +521,22 @@ describe('choose a new password (DS-009)', () => {
       fill('Newpass12')
       fireEvent.click(save())
     }
-    expect((await screen.findByRole('alert')).textContent).toContain('This link no longer works')
+    await heading('This link no longer works')
+    expect(screen.getByRole('alert').textContent).toContain('It has expired or was already used.')
     expect(screen.getByRole('link', { name: 'Ask for a new link' }).getAttribute('href')).toBe('/forgot-password')
   })
 
   it('treats a link without a token as not working, without asking the server', async () => {
     const fetch = fakeApi(null)
     renderAt('/reset-password')
-    expect((await screen.findByRole('alert')).textContent).toContain('This link no longer works')
+    await heading('This link no longer works')
     expect(fetch.mock.calls.filter(([path]) => String(path).includes('reset-password'))).toHaveLength(0)
   })
 
   it('says when the server cannot be reached', async () => {
     fakeApi(null)
     renderAt('/reset-password?token=abc')
-    expect((await screen.findByRole('alert')).textContent).toMatch(/can't reach the server/i)
+    await heading("We couldn't check your link")
+    expect(screen.getByRole('alert').textContent).toMatch(/can't reach the server/i)
   })
 })

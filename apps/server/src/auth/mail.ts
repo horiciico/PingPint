@@ -51,14 +51,17 @@ function bilingual(to: string, subject: string, name: string, link: string, en: 
 
   const who = escape(name)
   const href = escape(link)
-  const part = (w: Words) => `<p>${escape(w.hi)} ${who},</p>
+  // lang tells screen readers which voice to use for each half.
+  const part = (w: Words, lang: string) => `<div lang="${lang}">
+<p>${escape(w.hi)} ${who},</p>
 <p>${escape(w.body)}</p>
 <p><a href="${href}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#f5a524;color:#1a1204;font-weight:600;text-decoration:none">${escape(w.button)}</a></p>
-<p style="color:#57534e;font-size:13px">${escape(w.note)}</p>`
+<p style="color:#57534e;font-size:13px">${escape(w.note)}</p>
+</div>`
   const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#1c1917;max-width:520px">
-${part(en)}
+${part(en, 'en')}
 <hr style="border:0;border-top:1px solid #e7e5e4;margin:24px 0">
-${part(ro)}
+${part(ro, 'ro')}
 <p style="color:#57534e;font-size:13px;word-break:break-all">${href}</p>
 </div>`
 
