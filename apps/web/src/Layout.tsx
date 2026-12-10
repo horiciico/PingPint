@@ -8,9 +8,7 @@ import { useTheme } from './theme'
 function Brand() {
   return (
     <Link className="brand" to="/">
-      <span className="brand-mark" aria-hidden="true">
-        <Icon name="play" />
-      </span>
+      <img className="brand-mark" src="/favicon.png" alt="" width="26" height="26" />
       PingPint
     </Link>
   )
