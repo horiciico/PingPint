@@ -10,6 +10,7 @@
 - **Status:** deferred
 - **Blocks:** accounts, data storage
 - **Who answers:** the user
+- **Confirmed:** 2026-12-10
 
 ## Q-014 · TypeScript or JavaScript, which server and real-time libraries, test tools and folder layout?
 - **Status:** answered 2026-12-06

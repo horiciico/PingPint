@@ -24,7 +24,7 @@ designs:
     mock: mocks/DS-003.login.html
     source: apps/web/src/pages/Login.tsx
     screens: screens/DS-003.light.png, screens/DS-003.dark.png
-    notes: Approved 2026-12-08.
+    notes: Approved 2026-12-08. States "email not confirmed" and "resent" drawn 2026-12-10 for D-027, awaiting approval.
   - id: DS-004
     kind: screen
     name: Create account
@@ -41,3 +41,17 @@ designs:
     source: apps/web/src/Layout.tsx
     screens: screens/DS-005.light.png, screens/DS-005.dark.png
     notes: Approved 2026-12-08.
+  - id: DS-006
+    kind: screen
+    name: Check your email (after creating an account)
+    status: draft
+    mock: mocks/DS-006.check-email.html
+    source: apps/web/src/pages/CheckEmail.tsx
+    notes: Drawn 2026-12-10 for D-027. States - just sent (30 s countdown), resend ready, resent, send failed, after a reload (no email known).
+  - id: DS-007
+    kind: screen
+    name: Confirm email (the link from the email)
+    status: draft
+    mock: mocks/DS-007.verify.html
+    source: apps/web/src/pages/Verify.tsx
+    notes: Drawn 2026-12-10 for D-027. States - checking, confirmed, expired or used.

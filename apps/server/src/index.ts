@@ -1,6 +1,7 @@
 import { buildApp } from './app.js'
+import { smtpMailer } from './auth/mail.js'
 
-const { app } = buildApp({ logger: true })
+const { app } = buildApp({ logger: true, mailer: smtpMailer(process.env) })
 
 // Docker stops a container with SIGTERM: close cleanly instead of being killed.
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {

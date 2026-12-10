@@ -44,6 +44,7 @@
 - **Rejected:** Node.js running directly on the developer's computer with only the database in Docker
 - **Evidence:** user answers to the project-structure plan, 2026-12-06
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
 
 ## D-020 · npm workspaces on Node 24
 - **Status:** approved
@@ -53,6 +54,7 @@
 - **Rejected:** pnpm
 - **Evidence:** user answer to the project-structure plan, 2026-12-06; Node version assumed from the installed one (not stated by the user)
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
 
 ## D-021 · React Router for page navigation
 - **Status:** approved
@@ -71,6 +73,7 @@
 - **Rejected:** Cypress (D-016)
 - **Evidence:** issue #8; the user's answer in the chat, 2026-12-08 ("change of mind, we will use playwright")
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
 
 ## D-025 · The CI quality gate
 - **Status:** approved
@@ -80,6 +83,7 @@
 - **Rejected:** running directly on the runner (against D-019); branch protection for now
 - **Evidence:** issue #8 and the user's answers in the chat, 2026-12-08
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
 
 ## D-026 · Production: one Azure VM, Docker Compose, Caddy, deploy on push to master
 - **Status:** approved
@@ -89,3 +93,4 @@
 - **Rejected:** building images in CI and pushing them to a registry (more setup than needed now)
 - **Evidence:** the user's answers in the chat, 2026-12-09; plan approved the same day; `deploy/README.md`
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-10

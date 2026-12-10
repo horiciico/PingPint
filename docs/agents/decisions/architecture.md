@@ -62,3 +62,13 @@
 - **Rejected:** token in localStorage; refresh tokens; CORS between two addresses
 - **Evidence:** issue #6 and the user's answers and plan approval in the chat, 2026-12-08
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-027 · Email verification before the first login
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:** A new account must confirm its email before it can log in; registering does not log in. The email holds a link `/verify?token=…` with 32 random bytes; the link works once, for 1 hour, and only the newest link of an account works. Only the SHA-256 hash of a token is stored (`EmailToken` table, reusable for password reset). Resending is limited to once per 30 seconds per email address and never reveals whether an account exists. Mail goes through Gmail SMTP with nodemailer, in English and Romanian in one email. SMTP settings come only from `.env`. Development and browser tests send to Mailpit. Accounts created before this change count as verified. After confirming, the user logs in with their password.
+- **Why:** The user's answers in the chat, 2026-12-10.
+- **Rejected:** a 6-digit code; logging in before verifying; token columns on `User`; logging in automatically from the link
+- **Evidence:** plan approved in the chat, 2026-12-10
+- **Source:** user · confidence high

@@ -8,6 +8,7 @@
 - **Rejected:** none discussed
 - **Evidence:** user's answers in the setup chat, 2026-12-04
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
 
 ## D-005 · Three roles: player, host, admin
 - **Status:** approved

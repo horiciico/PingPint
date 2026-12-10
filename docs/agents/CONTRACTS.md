@@ -9,14 +9,15 @@
 <!-- graffino-agentic:end -->
 
 ## Index
-- C-001 · Auth HTTP API · provided
+- C-001 · Auth HTTP API · provided · _superseded-by C-002_
+- C-002 · Auth HTTP API with email verification · provided
 
 ---
 
 ## Provided
 
 ## C-001 · Auth HTTP API
-- **Status:** approved
+- **Status:** superseded-by C-002
 - **Date:** 2026-12-08
 - **Provider:** `apps/server/src/auth/`. **Consumer:** `apps/web/src/auth/`.
 - **Interface:** the four endpoints and the user object below.
@@ -28,6 +29,22 @@
 - **Errors:** `{ message, errors?: { field: message } }`; `message` is shown to the user. `429` also sends `retry-after` (seconds).
 - **Cookie:** `pp_session`, see D-023.
 - **Evidence:** issue #6; plan approved in the chat, 2026-12-08
+
+## C-002 · Auth HTTP API with email verification
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Provider:** `apps/server/src/auth/`. **Consumer:** `apps/web/src/auth/`, `apps/web/src/pages/`.
+- **Interface:** the endpoints and the user object below (D-023, D-027).
+- **User object:** `{ id, email, name, role: "HOST" | "ADMIN" }`. Never the password hash.
+- `POST /api/auth/register` `{ name, email, password }` → `201 { email }`, no cookie; sends the verification email · `400` · `409` email taken
+- `POST /api/auth/login` `{ email, password }` → `200 { user }` + session cookie · `400` · `401` · `403 { message, reason: "unverified" }` (right password, email not confirmed) · `429`
+- `POST /api/auth/verify` `{ token }` → `200 {}` · `400` link expired, already used or unknown
+- `POST /api/auth/resend-verification` `{ email }` → `204` always (also for unknown or confirmed emails) · `400` · `429` (one per 30 seconds per email)
+- `POST /api/auth/logout` → `204`, cookie cleared
+- `GET /api/auth/me` → `200 { user }` · `401`
+- **Errors:** `{ message, errors?: { field: message } }`; `message` is shown to the user. `429` also sends `retry-after` (seconds).
+- **Cookie:** `pp_session`, see D-023.
+- **Evidence:** plan approved in the chat, 2026-12-10
 
 ## Consumed
 

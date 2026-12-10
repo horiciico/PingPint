@@ -35,6 +35,12 @@ services:
       HOST: 0.0.0.0
       PORT: "3000"
       JWT_SECRET: ${JWT_SECRET:?Add JWT_SECRET to .env, see .env.example}
+      # Mail (D-027): Gmail SMTP with an app password; values in .env, see .env.example.
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      APP_URL: ${APP_URL:-http://localhost:8080}
     # No published port: only nginx reaches the server, so client addresses cannot be faked.
     depends_on:
       db:
