@@ -36,7 +36,7 @@
 - **Provider:** `apps/server/src/auth/`. **Consumer:** `apps/web/src/auth/`, `apps/web/src/pages/`.
 - **Interface:** the endpoints and the user object below (D-023, D-027).
 - **User object:** `{ id, email, name, role: "HOST" | "ADMIN" }`. Never the password hash.
-- `POST /api/auth/register` `{ name, email, password }` → `201 { email }`, no cookie; sends the verification email · `400` · `409` email taken
+- `POST /api/auth/register` `{ name, email, password }` → `201 { email }`, no cookie; sends the verification email; replaces a pending (unconfirmed) sign-up with the same email · `400` · `409` email of a confirmed or disabled account
 - `POST /api/auth/login` `{ email, password }` → `200 { user }` + session cookie · `400` · `401` · `403 { message, reason: "unverified" }` (right password, email not confirmed) · `429`
 - `POST /api/auth/verify` `{ token }` → `200 {}` · `400` link expired, already used or unknown
 - `POST /api/auth/resend-verification` `{ email }` → `204` always (also for unknown or confirmed emails) · `400` · `429` (one per 30 seconds per email)

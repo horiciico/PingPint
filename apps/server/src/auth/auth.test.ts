@@ -93,8 +93,27 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-002)', () => {
       expect(res.json().email).toBe(account.email)
     })
 
-    it('rejects an email that is already used, whatever its case', async () => {
+    it('replaces a pending sign-up with the same email: new name, new password, new link', async () => {
       await post('/api/auth/register', account)
+      const first = linkToken()
+      const res = await post('/api/auth/register', { ...account, name: 'Ana P', password: 'Newpass12' })
+      expect(res.statusCode).toBe(201)
+      expect(await getDb().user.count({ where: { email: account.email } })).toBe(1)
+      expect((await post('/api/auth/verify', { token: first })).statusCode).toBe(400)
+      expect((await post('/api/auth/verify', { token: linkToken() })).statusCode).toBe(200)
+      expect((await post('/api/auth/login', { email: account.email, password: PASSWORD })).statusCode).toBe(401)
+      const res2 = await post('/api/auth/login', { email: account.email, password: 'Newpass12' })
+      expect(res2.json().user.name).toBe('Ana P')
+    })
+
+    it('does not replace a disabled pending sign-up', async () => {
+      await post('/api/auth/register', account)
+      await getDb().user.update({ where: { email: account.email }, data: { isActive: false } })
+      expect((await post('/api/auth/register', account)).statusCode).toBe(409)
+    })
+
+    it('rejects an email that already has a confirmed account, whatever its case', async () => {
+      await registerVerified()
       const res = await post('/api/auth/register', { ...account, email: account.email.toUpperCase() })
       expect(res.statusCode).toBe(409)
       expect(res.json().message).toMatch(/already/i)

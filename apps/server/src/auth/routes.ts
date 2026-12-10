@@ -46,18 +46,24 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
     const input = parse(registerSchema, request.body, reply)
     if (!input) return reply
     const { password, ...data } = input
-    try {
-      const user = await getDb().user.create({
-        data: { ...data, passwordHash: await bcrypt.hash(password, ROUNDS) },
+    const taken = () =>
+      reply.code(409).send({
+        message: 'An account with this email already exists. Try logging in.',
+        errors: { email: 'This email is already used.' },
       })
+    // An account exists only once its email is confirmed; a pending sign-up is replaced (D-027).
+    const pending = await getDb().user.findUnique({ where: { email: data.email } })
+    if (pending && (pending.emailVerifiedAt || !pending.isActive)) return taken()
+    const passwordHash = await bcrypt.hash(password, ROUNDS)
+    try {
+      const user = pending
+        ? await getDb().user.update({ where: { id: pending.id }, data: { name: data.name, passwordHash } })
+        : await getDb().user.create({ data: { ...data, passwordHash } })
       await sendLink(user)
       return reply.code(201).send({ email: user.email })
     } catch (error) {
       if ((error as { code?: string }).code !== 'P2002') throw error
-      return reply.code(409).send({
-        message: 'An account with this email already exists. Try logging in.',
-        errors: { email: 'This email is already used.' },
-      })
+      return taken() // registered twice at the same moment
     }
   })
 
