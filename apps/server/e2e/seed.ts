@@ -19,6 +19,7 @@ await db.user.createMany({
     { name: 'Seed Admin', email: 'admin@e2e.invalid', passwordHash, role: 'ADMIN', emailVerifiedAt },
     { name: 'Disabled Host', email: 'disabled@e2e.invalid', passwordHash, isActive: false, emailVerifiedAt },
     { name: 'Unconfirmed Host', email: 'unconfirmed@e2e.invalid', passwordHash },
+    { name: 'Forgetful Host', email: 'forgetful@e2e.invalid', passwordHash, emailVerifiedAt },
   ],
 })
 await db.$disconnect()

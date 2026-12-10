@@ -72,3 +72,12 @@
 - **Rejected:** a 6-digit code; logging in before verifying; token columns on `User`; logging in automatically from the link
 - **Evidence:** plan approved in the chat, 2026-12-10; pending sign-ups clarified by the user, 2026-12-10; review of PR #14 and the user's answers, 2026-12-10
 - **Source:** user · confidence high
+
+## D-028 · Password reset by email
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:** "Forgot your password?" asks for the email. If no confirmed, active account has it, the user is told so (pending sign-ups are not accounts, D-027). Otherwise the server emails a link `/reset-password?token=…` (English and Romanian) that works once, for 1 hour; only the newest reset link works. Tokens are stored hashed in `EmailToken` with a `purpose`, so a confirmation link is never a reset link and the other way round. Asking for a link is limited to once a minute per email address and 5 requests a minute per client address. Opening the link only checks it, and the web app takes the token out of the address bar once read; the link is used when the new password is saved. A link of an account disabled after it was sent no longer works. The new password follows the registration rules and must differ from the current one. Saving it sets `User.passwordChangedAt`: every session issued before then is refused, the user gets a "password changed" email in both languages, and the page shows "Password changed" with a Log in button.
+- **Why:** The user's answers in the chat, 2026-12-10 (issue #13).
+- **Rejected:** the same answer for unknown emails; logging in automatically after the reset; using up the link when it is opened; allowing the same password again
+- **Evidence:** issue #13 and the user's answers in the chat, 2026-12-10; review of PR #15, 2026-12-10
+- **Source:** user · confidence high

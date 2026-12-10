@@ -371,3 +371,172 @@ describe('log in before confirming the email', () => {
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain("We couldn't send a new email."))
   })
 })
+
+describe('reset your password (DS-008)', () => {
+  const FORGOT = 'POST /api/auth/forgot-password'
+  const send = () => fireEvent.click(submit('Send reset link'))
+
+  it('opens from the login page with the typed email', async () => {
+    fakeApi(null)
+    const router = renderAt('/login')
+    await heading('Log in')
+    type('Email', 'ana@example.com')
+    fireEvent.click(screen.getByRole('link', { name: 'Forgot your password?' }))
+    await heading('Reset your password')
+    expect(router.state.location.pathname).toBe('/forgot-password')
+    expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('ana@example.com')
+  })
+
+  it('sends the link, then lets you resend after a minute', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const fetch = fakeApi(null, { [FORGOT]: reply(204) })
+    renderAt('/forgot-password')
+    await heading('Reset your password')
+    type('Email', ' ana@example.com ')
+    send()
+    await heading('Check your email')
+    expect(sentBody(fetch)).toEqual({ email: 'ana@example.com' })
+    expect(screen.getByText('ana@example.com')).toBeTruthy()
+    expect(resendButton().textContent).toBe('Resend email in 60 s')
+    await wait(60)
+    fireEvent.click(resendButton())
+    expect((await screen.findByRole('status')).textContent).toContain('Older links no longer work.')
+  })
+
+  it('says when the new email could not be sent', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const fetch = fakeApi(null, { [FORGOT]: reply(204) })
+    renderAt({ pathname: '/forgot-password', state: { email: 'ana@example.com' } })
+    await heading('Reset your password')
+    send()
+    await heading('Check your email')
+    fetch.mockResolvedValueOnce(new Response(null, { status: 500 }))
+    await wait(60)
+    fireEvent.click(resendButton())
+    expect((await screen.findByRole('alert')).textContent).toContain("We couldn't send the email.")
+  })
+
+  it('says when there is no account with this email', async () => {
+    fakeApi(null, {
+      [FORGOT]: reply(404, {
+        message: 'There is no account with this email. Check it, or create an account.',
+        errors: { email: 'This email has no account.' },
+      }),
+    })
+    renderAt('/forgot-password')
+    await heading('Reset your password')
+    type('Email', 'nobody@example.com')
+    send()
+    expect((await screen.findByRole('alert')).textContent).toContain('There is no account with this email.')
+    expect(screen.getByText('This email has no account.')).toBeTruthy()
+  })
+
+  it('asks you to wait after too many requests', async () => {
+    fakeApi(null, { [FORGOT]: reply(429, { message: 'x' }, { 'retry-after': '42' }) })
+    renderAt('/forgot-password')
+    await heading('Reset your password')
+    type('Email', 'ana@example.com')
+    send()
+    expect((await screen.findByRole('alert')).textContent).toContain('You can ask for another link in 42 seconds.')
+    expect((submit('Send reset link') as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('says "1 second" in the last second of the wait', async () => {
+    fakeApi(null, { [FORGOT]: reply(429, { message: 'x' }, { 'retry-after': '1' }) })
+    renderAt('/forgot-password')
+    await heading('Reset your password')
+    type('Email', 'ana@example.com')
+    send()
+    expect((await screen.findByRole('alert')).textContent).toContain('another link in 1 second.')
+  })
+
+  it('checks the email before sending', async () => {
+    const fetch = fakeApi(null)
+    renderAt('/forgot-password')
+    await heading('Reset your password')
+    send()
+    expect(await screen.findByText('Enter a valid email address.')).toBeTruthy()
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('choose a new password (DS-009)', () => {
+  const CHECK = 'POST /api/auth/reset-password/check'
+  const RESET = 'POST /api/auth/reset-password'
+  const fill = (password: string, confirm = password) => {
+    type('New password', password)
+    type('Confirm new password', confirm)
+  }
+  const save = () => submit('Save new password') as HTMLButtonElement
+
+  it('checks the link, saves the new password and offers to log in', async () => {
+    const fetch = fakeApi(null, { [CHECK]: reply(200, {}), [RESET]: reply(200, {}) })
+    const router = renderAt('/reset-password?token=abc')
+    expect(screen.getByRole('status').textContent).toBe('Checking your link…')
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Checking your link…')
+    await heading('Choose a new password')
+    expect(router.state.location.search).toBe('')
+    fill('Newpass12', 'Newpass1')
+    expect(save().disabled).toBe(true)
+    fill('Newpass12')
+    fireEvent.click(save())
+    await heading('Password changed')
+    expect(sentBody(fetch)).toEqual({ token: 'abc', password: 'Newpass12' })
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Log in' }).getAttribute('href')).toBe('/login')
+  })
+
+  it('shows why the server refused the password', async () => {
+    fakeApi(null, {
+      [CHECK]: reply(200, {}),
+      [RESET]: reply(400, {
+        message: 'Please check the highlighted fields.',
+        errors: { password: 'Choose a password different from your current one.' },
+      }),
+    })
+    renderAt('/reset-password?token=abc')
+    await heading('Choose a new password')
+    fill('Abcdefg1')
+    fireEvent.click(save())
+    expect(await screen.findByText('Choose a password different from your current one.')).toBeTruthy()
+  })
+
+  it('applies the password rule before sending', async () => {
+    const fetch = fakeApi(null, { [CHECK]: reply(200, {}) })
+    renderAt('/reset-password?token=abc')
+    await heading('Choose a new password')
+    fill('weakpass1')
+    fireEvent.click(save())
+    expect(await screen.findByText('Add at least one capital letter.')).toBeTruthy()
+    expect(fetch.mock.calls.filter(([path]) => path === '/api/auth/reset-password')).toHaveLength(0)
+  })
+
+  it.each([
+    ['when it is opened', false, { [CHECK]: reply(400, { message: 'gone' }) }],
+    ['when the password is saved', true, { [CHECK]: reply(200, {}), [RESET]: reply(400, { message: 'gone' }) }],
+  ])('says the link no longer works %s', async (_when, saving, routes) => {
+    fakeApi(null, routes)
+    renderAt('/reset-password?token=abc')
+    if (saving) {
+      await heading('Choose a new password')
+      fill('Newpass12')
+      fireEvent.click(save())
+    }
+    await heading('This link no longer works')
+    expect(screen.getByRole('alert').textContent).toContain('It has expired or was already used.')
+    expect(screen.getByRole('link', { name: 'Ask for a new link' }).getAttribute('href')).toBe('/forgot-password')
+  })
+
+  it('treats a link without a token as not working, without asking the server', async () => {
+    const fetch = fakeApi(null)
+    renderAt('/reset-password')
+    await heading('This link no longer works')
+    expect(fetch.mock.calls.filter(([path]) => String(path).includes('reset-password'))).toHaveLength(0)
+  })
+
+  it('says when the server cannot be reached', async () => {
+    fakeApi(null)
+    renderAt('/reset-password?token=abc')
+    await heading("We couldn't check your link")
+    expect(screen.getByRole('alert').textContent).toMatch(/can't reach the server/i)
+  })
+})

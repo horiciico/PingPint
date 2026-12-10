@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { ADMIN, DISABLED, fillLogin, HOST, linkFromEmail, logIn, PASSWORD, UNCONFIRMED } from './accounts'
+import { ADMIN, DISABLED, FORGETFUL, fillLogin, HOST, linkFromEmail, logIn, PASSWORD, UNCONFIRMED } from './accounts'
 
 test('a new host registers, confirms the email, logs in, stays signed in after a reload and logs out', async ({
   page,
@@ -96,6 +96,33 @@ test('an unconfirmed host gets a new link from the login page and confirms with 
 
   await page.goto(await linkFromEmail(request, UNCONFIRMED))
   await expect(page.getByRole('heading', { level: 1, name: 'Email confirmed' })).toBeVisible()
+})
+
+test('a host who forgot the password resets it by email and logs in with the new one', async ({ page, request }) => {
+  await page.goto('/login')
+  await page.getByLabel('Email').fill(FORGETFUL)
+  await page.getByRole('link', { name: 'Forgot your password?' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Reset your password' })).toBeVisible()
+  await expect(page.getByLabel('Email')).toHaveValue(FORGETFUL)
+  await page.getByRole('main').getByRole('button', { name: 'Send reset link' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Check your email' })).toBeVisible()
+
+  await page.goto(await linkFromEmail(request, FORGETFUL, 'reset-password'))
+  await page.getByLabel('New password', { exact: true }).fill('E2e-Newpass-2')
+  await page.getByLabel('Confirm new password').fill('E2e-Newpass-2')
+  await page.getByRole('main').getByRole('button', { name: 'Save new password' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Password changed' })).toBeVisible()
+
+  await page.getByRole('main').getByRole('link', { name: 'Log in' }).click()
+  await fillLogin(page, FORGETFUL, 'E2e-Newpass-2')
+  await expect(page).toHaveURL('/host')
+})
+
+test('asking to reset the password of an unknown email says there is no account', async ({ page }) => {
+  await page.goto('/forgot-password')
+  await page.getByLabel('Email').fill('nobody@e2e.invalid')
+  await page.getByRole('main').getByRole('button', { name: 'Send reset link' }).click()
+  await expect(page.getByRole('alert')).toContainText('There is no account with this email')
 })
 
 test('a host is not allowed on the admin page', async ({ page }) => {
