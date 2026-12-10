@@ -20,7 +20,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       isLoading,
       login: async (input) => setUser(await api.login(input)),
-      register: async (input) => setUser(await api.register(input)),
       logout: async () => {
         await api.logout()
         setUser(null)

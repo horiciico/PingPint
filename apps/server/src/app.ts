@@ -4,12 +4,15 @@ import rateLimit from '@fastify/rate-limit'
 import Fastify from 'fastify'
 import { Server } from 'socket.io'
 import { authRoutes } from './auth/routes.js'
+import { noMailer, type Mailer } from './auth/mail.js'
 import { COOKIE_NAME } from './auth/session.js'
 
 export function buildApp({
   logger = false,
   jwtSecret = process.env.JWT_SECRET,
-}: { logger?: boolean; jwtSecret?: string } = {}) {
+  mailer = noMailer,
+  appUrl = process.env.APP_URL ?? 'http://localhost:5173',
+}: { logger?: boolean; jwtSecret?: string; mailer?: Mailer; appUrl?: string } = {}) {
   if (!jwtSecret) throw new Error('JWT_SECRET is not set')
   // One proxy (Vite or nginx) sits in front: take the client address from it.
   const app = Fastify({ logger, trustProxy: (_address, hop) => hop === 0 })
@@ -23,7 +26,7 @@ export function buildApp({
   app.register(cookie)
   app.register(jwt, { secret: jwtSecret, cookie: { cookieName: COOKIE_NAME, signed: false } })
   app.register(rateLimit, { global: false })
-  app.register(authRoutes, { prefix: '/api/auth' })
+  app.register(authRoutes, { prefix: '/api/auth', mailer, appUrl })
 
   app.get('/health', async () => ({ status: 'ok' }))
 

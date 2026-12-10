@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
 import { AdminRoute, ProtectedRoute } from './auth/guards'
 import { Layout } from './Layout'
+import { CheckEmail } from './pages/CheckEmail'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
 import {
@@ -15,6 +16,7 @@ import {
   QuizEditor,
 } from './pages/pages'
 import { Register } from './pages/Register'
+import { Verify } from './pages/Verify'
 
 export { navLinks } from './navLinks'
 
@@ -32,6 +34,8 @@ export const routes: RouteObject[] = [
       { path: '/display/:code', element: <ProjectionScreen /> },
       { path: '/login', element: <Login /> },
       { path: '/register', element: <Register /> },
+      { path: '/check-email', element: <CheckEmail /> },
+      { path: '/verify', element: <Verify /> },
       {
         element: <ProtectedRoute />,
         children: [

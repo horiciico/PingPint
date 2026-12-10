@@ -23,6 +23,13 @@ JWT_SECRET=$(openssl rand -hex 32)
 EOF
 chmod 600 .env
 ```
+**Email (D-027).** Add the Gmail sender to the same `.env`; a deploy fails without these two lines:
+```bash
+SMTP_USER=the-gmail-address@gmail.com
+SMTP_PASS=the 16-letter app password
+```
+The app password comes from Google Account → Security → App passwords (2-Step Verification must be on). It is not the Gmail password. The links in the emails point to `https://pingpint.duckdns.org`; set `APP_URL` in `.env` only to change that.
+
 Keep a copy of this file somewhere safe. If `POSTGRES_PASSWORD` is lost or changed later, the existing database cannot be opened.
 
 **A deploy-only SSH key.** On your computer:

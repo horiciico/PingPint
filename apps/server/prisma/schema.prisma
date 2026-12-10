@@ -22,6 +22,23 @@ model User {
   passwordHash String
   role         Role     @default(HOST)
   isActive     Boolean  @default(true)
+  /// When the email was confirmed (D-027); empty until then. The account cannot log in before.
+  emailVerifiedAt DateTime?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  emailTokens  EmailToken[]
+}
+
+/// A one-time link sent by email (D-027). Only the SHA-256 hash of the token is stored.
+/// A token works once (usedAt), until expiresAt; a newer token marks the older ones used.
+model EmailToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }

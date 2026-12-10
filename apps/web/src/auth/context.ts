@@ -7,7 +7,6 @@ export interface Auth {
   /** True until the first answer to "who am I?". */
   isLoading: boolean
   login: (input: Parameters<typeof api.login>[0]) => Promise<void>
-  register: (input: Parameters<typeof api.register>[0]) => Promise<void>
   logout: () => Promise<void>
 }
 

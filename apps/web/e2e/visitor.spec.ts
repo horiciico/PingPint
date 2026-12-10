@@ -53,3 +53,13 @@ test('the API refuses missing sessions and malformed input', async ({ request })
   const forged = await request.get('/api/auth/me', { headers: { cookie: 'pp_session=forged' } })
   expect(forged.status()).toBe(401)
 })
+
+test('pages with a one-time token stay out of search engines and send no referrer', async ({ request }) => {
+  for (const path of ['/verify?token=x', '/check-email', '/forgot-password', '/reset-password?token=x']) {
+    const res = await request.get(path)
+    expect(res.status()).toBe(200)
+    expect(res.headers()['x-robots-tag']).toBe('noindex, nofollow')
+    expect(res.headers()['referrer-policy']).toBe('no-referrer')
+  }
+  expect((await request.get('/')).headers()['x-robots-tag']).toBeUndefined()
+})
