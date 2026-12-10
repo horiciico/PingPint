@@ -1,12 +1,14 @@
 import type { PublicUser } from '@pingpint/shared'
 
-/** A failed call to the auth API (C-001). `message` is shown to the user. */
+/** A failed call to the auth API (C-002). `message` is shown to the user. */
 export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
     readonly errors: Record<string, string> = {},
     readonly retryAfter = 0,
+    /** Why the server refused, when it says: "unverified" for an unconfirmed email. */
+    readonly reason?: string,
   ) {
     super(message)
   }
@@ -24,26 +26,39 @@ async function call(path: string, method: 'GET' | 'POST', body?: object): Promis
     throw new ApiError("Can't reach the server. Check your connection and try again.", 0)
   }
   if (res.ok) return res
-  const data = (await res.json().catch(() => ({}))) as { message?: string; errors?: Record<string, string> }
+  const data = (await res.json().catch(() => ({}))) as {
+    message?: string
+    errors?: Record<string, string>
+    reason?: string
+  }
   const message = data.message ?? SERVER_ERROR
-  throw new ApiError(message, res.status, data.errors, Number(res.headers.get('retry-after') ?? 0))
+  throw new ApiError(message, res.status, data.errors, Number(res.headers.get('retry-after') ?? 0), data.reason)
 }
 
 const SERVER_ERROR = 'Something went wrong on our side. Please try again.'
 
-async function userFrom(res: Response): Promise<PublicUser> {
+async function json<T>(res: Response): Promise<T> {
   try {
-    return ((await res.json()) as { user: PublicUser }).user
+    return (await res.json()) as T
   } catch {
     throw new ApiError(SERVER_ERROR, res.status)
   }
 }
 
+const userFrom = async (res: Response) => (await json<{ user: PublicUser }>(res)).user
+
 export const api = {
   me: async () => userFrom(await call('me', 'GET')),
   login: async (input: { email: string; password: string }) => userFrom(await call('login', 'POST', input)),
+  /** Creates an unconfirmed account and returns the email the link was sent to (D-027). */
   register: async (input: { name: string; email: string; password: string }) =>
-    userFrom(await call('register', 'POST', input)),
+    (await json<{ email: string }>(await call('register', 'POST', input))).email,
+  verify: async (token: string) => {
+    await call('verify', 'POST', { token })
+  },
+  resend: async (email: string) => {
+    await call('resend-verification', 'POST', { email })
+  },
   logout: async () => {
     await call('logout', 'POST')
   },

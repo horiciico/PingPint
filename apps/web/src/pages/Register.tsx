@@ -1,12 +1,12 @@
 import { passwordProblem } from '@pingpint/shared'
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { api } from '../auth/api'
 import { AuthForm, Field, looksLikeEmail, type Errors } from '../auth/AuthForm'
-import { useAuth } from '../auth/context'
 
 // Design DS-004: docs/design/mocks/DS-004.register.html
 export function Register() {
-  const { register } = useAuth()
+  const navigate = useNavigate()
   const { state } = useLocation()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -21,6 +21,7 @@ export function Register() {
       action="Create account"
       busyAction="Creating account…"
       blocked={!matches}
+      limited={{ title: 'Too many attempts', text: 'Creating accounts is paused for a moment.' }}
       check={() => {
         const errors: Errors = {}
         if (!name.trim()) errors.name = 'Enter your name.'
@@ -29,7 +30,10 @@ export function Register() {
         if (problem) errors.password = problem
         return errors
       }}
-      send={() => register({ name, email, password })}
+      send={async () => {
+        const sentTo = await api.register({ name, email, password })
+        navigate('/check-email', { state: { email: sentTo } })
+      }}
       fields={(errors) => (
         <>
           <Field id="name" label="Name" autoComplete="name" placeholder="Your name" value={name} onChange={setName} error={errors.name} />

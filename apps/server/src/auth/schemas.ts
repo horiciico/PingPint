@@ -25,3 +25,9 @@ export const loginSchema = z.object({
   email,
   password: z.string('Enter your password.').min(1, 'Enter your password.').max(1000),
 })
+
+export const verifySchema = z.object({
+  token: z.string('This link is not valid.').min(1, 'This link is not valid.').max(200, 'This link is not valid.'),
+})
+
+export const resendSchema = z.object({ email })

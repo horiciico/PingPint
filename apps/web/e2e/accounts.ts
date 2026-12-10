@@ -1,10 +1,34 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type APIRequestContext, type Page } from '@playwright/test'
 
 // Created by apps/server/e2e/seed.ts.
 export const PASSWORD = 'E2e-Password-1'
 export const HOST = 'host@e2e.invalid'
 export const ADMIN = 'admin@e2e.invalid'
 export const DISABLED = 'disabled@e2e.invalid'
+export const UNCONFIRMED = 'unconfirmed@e2e.invalid'
+
+// Mailpit catches the server's emails in the test stack (docker-compose.e2e.yml).
+const MAILPIT = process.env.MAILPIT_URL ?? 'http://mailpit:8025'
+
+/** Waits for the newest email to `to` and returns its confirmation link. */
+export async function linkFromEmail(request: APIRequestContext, to: string, notThis = ''): Promise<string> {
+  let link = ''
+  await expect
+    .poll(
+      async () => {
+        const search = await request.get(`${MAILPIT}/api/v1/search`, { params: { query: `to:"${to}"` } })
+        const { messages } = (await search.json()) as { messages: { ID: string }[] }
+        if (!messages.length) return ''
+        const message = await request.get(`${MAILPIT}/api/v1/message/${messages[0].ID}`)
+        const { Text } = (await message.json()) as { Text: string }
+        link = /https?:\/\/\S+\/verify\?token=[\w-]+/.exec(Text)?.[0] ?? ''
+        return link === notThis ? '' : link
+      },
+      { message: `an email with a link to ${to}`, timeout: 10_000 },
+    )
+    .not.toBe('')
+  return link
+}
 
 export async function fillLogin(page: Page, email: string, password = PASSWORD) {
   await page.getByLabel('Email').fill(email)

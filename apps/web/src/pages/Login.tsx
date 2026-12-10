@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import type { ApiError } from '../auth/api'
 import { AuthForm, Field, looksLikeEmail, type Errors } from '../auth/AuthForm'
 import { useAuth } from '../auth/context'
+import { useResend } from '../auth/useResend'
 
 // Design DS-003: docs/design/mocks/DS-003.login.html
 export function Login() {
@@ -9,6 +11,7 @@ export function Login() {
   const { state } = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [unverified, setUnverified] = useState('') // the email to confirm, after a 403
 
   return (
     <AuthForm
@@ -22,7 +25,16 @@ export function Login() {
         if (!password) errors.password = 'Enter your password.'
         return errors
       }}
-      send={() => login({ email, password })}
+      send={async () => {
+        setUnverified('')
+        try {
+          await login({ email, password })
+        } catch (error) {
+          if ((error as ApiError).reason !== 'unverified') throw error
+          setUnverified(email.trim().toLowerCase())
+        }
+      }}
+      notice={unverified && <ConfirmFirst key={unverified} email={unverified} />}
       fields={(errors) => (
         <>
           <Field id="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={setEmail} error={errors.email} />
@@ -38,5 +50,29 @@ export function Login() {
         </>
       }
     />
+  )
+}
+
+/** The right password, but the email is not confirmed yet (D-027). */
+function ConfirmFirst({ email }: { email: string }) {
+  const { wait, status, resend, busy } = useResend(email)
+  return (
+    <div className="alert alert-warn" role="alert">
+      <span className="mark" aria-hidden="true">
+        ✉
+      </span>
+      <span className="alert-body">
+        <span>
+          <b>Confirm your email first</b>
+          Open the link we sent to {email}. It works for 1 hour.
+          {status === 'failed' && " We couldn't send a new email. Try again in a moment."}
+        </span>
+        <span>
+          <button type="button" className="btn btn-secondary" onClick={resend} disabled={busy}>
+            {wait > 0 ? `Sent · resend in ${wait} s` : 'Resend email'}
+          </button>
+        </span>
+      </span>
+    </div>
   )
 }

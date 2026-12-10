@@ -8,3 +8,4 @@
 - **Rejected:** landing variants A (join first) and C (show the product); a plain white light theme
 - **Evidence:** user messages in the chat, 2026-12-08 ("option b is definetly the winner", "apply that style to our structure"); mocks in `docs/design/mocks/`
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-10

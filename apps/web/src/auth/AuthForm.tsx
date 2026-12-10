@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import type { ApiError } from './api'
 import { useAuth } from './context'
+import { useCountdown } from './useCountdown'
 
 export type Errors = Record<string, string>
 
@@ -16,22 +17,37 @@ interface Props {
   blocked?: boolean
   fields: (errors: Errors) => ReactNode
   footer: ReactNode
+  /** Shown above the fields, such as the "confirm your email first" alert. */
+  notice?: ReactNode
+  /** What a 429 says, above the countdown. */
+  limited?: { title: string; text: string }
+}
+
+const LOGIN_LIMITED = {
+  title: 'Too many login attempts',
+  text: "For your account's security, logging in is paused.",
 }
 
 /** The shared frame of the log in and create account screens (DS-003, DS-004). */
-export function AuthForm({ title, subtitle, action, busyAction, check, send, blocked, fields, footer }: Props) {
+export function AuthForm({
+  title,
+  subtitle,
+  action,
+  busyAction,
+  check,
+  send,
+  blocked,
+  fields,
+  footer,
+  notice,
+  limited = LOGIN_LIMITED,
+}: Props) {
   const { user } = useAuth()
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/host'
   const [errors, setErrors] = useState<Errors>({})
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
-  const [wait, setWait] = useState(0) // seconds left after "too many attempts"
-
-  useEffect(() => {
-    if (!wait) return
-    const timer = setTimeout(() => setWait(wait - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [wait])
+  const [wait, setWait] = useCountdown() // seconds left after "too many attempts"
 
   // Signed in (just now, or already): go on.
   if (user) return <Navigate to={from} replace />
@@ -72,8 +88,8 @@ export function AuthForm({ title, subtitle, action, busyAction, check, send, blo
               ⏳
             </span>
             <span>
-              <b>Too many login attempts</b>
-              For your account's security, logging in is paused. Try again in {wait} {wait === 1 ? 'second' : 'seconds'}.
+              <b>{limited.title}</b>
+              {limited.text} Try again in {wait} {wait === 1 ? 'second' : 'seconds'}.
             </span>
           </div>
         )}
@@ -85,6 +101,7 @@ export function AuthForm({ title, subtitle, action, busyAction, check, send, blo
             <span>{message}</span>
           </div>
         )}
+        {notice}
         {fields(errors)}
         <button className="btn btn-primary btn-lg" type="submit" disabled={busy || wait > 0 || blocked}>
           {busy ? busyAction : action}
