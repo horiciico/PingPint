@@ -1,6 +1,7 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { StrictMode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryRouter } from 'react-router'
+import { createMemoryRouter, type InitialEntry } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { routes } from '../routes'
 import { admin, fakeApi, host, reply } from '../test/fakeApi'
@@ -8,13 +9,22 @@ import { admin, fakeApi, host, reply } from '../test/fakeApi'
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  vi.useRealTimers()
 })
 
-function renderAt(path: string) {
+function renderAt(path: InitialEntry, { strict = false } = {}) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
-  render(<RouterProvider router={router} />)
+  const app = <RouterProvider router={router} />
+  render(strict ? <StrictMode>{app}</StrictMode> : app)
   return router
 }
+
+/** Lets the given number of seconds pass on a fake clock. */
+async function wait(seconds: number) {
+  for (let i = 0; i < seconds; i++) await act(() => vi.advanceTimersByTimeAsync(1000))
+}
+
+const sentBody = (fetch: ReturnType<typeof fakeApi>) => JSON.parse(fetch.mock.calls.at(-1)![1]!.body as string)
 
 const heading = (name: string) => screen.findByRole('heading', { level: 1, name })
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
@@ -181,16 +191,27 @@ describe('create account', () => {
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
-  it('creates the account without sending the confirmation, then opens the dashboard', async () => {
-    const fetch = fakeApi(null, { 'POST /api/auth/register': reply(201, { user: host }) })
+  it('creates the account without sending the confirmation, then asks to check the email', async () => {
+    const fetch = fakeApi(null, { 'POST /api/auth/register': reply(201, { email: 'ana@example.com' }) })
     const router = renderAt('/register')
     await heading('Create account')
     fill('Abcdefg1', 'Abcdefg1')
     fireEvent.click(button())
-    await heading('Host dashboard')
-    expect(router.state.location.pathname).toBe('/host')
-    const sent = JSON.parse(fetch.mock.calls.at(-1)![1]!.body as string)
-    expect(sent).toEqual({ name: 'Ana', email: 'ana@example.com', password: 'Abcdefg1' })
+    expect(sentBody(fetch)).toEqual({ name: 'Ana', email: 'ana@example.com', password: 'Abcdefg1' })
+    await heading('Check your email')
+    expect(router.state.location.pathname).toBe('/check-email')
+    expect(screen.getByText('ana@example.com')).toBeTruthy()
+    expect(resendButton().disabled).toBe(true)
+    expect(resendButton().textContent).toBe('Resend email in 30 s')
+  })
+
+  it('reports a server answer it cannot read', async () => {
+    fakeApi(null, { 'POST /api/auth/register': reply(201) })
+    renderAt('/register')
+    await heading('Create account')
+    fill('Abcdefg1', 'Abcdefg1')
+    fireEvent.click(button())
+    expect((await screen.findByRole('alert')).textContent).toMatch(/went wrong on our side/i)
   })
 
   it('shows that the email is already used', async () => {
@@ -206,5 +227,132 @@ describe('create account', () => {
     fireEvent.click(button())
     expect(await screen.findByText('This email is already used.')).toBeTruthy()
     expect(screen.getByRole('alert').textContent).toContain('already exists')
+  })
+})
+
+const resendButton = () => within(screen.getByRole('main')).getByRole('button', { name: /resend|sent/i }) as HTMLButtonElement
+const RESEND = 'POST /api/auth/resend-verification'
+
+describe('check your email (DS-006)', () => {
+  const justRegistered = { pathname: '/check-email', state: { email: 'ana@example.com' } }
+
+  it('lets you resend after 30 seconds, then says older links stop working', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const fetch = fakeApi(null, { [RESEND]: reply(204) })
+    renderAt(justRegistered)
+    await heading('Check your email')
+    await wait(29)
+    expect(resendButton().textContent).toBe('Resend email in 1 s')
+    await wait(1)
+    expect(resendButton().disabled).toBe(false)
+    fireEvent.click(resendButton())
+    expect((await screen.findByRole('status')).textContent).toContain('Older links no longer work.')
+    expect(sentBody(fetch)).toEqual({ email: 'ana@example.com' })
+    expect(resendButton().textContent).toBe('Resend email in 30 s')
+  })
+
+  it('says when the email could not be sent', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    fakeApi(null, { [RESEND]: reply(500) })
+    renderAt(justRegistered)
+    await heading('Check your email')
+    await wait(30)
+    fireEvent.click(resendButton())
+    expect((await screen.findByRole('alert')).textContent).toContain("We couldn't send the email.")
+    expect(resendButton().disabled).toBe(false)
+  })
+
+  it('waits as long as the server says after a 429', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    fakeApi(null, { [RESEND]: reply(429, { message: 'x' }, { 'retry-after': '12' }) })
+    renderAt(justRegistered)
+    await heading('Check your email')
+    await wait(30)
+    fireEvent.click(resendButton())
+    await waitFor(() => expect(resendButton().textContent).toBe('Resend email in 12 s'))
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('without a known email, explains how to get a new link', async () => {
+    fakeApi(null)
+    renderAt('/check-email')
+    await heading('Check your email')
+    expect(screen.getByText(/log in and we'll offer to send a new link/i)).toBeTruthy()
+    expect(within(screen.getByRole('main')).queryByRole('button')).toBeNull()
+  })
+})
+
+describe('confirm email (DS-007)', () => {
+  const VERIFY = 'POST /api/auth/verify'
+
+  it('confirms the email once, even in strict mode, and offers to log in', async () => {
+    const fetch = fakeApi(null, { [VERIFY]: reply(200, {}) })
+    renderAt('/verify?token=abc', { strict: true })
+    await heading('Email confirmed')
+    const calls = fetch.mock.calls.filter(([path]) => path === '/api/auth/verify')
+    expect(calls).toHaveLength(1)
+    expect(JSON.parse(calls[0][1]!.body as string)).toEqual({ token: 'abc' })
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Log in' }).getAttribute('href')).toBe('/login')
+  })
+
+  it('says when the link has expired or was already used', async () => {
+    fakeApi(null, { [VERIFY]: reply(400, { message: 'This link no longer works.' }) })
+    renderAt('/verify?token=abc')
+    expect((await screen.findByRole('alert')).textContent).toContain('It has expired or was already used.')
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Log in' })).toBeTruthy()
+  })
+
+  it('treats a link without a token as not working, without asking the server', async () => {
+    const fetch = fakeApi(null)
+    renderAt('/verify')
+    expect((await screen.findByRole('alert')).textContent).toContain('This link no longer works')
+    expect(fetch.mock.calls.filter(([path]) => path === '/api/auth/verify')).toHaveLength(0)
+  })
+
+  it('says when the server cannot be reached', async () => {
+    fakeApi(null)
+    renderAt('/verify?token=abc')
+    expect((await screen.findByRole('alert')).textContent).toMatch(/can't reach the server/i)
+  })
+
+  it('shows that it is checking', async () => {
+    fakeApi(null, { [VERIFY]: reply(200, {}) })
+    renderAt('/verify?token=abc')
+    expect(screen.getByRole('status').textContent).toBe('Confirming your email…')
+    await heading('Email confirmed')
+  })
+})
+
+describe('log in before confirming the email', () => {
+  it('explains it and resends the link to the typed email', async () => {
+    const fetch = fakeApi(null, {
+      'POST /api/auth/login': reply(403, { message: 'Confirm your email first.', reason: 'unverified' }),
+      [RESEND]: reply(204),
+    })
+    renderAt('/login')
+    await heading('Log in')
+    type('Email', ' ana@example.com ')
+    type('Password', 'Abcdefg1')
+    fireEvent.click(submit('Log in'))
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toContain('Confirm your email first')
+    expect(alert.textContent).toContain('ana@example.com')
+    fireEvent.click(within(alert).getByRole('button', { name: 'Resend email' }))
+    await waitFor(() => expect(resendButton().textContent).toBe('Sent · resend in 30 s'))
+    expect(sentBody(fetch)).toEqual({ email: 'ana@example.com' })
+  })
+
+  it('says when the new email could not be sent', async () => {
+    fakeApi(null, {
+      'POST /api/auth/login': reply(403, { message: 'Confirm your email first.', reason: 'unverified' }),
+      [RESEND]: reply(500),
+    })
+    renderAt('/login')
+    await heading('Log in')
+    type('Email', 'ana@example.com')
+    type('Password', 'Abcdefg1')
+    fireEvent.click(submit('Log in'))
+    fireEvent.click(within(await screen.findByRole('alert')).getByRole('button', { name: 'Resend email' }))
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain("We couldn't send a new email."))
   })
 })
