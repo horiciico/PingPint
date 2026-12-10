@@ -5,17 +5,20 @@ import { useCountdown } from './useCountdown'
 /** Seconds between two confirmation emails to the same address (D-027). */
 export const RESEND_SECONDS = 30
 
-/** Sends a new confirmation link to `email`, at most once every 30 seconds. */
-export function useResend(email: string, { justSent = false } = {}) {
-  const [wait, startWait] = useCountdown(justSent ? RESEND_SECONDS : 0)
+/**
+ * Sends a new email link to `email`: a confirmation link by default (every 30 seconds),
+ * or a reset link (`send: api.forgotPassword`, every 60 seconds, D-028).
+ */
+export function useResend(email: string, { justSent = false, send = api.resend, seconds = RESEND_SECONDS } = {}) {
+  const [wait, startWait] = useCountdown(justSent ? seconds : 0)
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle')
 
   async function resend() {
     setStatus('sending')
     try {
-      await api.resend(email)
+      await send(email)
       setStatus('sent')
-      startWait(RESEND_SECONDS)
+      startWait(seconds)
     } catch (caught) {
       const error = caught as ApiError // the only thing the auth API throws
       if (error.status === 429) {
