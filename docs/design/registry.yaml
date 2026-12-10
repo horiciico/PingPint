@@ -24,7 +24,7 @@ designs:
     mock: mocks/DS-003.login.html
     source: apps/web/src/pages/Login.tsx
     screens: screens/DS-003.light.png, screens/DS-003.dark.png, screens/DS-003.unconfirmed.light.png, screens/DS-003.unconfirmed.dark.png
-    notes: Approved 2026-12-08. States "email not confirmed" and "resent" approved 2026-12-10 (D-027).
+    notes: Approved 2026-12-08. States "email not confirmed" and "resent" approved 2026-12-10 (D-027). "Forgot your password?" link drawn 2026-12-10 (D-028), awaiting approval.
   - id: DS-004
     kind: screen
     name: Create account
@@ -57,3 +57,17 @@ designs:
     source: apps/web/src/pages/Verify.tsx, apps/server/src/auth/mail.ts (the email)
     screens: screens/DS-007.light.png, screens/DS-007.dark.png, screens/DS-007.expired.light.png, screens/DS-007.expired.dark.png, screens/DS-007.email.png
     notes: Approved 2026-12-10 for D-027. States - checking, confirmed, expired or used. The email is English and Romanian.
+  - id: DS-008
+    kind: screen
+    name: Reset your password (ask for a link)
+    status: draft
+    mock: mocks/DS-008.forgot-password.html
+    source: apps/web/src/pages/ForgotPassword.tsx
+    notes: Drawn 2026-12-10 for D-028. States - form, no account, sending, too many requests, sent (60 s countdown), resent.
+  - id: DS-009
+    kind: screen
+    name: Choose a new password (the link from the email)
+    status: draft
+    mock: mocks/DS-009.reset-password.html
+    source: apps/web/src/pages/ResetPassword.tsx
+    notes: Drawn 2026-12-10 for D-028. States - checking, form, same password, saving, changed, expired or used.
