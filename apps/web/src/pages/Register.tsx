@@ -21,6 +21,7 @@ export function Register() {
       action="Create account"
       busyAction="Creating account…"
       blocked={!matches}
+      limited={{ title: 'Too many attempts', text: 'Creating accounts is paused for a moment.' }}
       check={() => {
         const errors: Errors = {}
         if (!name.trim()) errors.name = 'Enter your name.'

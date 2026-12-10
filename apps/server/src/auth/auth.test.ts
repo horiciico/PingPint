@@ -3,6 +3,7 @@ import { buildApp } from '../app.js'
 import { getDb } from '../db.js'
 import { requireAdmin, requireAuth } from './guards.js'
 import type { Mail } from './mail.js'
+import { cleanUp } from './tokens.js'
 
 const DOMAIN = '@auth.test.invalid'
 const PASSWORD = 'Abcdefg1'
@@ -13,7 +14,19 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-002)', () => {
   let mails: Mail[]
 
   const clean = () => getDb().user.deleteMany({ where: { email: { endsWith: DOMAIN } } })
-  const post = (url: string, payload?: object) => app.inject({ method: 'POST', url, payload })
+  const post = (url: string, payload?: object, ip = '127.0.0.1') =>
+    app.inject({ method: 'POST', url, payload, remoteAddress: ip })
+  /** The same request on a new server, whose rate limits are empty. */
+  const fresh = async (url: string, payload: object) => {
+    const other = buildApp({ mailer: async (mail) => void mails.push(mail), appUrl: 'https://pp.test' }).app
+    try {
+      return await other.inject({ method: 'POST', url, payload })
+    } finally {
+      await other.close()
+    }
+  }
+  /** Lets the emails that are sent without waiting arrive. */
+  const sent = (count: number) => vi.waitFor(() => expect(mails).toHaveLength(count))
   const me = (token?: string) =>
     app.inject({ method: 'GET', url: '/api/auth/me', cookies: token ? { pp_session: token } : {} })
   const session = (res: Awaited<ReturnType<typeof post>>) => res.cookies.find((c) => c.name === 'pp_session')
@@ -93,10 +106,21 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-002)', () => {
       expect(res.json().email).toBe(account.email)
     })
 
-    it('replaces a pending sign-up with the same email: new name, new password, new link', async () => {
+    it('changes nothing, and sends nothing, while the pending sign-up still has a working link', async () => {
+      await post('/api/auth/register', account)
+      const res = await fresh('/api/auth/register', { ...account, name: 'Mallory', password: 'Mallory12' })
+      expect(res.statusCode).toBe(201)
+      expect(res.json()).toEqual({ email: account.email })
+      expect(mails).toHaveLength(1)
+      await post('/api/auth/verify', { token: linkToken() })
+      expect((await login()).json().user.name).toBe('Ana')
+    })
+
+    it('replaces a pending sign-up once its link has expired: new name, new password, new link', async () => {
       await post('/api/auth/register', account)
       const first = linkToken()
-      const res = await post('/api/auth/register', { ...account, name: 'Ana P', password: 'Newpass12' })
+      await getDb().emailToken.updateMany({ where: { user: { email: account.email } }, data: { expiresAt: new Date(Date.now() - 1000) } })
+      const res = await fresh('/api/auth/register', { ...account, name: 'Ana P', password: 'Newpass12' })
       expect(res.statusCode).toBe(201)
       expect(await getDb().user.count({ where: { email: account.email } })).toBe(1)
       expect((await post('/api/auth/verify', { token: first })).statusCode).toBe(400)
@@ -109,12 +133,12 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-002)', () => {
     it('does not replace a disabled pending sign-up', async () => {
       await post('/api/auth/register', account)
       await getDb().user.update({ where: { email: account.email }, data: { isActive: false } })
-      expect((await post('/api/auth/register', account)).statusCode).toBe(409)
+      expect((await fresh('/api/auth/register', account)).statusCode).toBe(409)
     })
 
     it('rejects an email that already has a confirmed account, whatever its case', async () => {
       await registerVerified()
-      const res = await post('/api/auth/register', { ...account, email: account.email.toUpperCase() })
+      const res = await fresh('/api/auth/register', { ...account, email: account.email.toUpperCase() })
       expect(res.statusCode).toBe(409)
       expect(res.json().message).toMatch(/already/i)
     })
@@ -139,6 +163,21 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-002)', () => {
 
     it('rejects a missing body', async () => {
       expect((await post('/api/auth/register')).statusCode).toBe(400)
+    })
+
+    it('allows 5 registrations a minute from one address', async () => {
+      for (let i = 0; i < 5; i++) {
+        expect((await post('/api/auth/register', { ...account, email: `r${i}${DOMAIN}` })).statusCode).toBe(201)
+      }
+      expect((await post('/api/auth/register', { ...account, email: `r5${DOMAIN}` })).statusCode).toBe(429)
+    })
+
+    it('allows one registration per email every 30 seconds', async () => {
+      await post('/api/auth/register', account)
+      const res = await post('/api/auth/register', { ...account, email: account.email.toUpperCase() }, '203.0.113.9')
+      expect(res.statusCode).toBe(429)
+      expect(res.json().message).toMatch(/wait \d+ seconds/i)
+      expect(Number(res.headers['retry-after'])).toBeGreaterThan(0)
     })
   })
 
@@ -260,7 +299,7 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-002)', () => {
       const first = linkToken()
       const res = await resend(` ${account.email.toUpperCase()}`)
       expect(res.statusCode).toBe(204)
-      expect(mails).toHaveLength(2)
+      await sent(2)
       expect(linkToken()).not.toBe(first)
       expect((await post('/api/auth/verify', { token: first })).statusCode).toBe(400)
       expect((await post('/api/auth/verify', { token: linkToken() })).statusCode).toBe(200)
@@ -280,6 +319,7 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-002)', () => {
 
     it('allows one email per address every 30 seconds', async () => {
       expect((await resend(account.email)).statusCode).toBe(204)
+      await sent(2)
       const res = await resend(account.email.toUpperCase())
       expect(res.statusCode).toBe(429)
       expect(res.json().message).toMatch(/wait \d+ seconds/i)
@@ -288,10 +328,57 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-002)', () => {
       expect(mails).toHaveLength(2)
     })
 
+    it('allows 5 requests a minute from one address, whatever the emails', async () => {
+      for (let i = 0; i < 5; i++) expect((await resend(`n${i}${DOMAIN}`)).statusCode).toBe(204)
+      const res = await resend(`n5${DOMAIN}`)
+      expect(res.statusCode).toBe(429)
+      expect(res.json().message).toMatch(/too many requests from your network/i)
+      expect((await post('/api/auth/resend-verification', { email: `n6${DOMAIN}` }, '203.0.113.7')).statusCode).toBe(204)
+    })
+
+    it('answers before the email is prepared, so the answer time reveals nothing', async () => {
+      let release!: () => void
+      const slow = buildApp({
+        mailer: () => new Promise<void>((resolve) => (release = resolve)),
+        appUrl: 'https://pp.test',
+      }).app
+      try {
+        const res = await slow.inject({ method: 'POST', url: '/api/auth/resend-verification', payload: { email: account.email } })
+        expect(res.statusCode).toBe(204)
+      } finally {
+        await vi.waitFor(() => expect(release).toBeTypeOf('function'))
+        release()
+        await slow.close()
+      }
+    })
+
     it('rejects a bad email', async () => {
       const res = await resend('not-an-email')
       expect(res.statusCode).toBe(400)
       expect(res.json().errors.email).toEqual(expect.any(String))
+    })
+  })
+
+  describe('clean-up', () => {
+    const DAY = 24 * 60 * 60 * 1000
+    const ago = (days: number) => new Date(Date.now() - days * DAY)
+
+    it('deletes links expired over 7 days ago and sign-ups never confirmed in 7 days', async () => {
+      await registerVerified()
+      await post('/api/auth/register', { ...account, email: `old${DOMAIN}` }, '203.0.113.1')
+      await post('/api/auth/register', { ...account, email: `new${DOMAIN}` }, '203.0.113.2')
+      const db = getDb()
+      // Old: the confirmed account's used link and the old sign-up. updatedAt is set by hand with raw SQL,
+      // since Prisma overwrites it on every update.
+      await db.emailToken.updateMany({ where: { user: { email: { in: [account.email, `old${DOMAIN}`] } } }, data: { expiresAt: ago(8) } })
+      await db.$executeRaw`UPDATE "User" SET "updatedAt" = ${ago(8)} WHERE email IN (${account.email}, ${`old${DOMAIN}`})`
+
+      await cleanUp()
+
+      const left = await db.user.findMany({ where: { email: { endsWith: DOMAIN } }, select: { email: true } })
+      expect(left.map((u) => u.email).sort()).toEqual([account.email, `new${DOMAIN}`])
+      expect(await db.emailToken.count({ where: { user: { email: account.email } } })).toBe(0)
+      expect(await db.emailToken.count({ where: { user: { email: `new${DOMAIN}` } } })).toBe(1)
     })
   })
 

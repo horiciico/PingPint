@@ -25,9 +25,10 @@ test('a new host registers, confirms the email, logs in, stays signed in after a
   const link = await linkFromEmail(request, email)
   await page.goto(link)
   await expect(page.getByRole('heading', { level: 1, name: 'Email confirmed' })).toBeVisible()
-  // The link works only once.
-  await page.reload()
-  await expect(page.getByRole('alert')).toContainText('This link no longer works')
+  // The token is taken out of the address bar, and the link works only once.
+  expect(new URL(page.url()).search).toBe('')
+  await page.goto(link)
+  await expect(page.getByRole('heading', { level: 1, name: 'This link no longer works' })).toBeVisible()
 
   await page.getByRole('main').getByRole('link', { name: 'Log in' }).click()
   await fillLogin(page, email)

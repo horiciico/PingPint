@@ -1,9 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildApp } from './app.js'
 
-const db = vi.hoisted(() => ({ queryRaw: vi.fn(), create: vi.fn(), findUnique: vi.fn() }))
+const db = vi.hoisted(() => ({ queryRaw: vi.fn(), create: vi.fn(), findUnique: vi.fn(), transaction: vi.fn() }))
 vi.mock('./db.js', () => ({
-  getDb: () => ({ $queryRaw: db.queryRaw, user: { create: db.create, findUnique: db.findUnique } }),
+  getDb: () => ({
+    $queryRaw: db.queryRaw,
+    $transaction: db.transaction,
+    user: { create: db.create, findUnique: db.findUnique },
+    emailToken: { updateMany: vi.fn(), create: vi.fn() },
+  }),
 }))
 
 const account = { name: 'Ana', email: 'ana@example.com', password: 'Abcdefg1' }
@@ -32,6 +37,16 @@ describe('when something is wrong', () => {
     const res = await start().inject({ method: 'POST', url: '/api/auth/register', payload: account })
     expect(res.statusCode).toBe(500)
     expect(res.cookies).toEqual([])
+  })
+
+  it('still answers 204 to a resend when the link cannot be prepared, and logs it', async () => {
+    db.findUnique.mockResolvedValue({ id: '1', email: 'ana@example.com', name: 'Ana', isActive: true, emailVerifiedAt: null })
+    db.transaction.mockRejectedValue(new Error('database down'))
+    const app2 = start()
+    const logged = vi.spyOn(app2.log, 'error')
+    const res = await app2.inject({ method: 'POST', url: '/api/auth/resend-verification', payload: { email: 'ana@example.com' } })
+    expect(res.statusCode).toBe(204)
+    await vi.waitFor(() => expect(logged).toHaveBeenCalledWith(expect.anything(), 'Could not prepare the confirmation email'))
   })
 
   it('answers 409 when the same email is registered twice at the same moment', async () => {
