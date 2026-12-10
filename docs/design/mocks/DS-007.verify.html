@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PingPint — Confirm email</title>
+<!-- DS-007 — DRAFT mock, awaiting approval. Tokens: tokens.css -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+.page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--sp-5); }
+.glow { position: absolute; inset: 0 0 auto 0; height: 560px; pointer-events: none; z-index: -1;
+  background: radial-gradient(60% 70% at 50% 0%, var(--accent-glow), transparent 70%); }
+.hero-title { font-size: var(--fs-display); font-weight: var(--fw-semibold); letter-spacing: var(--ls-display); line-height: 1.04; text-wrap: balance; }
+.hero-sub { font-size: var(--fs-large); color: var(--fg-2); max-width: var(--prose-max); line-height: 1.6; text-wrap: pretty; }
+.footer { padding: var(--sp-7) 0 var(--sp-6); color: var(--fg-3); font-size: var(--fs-small); display: flex; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap; }
+
+.auth { min-height: calc(100vh - var(--topbar-h)); display:grid; place-content:start center; padding: var(--sp-8) 0; gap: var(--sp-5); position:relative; }
+.auth > * { width: min(420px, calc(100vw - 32px)); }
+.auth h1 { font-size: var(--fs-title1); font-weight: var(--fw-semibold); letter-spacing: var(--ls-display); line-height:1.15; }
+.auth form { display:grid; gap: var(--sp-4); box-shadow: var(--shadow-2); }
+.hint { font-size: var(--fs-mini); color: var(--fg-3); }
+.err { display:none; font-size: var(--fs-small); color: var(--danger); }
+.alert { display:none; gap: var(--sp-3); padding: var(--sp-3); border-radius: var(--r-3); box-shadow: inset 0 0 0 1px var(--danger); }
+.alert b { display:block; font-weight: var(--fw-semibold); } .alert .mark { color: var(--danger); font-weight: var(--fw-semibold); }
+.alert.warn { box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-tint); } .alert.warn .mark { color: var(--accent-text); }
+[data-state=errors] .err { display:block; } [data-state=errors] .input.bad { box-shadow: inset 0 0 0 2px var(--danger); }
+[data-state=wrong] .alert.wrong, [data-state=taken] .alert.wrong, [data-state=limited] .alert.warn { display:flex; }
+.states { display:flex; flex-wrap:wrap; gap: var(--sp-2); justify-content:center; align-items:center; font-size: var(--fs-mini); color: var(--fg-3); }
+
+
+.alert.ok { box-shadow: inset 0 0 0 1px var(--success); } .alert.ok .mark { color: var(--success); }
+
+.mail-mark { width:44px; height:44px; border-radius: var(--r-3); display:grid; place-items:center; background: var(--accent-tint); color: var(--accent-text); }
+.mail-mark .ico { width:22px; height:22px; }
+.lead { color: var(--fg-2); line-height:1.6; } .lead b { color: var(--fg-1); font-weight: var(--fw-semibold); }
+.spin { width:20px; height:20px; border-radius:50%; border:2px solid var(--accent-tint); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+.state[hidden] { display:none !important; } .alert.state { display:flex; }
+@keyframes spin { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="btn btn-ghost btn-icon" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10"/></svg></button>
+  <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg></span>PingPint</a>
+  <div class="topbar-end">
+    <button class="btn btn-ghost btn-icon" data-theme-toggle aria-label="Switch light or dark theme"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg></button>
+    <a class="btn btn-ghost" href="#">Log in</a>
+    <a class="btn btn-secondary" href="#">Create account</a>
+  </div>
+</header>
+
+<div class="nav-scrim" data-nav-close></div>
+<nav class="nav" id="nav" aria-label="Main">
+  <div class="nav-head">
+    <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg></span>PingPint</a>
+    <button class="btn btn-ghost btn-icon" data-nav-close aria-label="Close menu"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+  </div>
+  <a class="nav-link" href="#" aria-current="page"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.2 8 2.5l5.5 4.7V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5z"/></svg>Home</a>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg>Join a game</a>
+  <div class="nav-label">Host</div>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1.5"/><path d="M6 13.5h4"/></svg>Host dashboard</a>
+  <div class="nav-label">Account</div>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2.5h3.5a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9M6.5 5.5 9 8l-2.5 2.5M9 8H2.5"/></svg>Log in</a>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.6-2.4 2.6-3.5 5-3.5s4.4 1.1 5 3.5"/></svg>Create account</a>
+  <div class="nav-foot"><button class="nav-link" data-theme-toggle style="background:none;border:0;font:inherit;cursor:pointer;text-align:left"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg>Switch theme</button></div>
+</nav>
+
+<main class="auth"><div class="glow"></div>
+  <div class="card card-raised" style="display:grid;gap:var(--sp-4);box-shadow:var(--shadow-2)" data-state="checking">
+    <div class="state" data-when="checking" style="display:flex;gap:var(--sp-3);align-items:center"><div class="spin" aria-hidden="true"></div><span class="lead" role="status">Confirming your email…</span></div>
+    <div class="state" data-when="ok" style="display:grid;gap:var(--sp-4)">
+      <div class="mail-mark" style="background:transparent;box-shadow:inset 0 0 0 1px var(--success);color:var(--success)"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg></div>
+      <div><h1 style="font-size:var(--fs-title1);font-weight:var(--fw-semibold);letter-spacing:var(--ls-display)">Email confirmed</h1><p class="lead">Your account is ready. Log in to start hosting.</p></div>
+      <a class="btn btn-primary btn-lg" href="#">Log in</a>
+    </div>
+    <div class="state" data-when="bad" style="display:grid;gap:var(--sp-4)">
+      <div class="alert" role="alert" style="display:flex"><span class="mark" aria-hidden="true">!</span><span><b>This link no longer works</b>It has expired or was already used. Links work once, for 1 hour.</span></div>
+      <p class="lead">Already confirmed? Just log in. If not, log in and we'll offer to send a new link.</p>
+      <a class="btn btn-primary btn-lg" href="#">Log in</a>
+    </div>
+  </div>
+  <div class="states">Mock states: <button type="button" class="badge" data-show="checking" style="border:0;cursor:pointer">checking</button><button type="button" class="badge" data-show="ok" style="border:0;cursor:pointer">confirmed</button><button type="button" class="badge" data-show="bad" style="border:0;cursor:pointer">expired or used</button></div>
+</main><script>
+var card = document.querySelector('[data-state]');
+function show(s) {
+  card.dataset.state = s;
+  document.querySelectorAll('.state').forEach(function (el) { el.hidden = el.dataset.when.split(' ').indexOf(s) < 0 });
+}
+document.querySelectorAll('[data-show]').forEach(function (x) { x.onclick = function () { show(x.dataset.show) } });
+show(new URLSearchParams(location.search).get('state') || 'checking');
+</script>
+<script src="mock.js"></script>
+</body>
+</html>

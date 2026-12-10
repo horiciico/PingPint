@@ -41,6 +41,10 @@ services:
       HOST: 0.0.0.0
       PORT: "3000"
       JWT_SECRET: ${JWT_SECRET:?Add JWT_SECRET to .env, see .env.example}
+      # Emails go to Mailpit, never out (D-027). Read them on http://localhost:8025.
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      APP_URL: http://localhost:5173
     ports:
       - "3000:3000"
     volumes:
@@ -51,6 +55,14 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+
+  # Catches every email the server sends; inbox on http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.29
+    ports:
+      - "8025:8025"
 
   web:
     build:

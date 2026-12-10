@@ -88,7 +88,7 @@ TypeScript everywhere: React + Vite + React Router frontend, Node.js backend wit
 
 ```bash
 cp .env.example .env                                  # first time only
-docker compose up --build                             # dev: db, server :3000, web :5173
+docker compose up --build                             # dev: db, server :3000, web :5173, emails in Mailpit :8025
 docker compose run --rm server npm test -w @pingpint/server -w @pingpint/shared               # server and shared tests (Compose starts the db)
 docker compose run --rm web npm test -w @pingpint/web                  # web tests (page routes)
 docker compose -f docker-compose.prod.yml up --build  # production images: site :8080 (API under /api)

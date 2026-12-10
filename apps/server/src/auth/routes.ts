@@ -4,8 +4,10 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { z } from 'zod'
 import { getDb } from '../db.js'
 import { requireAuth, toPublicUser } from './guards.js'
-import { loginSchema, registerSchema } from './schemas.js'
+import { verificationMail, type Mailer } from './mail.js'
+import { loginSchema, registerSchema, resendSchema, verifySchema } from './schemas.js'
 import { COOKIE_NAME, cookieOptions, SESSION_SECONDS } from './session.js'
+import { newEmailToken, useEmailToken } from './tokens.js'
 
 const ROUNDS = 10
 // Compared against when there is no such account, so both cases take about as long.
@@ -19,7 +21,21 @@ function parse<T extends z.ZodType>(schema: T, body: unknown, reply: FastifyRepl
   reply.code(400).send({ message: 'Please check the highlighted fields.', errors })
 }
 
-export async function authRoutes(app: FastifyInstance) {
+export interface AuthOptions {
+  mailer: Mailer
+  /** The site's own address, for the links in emails. */
+  appUrl: string
+}
+
+export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthOptions) {
+  /** Emails a new confirmation link (D-027). A failed send is logged; the user can resend. */
+  async function sendLink(user: { id: string; email: string; name: string }) {
+    const link = `${appUrl}/verify?token=${await newEmailToken(user.id)}`
+    mailer(verificationMail(user.email, user.name, link)).catch((error: unknown) => {
+      app.log.error({ err: error }, 'Could not send the confirmation email')
+    })
+  }
+
   async function signIn(reply: FastifyReply, user: PublicUser) {
     const token = app.jwt.sign({ userId: user.id, role: user.role }, { expiresIn: SESSION_SECONDS })
     reply.setCookie(COOKIE_NAME, token, { ...cookieOptions(), maxAge: SESSION_SECONDS })
@@ -34,8 +50,8 @@ export async function authRoutes(app: FastifyInstance) {
       const user = await getDb().user.create({
         data: { ...data, passwordHash: await bcrypt.hash(password, ROUNDS) },
       })
-      reply.code(201)
-      return signIn(reply, user)
+      await sendLink(user)
+      return reply.code(201).send({ email: user.email })
     } catch (error) {
       if ((error as { code?: string }).code !== 'P2002') throw error
       return reply.code(409).send({
@@ -67,7 +83,47 @@ export async function authRoutes(app: FastifyInstance) {
       if (!user?.isActive || !matches) {
         return reply.code(401).send({ message: 'Wrong email or password.' })
       }
+      if (!user.emailVerifiedAt) {
+        return reply.code(403).send({
+          message: 'Confirm your email first. Open the link we sent you, or send a new one.',
+          reason: 'unverified',
+        })
+      }
       return signIn(reply, user)
+    },
+  )
+
+  app.post('/verify', async (request, reply) => {
+    const input = parse(verifySchema, request.body, reply)
+    if (!input) return reply
+    if (await useEmailToken(input.token)) return {}
+    return reply.code(400).send({ message: 'This link no longer works. It has expired or was already used.' })
+  })
+
+  app.post(
+    '/resend-verification',
+    {
+      config: {
+        rateLimit: {
+          // One email per address every 30 seconds; the body is read first, so the key is the email.
+          hook: 'preHandler',
+          max: 1,
+          timeWindow: '30 seconds',
+          keyGenerator: (request) => resendSchema.safeParse(request.body).data?.email ?? '',
+          errorResponseBuilder: (_request, context) => ({
+            statusCode: context.statusCode,
+            message: `Please wait ${Math.ceil(context.ttl / 1000)} seconds before sending another email.`,
+          }),
+        },
+      },
+    },
+    async (request, reply) => {
+      const input = parse(resendSchema, request.body, reply)
+      if (!input) return reply
+      const user = await getDb().user.findUnique({ where: { email: input.email } })
+      // The same answer whether or not there is such an account.
+      if (user?.isActive && !user.emailVerifiedAt) await sendLink(user)
+      return reply.code(204).send()
     },
   )
 
