@@ -1,13 +1,36 @@
 import { expect, test } from '@playwright/test'
-import { ADMIN, DISABLED, fillLogin, HOST, logIn, PASSWORD } from './accounts'
+import { ADMIN, DISABLED, fillLogin, HOST, linkFromEmail, logIn, PASSWORD, UNCONFIRMED } from './accounts'
 
-test('a new host registers, stays signed in after a reload and logs out', async ({ page, context }) => {
+test('a new host registers, confirms the email, logs in, stays signed in after a reload and logs out', async ({
+  page,
+  context,
+  request,
+}) => {
+  const email = `new-${Date.now()}@e2e.invalid`
   await page.goto('/register')
   await page.getByLabel('Name').fill('New Host')
-  await page.getByLabel('Email').fill(`  New-${Date.now()}@E2E.invalid `)
+  await page.getByLabel('Email').fill(`  ${email.toUpperCase()} `)
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
   await page.getByLabel('Confirm password').fill(PASSWORD)
   await page.getByRole('main').getByRole('button', { name: 'Create account' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Check your email' })).toBeVisible()
+  await expect(page.getByRole('main')).toContainText(email)
+  expect(await context.cookies()).toEqual([])
+
+  // Not confirmed yet: logging in is refused.
+  await page.goto('/login')
+  await fillLogin(page, email)
+  await expect(page.getByRole('alert')).toContainText('Confirm your email first')
+
+  const link = await linkFromEmail(request, email)
+  await page.goto(link)
+  await expect(page.getByRole('heading', { level: 1, name: 'Email confirmed' })).toBeVisible()
+  // The link works only once.
+  await page.reload()
+  await expect(page.getByRole('alert')).toContainText('This link no longer works')
+
+  await page.getByRole('main').getByRole('link', { name: 'Log in' }).click()
+  await fillLogin(page, email)
   await expect(page).toHaveURL('/host')
 
   const [cookie] = await context.cookies()
@@ -61,6 +84,18 @@ for (const [why, email, password] of [
     await expect(page).toHaveURL('/login')
   })
 }
+
+test('an unconfirmed host gets a new link from the login page and confirms with it', async ({ page, request }) => {
+  await page.goto('/login')
+  await fillLogin(page, UNCONFIRMED)
+  const alert = page.getByRole('alert')
+  await expect(alert).toContainText('Confirm your email first')
+  await alert.getByRole('button', { name: 'Resend email' }).click()
+  await expect(alert.getByRole('button', { name: /Sent · resend in \d+ s/ })).toBeDisabled()
+
+  await page.goto(await linkFromEmail(request, UNCONFIRMED))
+  await expect(page.getByRole('heading', { level: 1, name: 'Email confirmed' })).toBeVisible()
+})
 
 test('a host is not allowed on the admin page', async ({ page }) => {
   await logIn(page, HOST)

@@ -10,13 +10,15 @@ if (!database.endsWith('_e2e')) {
 
 // Throwaway test accounts; the same values are in apps/web/e2e/accounts.ts.
 const passwordHash = await bcrypt.hash('E2e-Password-1', 10)
+const emailVerifiedAt = new Date()
 const db = getDb()
-await db.user.deleteMany()
+await db.user.deleteMany() // their email tokens go with them
 await db.user.createMany({
   data: [
-    { name: 'Seed Host', email: 'host@e2e.invalid', passwordHash, role: 'HOST' },
-    { name: 'Seed Admin', email: 'admin@e2e.invalid', passwordHash, role: 'ADMIN' },
-    { name: 'Disabled Host', email: 'disabled@e2e.invalid', passwordHash, isActive: false },
+    { name: 'Seed Host', email: 'host@e2e.invalid', passwordHash, role: 'HOST', emailVerifiedAt },
+    { name: 'Seed Admin', email: 'admin@e2e.invalid', passwordHash, role: 'ADMIN', emailVerifiedAt },
+    { name: 'Disabled Host', email: 'disabled@e2e.invalid', passwordHash, isActive: false, emailVerifiedAt },
+    { name: 'Unconfirmed Host', email: 'unconfirmed@e2e.invalid', passwordHash },
   ],
 })
 await db.$disconnect()

@@ -40,6 +40,13 @@ const PATHS = {
   edit: <path d="M3 13h2.5L13 5.5 10.5 3 3 10.5zM9 4.5 11.5 7" />,
   list: <path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01" />,
   shield: <path d="M8 1.8 13 3.6v4.2c0 3-2 5-5 6.4-3-1.4-5-3.4-5-6.4V3.6z" />,
+  mail: (
+    <>
+      <rect x="2" y="3.5" width="12" height="9" rx="1.5" />
+      <path d="m2.5 4.5 5.5 4 5.5-4" />
+    </>
+  ),
+  check: <path d="m3.5 8.5 3 3 6-7" />,
 } as const
 
 export type IconName = keyof typeof PATHS
