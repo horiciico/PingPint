@@ -1,16 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { api, type ApiError } from '../auth/api'
 import { Icon } from '../Icon'
+
+const linkGone = (error?: ApiError) => !error || error.status === 400
 
 type Result = { state: 'checking' } | { state: 'confirmed' } | { state: 'failed'; error?: ApiError }
 
 // Design DS-007: docs/design/mocks/DS-007.verify.html
 export function Verify() {
-  const token = useSearchParams()[0].get('token')
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  // Read once, then taken out of the address bar and history (shared computers in bars).
+  const [token] = useState(() => params.get('token'))
   const [result, setResult] = useState<Result>(token ? { state: 'checking' } : { state: 'failed' })
   // A link works only once: send it once, even when React runs the effect twice.
   const sent = useRef(false)
+
+  useEffect(() => {
+    if (params.has('token')) navigate('/verify', { replace: true })
+  }, [params, navigate])
 
   useEffect(() => {
     if (!token || sent.current) return
@@ -26,11 +35,9 @@ export function Verify() {
       <div className="glow" />
       <div className="card card-raised auth-card">
         {result.state === 'checking' && (
-          <div className="checking">
+          <div className="checking" role="status">
             <div className="spin" aria-hidden="true" />
-            <span className="lead" role="status">
-              Confirming your email…
-            </span>
+            <h1>Confirming your email…</h1>
           </div>
         )}
         {result.state === 'confirmed' && (
@@ -46,18 +53,17 @@ export function Verify() {
         )}
         {result.state === 'failed' && (
           <>
+            {/* A 400 (or no token) means the link itself is bad; anything else is a passing problem. */}
+            <h1>{linkGone(result.error) ? 'This link no longer works' : "We couldn't confirm your email"}</h1>
             <div className="alert" role="alert">
               <span className="mark" aria-hidden="true">
                 !
               </span>
-              {/* A 400 (or no token) means the link itself is bad; anything else is a passing problem. */}
-              {!result.error || result.error.status === 400 ? (
-                <span>
-                  <b>This link no longer works</b>It has expired or was already used. Links work once, for 1 hour.
-                </span>
-              ) : (
-                <span>{result.error.message}</span>
-              )}
+              <span>
+                {linkGone(result.error)
+                  ? 'It has expired or was already used. Links work once, for 1 hour.'
+                  : result.error!.message}
+              </span>
             </div>
             <p className="lead">Already confirmed? Just log in. If not, log in and we'll offer to send a new link.</p>
           </>

@@ -214,6 +214,17 @@ describe('create account', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/went wrong on our side/i)
   })
 
+  it('explains a 429 in words about creating accounts, not logging in', async () => {
+    fakeApi(null, { 'POST /api/auth/register': reply(429, { message: 'x' }, { 'retry-after': '20' }) })
+    renderAt('/register')
+    await heading('Create account')
+    fill('Abcdefg1', 'Abcdefg1')
+    fireEvent.click(button())
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toContain('Too many attempts')
+    expect(alert.textContent).toContain('Creating accounts is paused for a moment. Try again in 20 seconds.')
+  })
+
   it('shows that the email is already used', async () => {
     fakeApi(null, {
       'POST /api/auth/register': reply(409, {
@@ -285,10 +296,11 @@ describe('check your email (DS-006)', () => {
 describe('confirm email (DS-007)', () => {
   const VERIFY = 'POST /api/auth/verify'
 
-  it('confirms the email once, even in strict mode, and offers to log in', async () => {
+  it('confirms the email once, even in strict mode, takes the token out of the address bar and offers to log in', async () => {
     const fetch = fakeApi(null, { [VERIFY]: reply(200, {}) })
-    renderAt('/verify?token=abc', { strict: true })
+    const router = renderAt('/verify?token=abc', { strict: true })
     await heading('Email confirmed')
+    expect(router.state.location.search).toBe('')
     const calls = fetch.mock.calls.filter(([path]) => path === '/api/auth/verify')
     expect(calls).toHaveLength(1)
     expect(JSON.parse(calls[0][1]!.body as string)).toEqual({ token: 'abc' })
@@ -298,27 +310,30 @@ describe('confirm email (DS-007)', () => {
   it('says when the link has expired or was already used', async () => {
     fakeApi(null, { [VERIFY]: reply(400, { message: 'This link no longer works.' }) })
     renderAt('/verify?token=abc')
-    expect((await screen.findByRole('alert')).textContent).toContain('It has expired or was already used.')
+    await heading('This link no longer works')
+    expect(screen.getByRole('alert').textContent).toContain('It has expired or was already used.')
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'Log in' })).toBeTruthy()
   })
 
   it('treats a link without a token as not working, without asking the server', async () => {
     const fetch = fakeApi(null)
     renderAt('/verify')
-    expect((await screen.findByRole('alert')).textContent).toContain('This link no longer works')
+    await heading('This link no longer works')
     expect(fetch.mock.calls.filter(([path]) => path === '/api/auth/verify')).toHaveLength(0)
   })
 
   it('says when the server cannot be reached', async () => {
     fakeApi(null)
     renderAt('/verify?token=abc')
-    expect((await screen.findByRole('alert')).textContent).toMatch(/can't reach the server/i)
+    await heading("We couldn't confirm your email")
+    expect(screen.getByRole('alert').textContent).toMatch(/can't reach the server/i)
   })
 
   it('shows that it is checking', async () => {
     fakeApi(null, { [VERIFY]: reply(200, {}) })
     renderAt('/verify?token=abc')
     expect(screen.getByRole('status').textContent).toBe('Confirming your email…')
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Confirming your email…')
     await heading('Email confirmed')
   })
 })

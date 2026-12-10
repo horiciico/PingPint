@@ -4,10 +4,11 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { z } from 'zod'
 import { getDb } from '../db.js'
 import { requireAuth, toPublicUser } from './guards.js'
+import { bodyEmail, limit, perAddress } from './limits.js'
 import { verificationMail, type Mailer } from './mail.js'
 import { loginSchema, registerSchema, resendSchema, verifySchema } from './schemas.js'
 import { COOKIE_NAME, cookieOptions, SESSION_SECONDS } from './session.js'
-import { newEmailToken, useEmailToken } from './tokens.js'
+import { hasUsableToken, newEmailToken, useEmailToken } from './tokens.js'
 
 const ROUNDS = 10
 // Compared against when there is no such account, so both cases take about as long.
@@ -36,13 +37,32 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
     })
   }
 
+  /** Prepares and sends the link without waiting, so the answer time reveals nothing (D-027). */
+  function sendLinkLater(user: { id: string; email: string; name: string }) {
+    sendLink(user).catch((error: unknown) => app.log.error({ err: error }, 'Could not prepare the confirmation email'))
+  }
+
   async function signIn(reply: FastifyReply, user: PublicUser) {
     const token = app.jwt.sign({ userId: user.id, role: user.role }, { expiresIn: SESSION_SECONDS })
     reply.setCookie(COOKIE_NAME, token, { ...cookieOptions(), maxAge: SESSION_SECONDS })
     return { user: toPublicUser(user) }
   }
 
-  app.post('/register', async (request, reply) => {
+  app.post(
+    '/register',
+    {
+      preHandler: [
+        perAddress(app, 'register'),
+        limit(app, {
+          name: 'register:email',
+          max: 1,
+          timeWindow: '30 seconds',
+          key: bodyEmail,
+          message: (seconds) => `Please wait ${seconds} seconds before registering this email again.`,
+        }),
+      ],
+    },
+    async (request, reply) => {
     const input = parse(registerSchema, request.body, reply)
     if (!input) return reply
     const { password, ...data } = input
@@ -51,9 +71,11 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
         message: 'An account with this email already exists. Try logging in.',
         errors: { email: 'This email is already used.' },
       })
-    // An account exists only once its email is confirmed; a pending sign-up is replaced (D-027).
+    // An account exists only once its email is confirmed. A pending sign-up is left alone while its
+    // link works, so nobody can put their password on someone else's address; after that it is replaced (D-027).
     const pending = await getDb().user.findUnique({ where: { email: data.email } })
     if (pending && (pending.emailVerifiedAt || !pending.isActive)) return taken()
+    if (pending && (await hasUsableToken(pending.id))) return reply.code(201).send({ email: pending.email })
     const passwordHash = await bcrypt.hash(password, ROUNDS)
     try {
       const user = pending
@@ -65,7 +87,8 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
       if ((error as { code?: string }).code !== 'P2002') throw error
       return taken() // registered twice at the same moment
     }
-  })
+  },
+  )
 
   app.post(
     '/login',
@@ -109,26 +132,23 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
   app.post(
     '/resend-verification',
     {
-      config: {
-        rateLimit: {
-          // One email per address every 30 seconds; the body is read first, so the key is the email.
-          hook: 'preHandler',
+      preHandler: [
+        perAddress(app, 'resend'),
+        limit(app, {
+          name: 'resend:email',
           max: 1,
           timeWindow: '30 seconds',
-          keyGenerator: (request) => resendSchema.safeParse(request.body).data?.email ?? '',
-          errorResponseBuilder: (_request, context) => ({
-            statusCode: context.statusCode,
-            message: `Please wait ${Math.ceil(context.ttl / 1000)} seconds before sending another email.`,
-          }),
-        },
-      },
+          key: bodyEmail,
+          message: (seconds) => `Please wait ${seconds} seconds before sending another email.`,
+        }),
+      ],
     },
     async (request, reply) => {
       const input = parse(resendSchema, request.body, reply)
       if (!input) return reply
       const user = await getDb().user.findUnique({ where: { email: input.email } })
       // The same answer whether or not there is such an account.
-      if (user?.isActive && !user.emailVerifiedAt) await sendLink(user)
+      if (user?.isActive && !user.emailVerifiedAt) sendLinkLater(user)
       return reply.code(204).send()
     },
   )
