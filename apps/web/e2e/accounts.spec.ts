@@ -136,3 +136,19 @@ test('an admin can open the admin page', async ({ page }) => {
   await page.goto('/admin')
   await expect(page.getByRole('heading', { level: 1, name: 'Admin' })).toBeVisible()
 })
+
+test('the email is in the language chosen with the toggle', async ({ page, request }) => {
+  const email = `ro-${Date.now()}@e2e.invalid`
+  await page.goto('/register')
+  await page.getByRole('banner').getByRole('button', { name: 'Română' }).click()
+  await page.getByLabel('Nume').fill('Gazdă Nouă')
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Parolă', { exact: true }).fill(PASSWORD)
+  await page.getByLabel('Confirmă parola').fill(PASSWORD)
+  await page.getByRole('main').getByRole('button', { name: 'Creează cont' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Verifică-ți emailul' })).toBeVisible()
+  await linkFromEmail(request, email)
+  const search = await request.get('http://mailpit:8025/api/v1/search', { params: { query: `to:"${email}"` } })
+  expect((await search.json()).messages[0].Subject).toBe('Confirmă emailul PingPint')
+})
+
