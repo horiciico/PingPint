@@ -8,11 +8,11 @@ describe('passwordProblem (D-023)', () => {
   })
 
   it.each([
-    ['Abc1', /at least 8/],
-    ['abcdefg1', /capital/],
-    ['Abcdefgh', /number/],
-    [`A1${'a'.repeat(71)}`, /too long/],
-  ])('rejects %s', (password, message) => {
-    expect(passwordProblem(password)).toMatch(message)
+    ['Abc1', 'password_too_short'],
+    ['abcdefg1', 'password_no_capital'],
+    ['Abcdefgh', 'password_no_number'],
+    [`A1${'a'.repeat(71)}`, 'password_too_long'],
+  ])('rejects %s', (password, code) => {
+    expect(passwordProblem(password)).toBe(code)
   })
 })
