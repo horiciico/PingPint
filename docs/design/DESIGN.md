@@ -122,6 +122,8 @@ Contrast checked: body text 6–17:1, accent text 5.2–11:1, both themes.
 
 **Navigation:** a left drawer, hidden by default, opened by the menu button in the top bar; closes with its close button, a click outside or Escape. Signed-in users only: visitors have no drawer or menu button and use the top bar, on small screens too.
 
+**Language:** a `RO | EN` toggle (DS-010) sits left of the theme button, for everyone. On phones the top bar shows the logo without the name. UI text lives in `apps/web/src/i18n/` (D-029).
+
 **Fonts:** system fonts for now (Inter is listed first and used if installed). Self-hosting Inter is open (Q-011).
 
 ## Hard-coded values found (to migrate)

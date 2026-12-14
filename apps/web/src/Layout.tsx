@@ -10,8 +10,27 @@ function Brand() {
   return (
     <Link className="brand" to="/">
       <img className="brand-mark" src="/favicon.png" alt="" width="26" height="26" />
-      PingPint
+      <span className="brand-name">PingPint</span>
     </Link>
+  )
+}
+
+const LANGUAGES = [
+  { code: 'ro', name: 'Română' },
+  { code: 'en', name: 'English' },
+] as const
+
+// Design DS-010: docs/design/mocks/DS-010.language-toggle.html. Each name stays in its own language.
+function LanguageToggle() {
+  const { language, setLanguage, t } = useI18n()
+  return (
+    <div className="lang" role="group" aria-label={t.language}>
+      {LANGUAGES.map(({ code, name }) => (
+        <button key={code} type="button" lang={code} aria-label={name} aria-pressed={language === code} onClick={() => setLanguage(code)}>
+          {code.toUpperCase()}
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -79,6 +98,7 @@ export function Layout() {
         )}
         <Brand />
         <div className="topbar-end">
+          <LanguageToggle />
           {themeButton}
           {user && (
             <>
