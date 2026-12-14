@@ -9,4 +9,7 @@
 ### [Server](patterns/server.md)
 - PATTERN-001 · Outside services are passed into buildApp · candidate
 
+### [Web](patterns/web.md)
+- PATTERN-002 · Screens keep error codes and translate when they render · candidate
+
 ---

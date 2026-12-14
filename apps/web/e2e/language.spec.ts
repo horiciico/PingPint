@@ -1,5 +1,4 @@
 import { expect, test, type Page } from '@playwright/test'
-import { HOST, logIn } from './accounts'
 
 const fits = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
@@ -17,14 +16,18 @@ test.describe('on a phone', () => {
 
   for (const language of ['Română', 'English']) {
     test(`the top bar fits in ${language}, signed out and signed in`, async ({ page }) => {
-      await logIn(page, HOST)
       const banner = page.getByRole('banner')
+      // Only the layout is checked, so the session is faked: real logins count against the login limit.
+      const user = { id: '1', name: 'Alexandra-Maria Constantinescu', email: 'a@e2e.invalid', role: 'HOST' }
+      await page.route('**/api/auth/me', (route) => route.fulfill({ json: { user } }))
+      await page.goto('/')
       await banner.getByRole('button', { name: language }).click()
       await expect(banner.getByRole('button', { name: language })).toHaveAttribute('aria-pressed', 'true')
       await expect(banner.getByRole('link', { name: 'PingPint' })).toBeVisible()
       await fits(page)
-      await page.context().clearCookies()
-      await page.goto('/')
+
+      await page.unroute('**/api/auth/me')
+      await page.reload()
       const signUp = banner.getByRole('link', { name: language === 'Română' ? 'Creează cont' : 'Create account' })
       expect((await signUp.boundingBox())!.height).toBeLessThanOrEqual(40) // on one line
       await fits(page)
