@@ -4,24 +4,30 @@ import { getDb } from '../db.js'
 
 declare module '@fastify/jwt' {
   interface FastifyJWT {
-    payload: { userId: string; role: Role; exp?: number }
+    /** `pwd`: when the password last changed (ms), so a reset ends older sessions (D-028). */
+    payload: { userId: string; role: Role; pwd?: number; exp?: number }
     user: PublicUser
   }
 }
+
+/** Goes into the session token; a password reset changes it, which ends older sessions. */
+export const passwordStamp = (user: { passwordChangedAt: Date | null }) => user.passwordChangedAt?.getTime() ?? 0
 
 export const toPublicUser = ({ id, email, name, role }: PublicUser): PublicUser => ({ id, email, name, role })
 
 /** Accepts a valid session cookie of an active account and sets request.user. */
 export async function requireAuth(request: FastifyRequest, reply: FastifyReply) {
-  let userId: string
+  let claims: { userId: string; pwd?: number }
   try {
-    ;({ userId } = await request.jwtVerify<{ userId: string }>({ onlyCookie: true }))
+    claims = await request.jwtVerify<{ userId: string; pwd?: number }>({ onlyCookie: true })
   } catch {
     return reply.code(401).send({ message: 'Please log in.' })
   }
-  // Read the account on every request: disabling it or changing its role works at once.
-  const user = await getDb().user.findUnique({ where: { id: userId } })
-  if (!user?.isActive) return reply.code(401).send({ message: 'Please log in.' })
+  // Read the account on every request: disabling it, changing its role or its password works at once.
+  const user = await getDb().user.findUnique({ where: { id: claims.userId } })
+  if (!user?.isActive || (claims.pwd ?? 0) !== passwordStamp(user)) {
+    return reply.code(401).send({ message: 'Please log in.' })
+  }
   request.user = toPublicUser(user)
 }
 

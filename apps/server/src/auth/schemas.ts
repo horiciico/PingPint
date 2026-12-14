@@ -8,6 +8,11 @@ const email = z
   .toLowerCase()
   .pipe(z.email('Enter a valid email address.').max(254, 'This email address is too long.'))
 
+const newPassword = z.string('Enter a password.').superRefine((value, ctx) => {
+  const problem = passwordProblem(value)
+  if (problem) ctx.addIssue({ code: 'custom', message: problem })
+})
+
 export const registerSchema = z.object({
   name: z
     .string('Enter your name.')
@@ -15,10 +20,7 @@ export const registerSchema = z.object({
     .min(1, 'Enter your name.')
     .max(50, 'Use at most 50 characters.'),
   email,
-  password: z.string('Enter a password.').superRefine((value, ctx) => {
-    const problem = passwordProblem(value)
-    if (problem) ctx.addIssue({ code: 'custom', message: problem })
-  }),
+  password: newPassword,
 })
 
 export const loginSchema = z.object({
@@ -26,8 +28,10 @@ export const loginSchema = z.object({
   password: z.string('Enter your password.').min(1, 'Enter your password.').max(1000),
 })
 
-export const verifySchema = z.object({
-  token: z.string('This link is not valid.').min(1, 'This link is not valid.').max(200, 'This link is not valid.'),
-})
+const token = z.string('This link is not valid.').min(1, 'This link is not valid.').max(200, 'This link is not valid.')
+
+export const verifySchema = z.object({ token })
+
+export const resetSchema = z.object({ token, password: newPassword })
 
 export const resendSchema = z.object({ email })
