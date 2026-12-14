@@ -93,7 +93,7 @@ export function Layout() {
           {!user && !isLoading && (
             <>
               <Link className="btn btn-ghost" to="/login">
-                {t.pages.login}
+                {t.nav.logIn}
               </Link>
               <Link className="btn btn-secondary" to="/register">
                 {t.pages.register}

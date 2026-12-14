@@ -11,6 +11,8 @@ export const en = {
     open: 'Open menu',
     close: 'Close menu',
     theme: 'Switch light or dark theme',
+    /** Short, to fit the top bar on a phone. */
+    logIn: 'Log in',
     logOut: 'Log out',
     logOutFailed: "Couldn't log out. Check your connection and try again.",
     groups: { Play: 'Play', Host: 'Host', Account: 'Account', Platform: 'Platform' },
