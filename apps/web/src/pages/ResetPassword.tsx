@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { api, type ApiError } from '../auth/api'
 import { AuthForm, Field, type Errors } from '../auth/AuthForm'
+import { useI18n } from '../i18n/context'
 import { Icon } from '../Icon'
 
 const linkGone = (error?: ApiError) => !error || error.status === 400
@@ -11,6 +12,7 @@ type State = 'checking' | 'form' | 'changed' | { failed: ApiError | undefined }
 
 // Design DS-009: docs/design/mocks/DS-009.reset-password.html
 export function ResetPassword() {
+  const { t } = useI18n()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   // Read once, then taken out of the address bar and history: on a shared computer the link
@@ -37,10 +39,10 @@ export function ResetPassword() {
   if (state === 'form') {
     return (
       <AuthForm
-        title="Choose a new password"
-        subtitle="You will use it to log in from now on."
-        action="Save new password"
-        busyAction="Saving…"
+        title={t.reset.title}
+        subtitle={t.reset.subtitle}
+        action={t.reset.action}
+        busyAction={t.reset.busy}
         blocked={!matches}
         check={() => {
           const errors: Errors = {}
@@ -61,11 +63,11 @@ export function ResetPassword() {
         }}
         fields={(errors) => (
           <>
-            <Field id="password" label="New password" type="password" autoComplete="new-password" placeholder="Choose a password" value={password} onChange={setPassword} error={errors.password} hint="At least 8 characters, with a capital letter and a number." />
-            <Field id="confirm" label="Confirm new password" type="password" autoComplete="new-password" placeholder="Type it again" value={confirm} onChange={setConfirm} error={confirm && !matches ? "The passwords don't match." : undefined} />
+            <Field id="password" label={t.reset.newPassword} type="password" autoComplete="new-password" placeholder={t.form.choosePassword} value={password} onChange={setPassword} error={errors.password} hint={t.form.passwordHint} />
+            <Field id="confirm" label={t.reset.confirm} type="password" autoComplete="new-password" placeholder={t.form.typeAgain} value={confirm} onChange={setConfirm} error={confirm && !matches ? t.form.mismatch : undefined} />
           </>
         )}
-        footer="You'll be logged out on every device."
+        footer={t.reset.footer}
       />
     )
   }
@@ -77,7 +79,7 @@ export function ResetPassword() {
         {state === 'checking' && (
           <div className="checking" role="status">
             <div className="spin" aria-hidden="true" />
-            <h1>Checking your link…</h1>
+            <h1>{t.reset.checking}</h1>
           </div>
         )}
         {state === 'changed' && (
@@ -86,30 +88,28 @@ export function ResetPassword() {
               <Icon name="check" />
             </div>
             <div>
-              <h1>Password changed</h1>
-              <p className="lead">Log in with your new password. Other devices have been logged out.</p>
+              <h1>{t.reset.done}</h1>
+              <p className="lead">{t.reset.doneText}</p>
             </div>
             <Link className="btn btn-primary btn-lg" to="/login">
-              Log in
+              {t.pages.login}
             </Link>
           </>
         )}
         {typeof state === 'object' && (
           <>
             {/* A 400 (or no token) means the link itself is bad; anything else is a passing problem. */}
-            <h1>{linkGone(state.failed) ? 'This link no longer works' : "We couldn't check your link"}</h1>
+            <h1>{linkGone(state.failed) ? t.verify.gone : t.reset.failed}</h1>
             <div className="alert" role="alert">
               <span className="mark" aria-hidden="true">
                 !
               </span>
               <span>
-                {linkGone(state.failed)
-                  ? 'It has expired or was already used. Links work once, for 1 hour.'
-                  : state.failed!.message}
+                {linkGone(state.failed) ? t.verify.goneText : t.errors[state.failed!.code]}
               </span>
             </div>
             <Link className="btn btn-primary btn-lg" to="/forgot-password">
-              Ask for a new link
+              {t.reset.newLink}
             </Link>
           </>
         )}

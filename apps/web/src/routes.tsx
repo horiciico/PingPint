@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
 import { AdminRoute, ProtectedRoute } from './auth/guards'
+import { LanguageProvider } from './i18n/LanguageProvider'
 import { Layout } from './Layout'
 import { CheckEmail } from './pages/CheckEmail'
 import { ForgotPassword } from './pages/ForgotPassword'
@@ -25,9 +26,11 @@ export { navLinks } from './navLinks'
 export const routes: RouteObject[] = [
   {
     element: (
-      <AuthProvider>
-        <Layout />
-      </AuthProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <Layout />
+        </AuthProvider>
+      </LanguageProvider>
     ),
     children: [
       // Public: playing never needs an account (D-023).

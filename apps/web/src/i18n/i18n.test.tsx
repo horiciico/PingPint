@@ -4,6 +4,8 @@ import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { routes } from '../routes'
 import { fakeApi, host, reply } from '../test/fakeApi'
+import { en } from './en'
+import { useI18n } from './context'
 import { pickLanguage } from './language'
 import { ro } from './ro'
 
@@ -42,6 +44,24 @@ describe('which language (D-029)', () => {
     expect(ro.seconds(19)).toBe('19 secunde')
     expect(ro.seconds(20)).toBe('20 de secunde')
     expect(ro.seconds(101)).toBe('101 secunde')
+  })
+})
+
+/** Every text of a language by its path, with functions called so their argument shows. */
+function texts(value: unknown, path = ''): [string, string][] {
+  if (typeof value === 'string') return [[path, value]]
+  if (typeof value === 'function') return [[path, (value as (n: number) => string)(7)]]
+  return Object.entries(value as object).flatMap(([key, inner]) => texts(inner, `${path}.${key}`))
+}
+
+describe('the two languages', () => {
+  it('hold the same texts, none empty, and keep the values put into them', () => {
+    const romanian = new Map(texts(ro))
+    expect([...romanian.keys()]).toEqual(texts(en).map(([path]) => path))
+    for (const [path, english] of texts(en)) {
+      expect(romanian.get(path), path).toBeTruthy()
+      expect(romanian.get(path)!.includes('7'), path).toBe(english.includes('7'))
+    }
   })
 })
 
@@ -101,4 +121,13 @@ describe('screens in Romanian', () => {
     fireEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Intră în cont' }))
     expect(await screen.findByText('Ceva nu a mers bine la noi. Încearcă din nou.')).toBeTruthy()
   })
+})
+
+it('a screen outside the language provider is a clear error', () => {
+  function Lost() {
+    useI18n()
+    return null
+  }
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  expect(() => render(<Lost />)).toThrow('useI18n needs a LanguageProvider')
 })

@@ -1,16 +1,18 @@
-import type { PublicUser } from '@pingpint/shared'
+import type { ErrorCode, PublicUser } from '@pingpint/shared'
+import { en } from '../i18n/en'
 
-/** A failed call to the auth API (C-003). `message` is shown to the user. */
+/** A failed call to the auth API (C-004). Screens translate the codes. */
 export class ApiError extends Error {
   constructor(
-    message: string,
+    readonly code: ErrorCode,
     readonly status: number,
-    readonly errors: Record<string, string> = {},
+    /** By field. */
+    readonly errors: Record<string, ErrorCode> = {},
     readonly retryAfter = 0,
     /** Why the server refused, when it says: "unverified" for an unconfirmed email. */
     readonly reason?: string,
   ) {
-    super(message)
+    super(code)
   }
 }
 
@@ -23,25 +25,26 @@ async function call(path: string, method: 'GET' | 'POST', body?: object): Promis
       body: body ? JSON.stringify(body) : undefined,
     })
   } catch {
-    throw new ApiError("Can't reach the server. Check your connection and try again.", 0)
+    throw new ApiError('unreachable', 0)
   }
   if (res.ok) return res
   const data = (await res.json().catch(() => ({}))) as {
-    message?: string
-    errors?: Record<string, string>
+    code?: string
+    errorCodes?: Record<string, string>
     reason?: string
   }
-  const message = data.message ?? SERVER_ERROR
-  throw new ApiError(message, res.status, data.errors, Number(res.headers.get('retry-after') ?? 0), data.reason)
+  const errors = Object.fromEntries(Object.entries(data.errorCodes ?? {}).map(([field, code]) => [field, known(code)]))
+  throw new ApiError(known(data.code), res.status, errors, Number(res.headers.get('retry-after') ?? 0), data.reason)
 }
 
-const SERVER_ERROR = 'Something went wrong on our side. Please try again.'
+/** A code this app has no text for (a newer server, or a framework error) gets the general one. */
+const known = (code = ''): ErrorCode => (Object.hasOwn(en.errors, code) ? (code as ErrorCode) : 'server_error')
 
 async function json<T>(res: Response): Promise<T> {
   try {
     return (await res.json()) as T
   } catch {
-    throw new ApiError(SERVER_ERROR, res.status)
+    throw new ApiError('server_error', res.status)
   }
 }
 

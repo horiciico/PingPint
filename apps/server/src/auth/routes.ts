@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { z } from 'zod'
 import { getDb } from '../db.js'
+import { fieldProblems, problem, type FixedCode } from './errors.js'
 import { passwordStamp, requireAuth, toPublicUser } from './guards.js'
 import { bodyEmail, limit, perAddress } from './limits.js'
 import { passwordChangedMail, resetMail, verificationMail, type Mail, type Mailer } from './mail.js'
@@ -17,9 +18,13 @@ const NO_ACCOUNT_HASH = bcrypt.hashSync('no such account', ROUNDS)
 function parse<T extends z.ZodType>(schema: T, body: unknown, reply: FastifyReply): z.infer<T> | undefined {
   const result = schema.safeParse(body ?? {})
   if (result.success) return result.data
-  const errors: Record<string, string> = {}
-  for (const issue of result.error.issues) errors[String(issue.path[0] ?? 'body')] ??= issue.message
-  reply.code(400).send({ message: 'Please check the highlighted fields.', errors })
+  const fields: Record<string, FixedCode> = {}
+  for (const issue of result.error.issues) {
+    // Every message on a field in schemas.ts is a code; a body that is not an object has no field.
+    const code = issue.path.length ? (issue.message as FixedCode) : 'invalid_fields'
+    fields[String(issue.path[0] ?? 'body')] ??= code
+  }
+  reply.code(400).send(fieldProblems('invalid_fields', fields))
 }
 
 export interface AuthOptions {
@@ -42,8 +47,7 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
     send(verificationMail(user.email, user.name, link))
   }
 
-  const LINK_GONE = 'This link no longer works. It has expired or was already used.'
-  const linkGone = (reply: FastifyReply) => reply.code(400).send({ message: LINK_GONE })
+  const linkGone = (reply: FastifyReply) => reply.code(400).send(problem('link_gone'))
 
   /** Prepares and sends the link without waiting, so the answer time reveals nothing (D-027). */
   function sendLinkLater(user: { id: string; email: string; name: string }) {
@@ -66,6 +70,7 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
         perAddress(app, 'register'),
         limit(app, {
           name: 'register:email',
+          code: 'register_wait',
           max: 1,
           timeWindow: '30 seconds',
           key: bodyEmail,
@@ -78,10 +83,7 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
     if (!input) return reply
     const { password, ...data } = input
     const taken = () =>
-      reply.code(409).send({
-        message: 'An account with this email already exists. Try logging in.',
-        errors: { email: 'This email is already used.' },
-      })
+      reply.code(409).send(fieldProblems('email_taken', { email: 'email_used' }))
     // An account exists only once its email is confirmed. A pending sign-up is left alone while its
     // link works, so nobody can put their password on someone else's address; after that it is replaced (D-027).
     const pending = await getDb().user.findUnique({ where: { email: data.email } })
@@ -110,6 +112,7 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
           timeWindow: '1 minute',
           errorResponseBuilder: (_request, context) => ({
             statusCode: context.statusCode,
+            code: 'login_limited',
             message: `Too many login attempts. For your account's security, logging in is paused. Try again in ${Math.ceil(context.ttl / 1000)} seconds.`,
           }),
         },
@@ -121,13 +124,10 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
       const user = await getDb().user.findUnique({ where: { email: input.email } })
       const matches = await bcrypt.compare(input.password, user?.passwordHash ?? NO_ACCOUNT_HASH)
       if (!user?.isActive || !matches) {
-        return reply.code(401).send({ message: 'Wrong email or password.' })
+        return reply.code(401).send(problem('wrong_credentials'))
       }
       if (!user.emailVerifiedAt) {
-        return reply.code(403).send({
-          message: 'Confirm your email first. Open the link we sent you, or send a new one.',
-          reason: 'unverified',
-        })
+        return reply.code(403).send({ ...problem('unverified'), reason: 'unverified' })
       }
       return signIn(reply, user)
     },
@@ -149,6 +149,7 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
         perAddress(app, 'resend'),
         limit(app, {
           name: 'resend:email',
+          code: 'resend_wait',
           max: 1,
           timeWindow: '30 seconds',
           key: bodyEmail,
@@ -174,6 +175,7 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
         // One reset email per address each minute (D-028).
         limit(app, {
           name: 'forgot:email',
+          code: 'forgot_wait',
           max: 1,
           timeWindow: '1 minute',
           key: bodyEmail,
@@ -187,10 +189,7 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
       const user = await getDb().user.findUnique({ where: { email: input.email } })
       // Pending sign-ups are not accounts (D-027); the user chose to say so plainly (D-028).
       if (!user?.isActive || !user.emailVerifiedAt) {
-        return reply.code(404).send({
-          message: 'There is no account with this email. Check it, or create an account.',
-          errors: { email: 'This email has no account.' },
-        })
+        return reply.code(404).send(fieldProblems('no_account', { email: 'email_no_account' }))
       }
       const link = `${appUrl}/reset-password?token=${await newEmailToken(user.id, 'RESET_PASSWORD')}`
       send(resetMail(user.email, user.name, link))
@@ -212,10 +211,7 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
     // Only an active account can reset (D-028), even with a link sent before it was disabled.
     if (!user?.isActive) return linkGone(reply)
     if (await bcrypt.compare(input.password, user.passwordHash)) {
-      return reply.code(400).send({
-        message: 'Please check the highlighted fields.',
-        errors: { password: 'Choose a password different from your current one.' },
-      })
+      return reply.code(400).send(fieldProblems('invalid_fields', { password: 'password_same' }))
     }
     const passwordHash = await bcrypt.hash(input.password, ROUNDS)
     const changed = await useEmailToken(input.token, 'RESET_PASSWORD', (tx, userId, now) =>
