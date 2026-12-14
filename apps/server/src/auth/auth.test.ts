@@ -205,7 +205,11 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-003)', () => {
       await getDb().user.update({ where: { email: account.email }, data: { emailVerifiedAt: null } })
       const res = await login()
       expect(res.statusCode).toBe(403)
-      expect(res.json()).toEqual({ message: expect.stringMatching(/confirm your email/i), reason: 'unverified' })
+      expect(res.json()).toEqual({
+        code: 'unverified',
+        message: expect.stringMatching(/confirm your email/i),
+        reason: 'unverified',
+      })
       expect(session(res)).toBeUndefined()
       const wrong = await post('/api/auth/login', { email: account.email, password: 'Wrong1234' })
       expect(wrong.statusCode).toBe(401)
@@ -566,6 +570,76 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-003)', () => {
     it('admin routes let an admin in, judged by the database role', async () => {
       await getDb().user.update({ where: { email: account.email }, data: { role: 'ADMIN' } })
       expect((await admin(token)).statusCode).toBe(200)
+    })
+  })
+
+  describe('error codes, which the web app translates (C-004)', () => {
+    const answer = async (url: string, payload: object) => (await fresh(url, payload)).json()
+
+    it.each([
+      ['name_required', 'name', { name: '  ' }],
+      ['name_too_long', 'name', { name: 'a'.repeat(51) }],
+      ['email_required', 'email', { email: undefined }],
+      ['email_invalid', 'email', { email: 'not-an-email' }],
+      ['email_too_long', 'email', { email: `${'a'.repeat(64)}@${'b'.repeat(60)}.${'c'.repeat(60)}.${'d'.repeat(60)}.invalid` }],
+      ['password_missing', 'password', { password: undefined }],
+      ['password_too_short', 'password', { password: 'Ab1' }],
+      ['password_no_capital', 'password', { password: 'abcdefg1' }],
+    ])('%s', async (code, field, change) => {
+      const body = await answer('/api/auth/register', { ...account, ...change })
+      expect(body.code).toBe('invalid_fields')
+      expect(body.errorCodes[field]).toBe(code)
+      expect(body.errors[field]).toEqual(expect.any(String))
+    })
+
+    it('login: missing or oversized password', async () => {
+      expect((await answer('/api/auth/login', { email: account.email })).errorCodes.password).toBe('password_required')
+      const long = await answer('/api/auth/login', { email: account.email, password: 'a'.repeat(1001) })
+      expect(long.errorCodes.password).toBe('password_too_long')
+    })
+
+    it('a bad or used-up link', async () => {
+      expect((await answer('/api/auth/verify', { token: '' })).errorCodes.token).toBe('link_invalid')
+      expect((await answer('/api/auth/verify', { token: 'nope' })).code).toBe('link_gone')
+      expect((await answer('/api/auth/reset-password/check', { token: 'nope' })).code).toBe('link_gone')
+    })
+
+    it('accounts: taken email, wrong password, unknown email, no session', async () => {
+      await registerVerified()
+      const taken = await answer('/api/auth/register', account)
+      expect([taken.code, taken.errorCodes.email]).toEqual(['email_taken', 'email_used'])
+      expect((await answer('/api/auth/login', { email: account.email, password: 'Wrong1234' })).code).toBe('wrong_credentials')
+      const unknown = await answer('/api/auth/forgot-password', { email: `no${DOMAIN}` })
+      expect([unknown.code, unknown.errorCodes.email]).toEqual(['no_account', 'email_no_account'])
+      expect((await me()).json().code).toBe('not_logged_in')
+      const host = session(await login())!.value
+      const admin = await app.inject({ method: 'GET', url: '/test/admin', cookies: { pp_session: host } })
+      expect(admin.json().code).toBe('forbidden')
+    })
+
+    it('the current password again', async () => {
+      await registerVerified()
+      await post('/api/auth/forgot-password', { email: account.email })
+      await sent(2)
+      const res = await post('/api/auth/reset-password', { token: resetToken(), password: PASSWORD })
+      expect(res.json().errorCodes.password).toBe('password_same')
+    })
+
+    it.each([
+      ['register_wait', '/api/auth/register', account, 1],
+      ['resend_wait', '/api/auth/resend-verification', { email: account.email }, 1],
+      ['forgot_wait', '/api/auth/forgot-password', { email: account.email }, 1],
+      ['login_limited', '/api/auth/login', { email: account.email, password: PASSWORD }, 10],
+    ])('%s', async (code, url, payload, allowed) => {
+      for (let i = 0; i < allowed; i++) await post(url, payload)
+      const res = await post(url, payload)
+      expect(res.statusCode).toBe(429)
+      expect(res.json().code).toBe(code)
+    })
+
+    it('network_wait', async () => {
+      for (let i = 0; i < 5; i++) await post('/api/auth/forgot-password', { email: `n${i}${DOMAIN}` })
+      expect((await post('/api/auth/forgot-password', { email: `n5${DOMAIN}` })).json().code).toBe('network_wait')
     })
   })
 })

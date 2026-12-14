@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ro" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PingPint — Language toggle</title>
+<!-- DS-010 — mock, approved 2026-12-14. Tokens: tokens.css -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+.lang { display: inline-flex; padding: 2px; border-radius: var(--r-3); box-shadow: inset 0 0 0 1px var(--line-2); }
+.lang button { min-width: 36px; min-height: 36px; border: 0; border-radius: var(--r-2); background: transparent; color: var(--fg-2); font: var(--fw-medium) var(--fs-mini) / 1 var(--font-sans); cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent-text); font-weight: var(--fw-semibold); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.label { padding: var(--sp-5) var(--sp-4) var(--sp-2); font-size: var(--fs-mini); color: var(--fg-3); }
+@media (max-width: 640px) {
+  .topbar .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .topbar { gap: var(--sp-2); }
+  .topbar-end { gap: var(--sp-1); }
+  .topbar-end .btn:not(.btn-icon) { display: inline-flex; padding: 0 var(--sp-2); white-space: nowrap; }
+  .signed-in .topbar-end .btn:not(.btn-icon) { display: none; }
+}
+</style>
+<script>
+  document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') || 'dark';
+</script>
+</head>
+<body>
+<p class="label">Visitor · RO selected</p>
+<header class="topbar">
+  <a class="brand" href="#"><img class="brand-mark" src="../../../apps/web/public/favicon.png" alt=""><span class="brand-name">PingPint</span></a>
+  <div class="topbar-end">
+    <div class="lang" role="group" aria-label="Limba"><button aria-pressed="true" aria-label="Română">RO</button><button aria-pressed="false" aria-label="English">EN</button></div>
+    <button class="btn btn-ghost btn-icon" aria-label="Schimbă tema"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg></button>
+    <a class="btn btn-ghost" href="#">Intră</a>
+    <a class="btn btn-secondary" href="#">Creează cont</a>
+  </div>
+</header>
+
+<p class="label">Visitor · EN selected</p>
+<header class="topbar">
+  <a class="brand" href="#"><img class="brand-mark" src="../../../apps/web/public/favicon.png" alt=""><span class="brand-name">PingPint</span></a>
+  <div class="topbar-end">
+    <div class="lang" role="group" aria-label="Language"><button aria-pressed="false" aria-label="Română">RO</button><button aria-pressed="true" aria-label="English">EN</button></div>
+    <button class="btn btn-ghost btn-icon" aria-label="Switch theme"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg></button>
+    <a class="btn btn-ghost" href="#">Log in</a>
+    <a class="btn btn-secondary" href="#">Create account</a>
+  </div>
+</header>
+
+<p class="label">Signed in</p>
+<div class="signed-in">
+<header class="topbar">
+  <button class="btn btn-ghost btn-icon" aria-label="Deschide meniul"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10"/></svg></button>
+  <a class="brand" href="#"><img class="brand-mark" src="../../../apps/web/public/favicon.png" alt=""><span class="brand-name">PingPint</span></a>
+  <div class="topbar-end">
+    <div class="lang" role="group" aria-label="Limba"><button aria-pressed="true" aria-label="Română">RO</button><button aria-pressed="false" aria-label="English">EN</button></div>
+    <button class="btn btn-ghost btn-icon" aria-label="Schimbă tema"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg></button>
+    <span class="badge">Ana</span>
+    <button class="btn btn-secondary">Ieși din cont</button>
+  </div>
+</header>
+</div>
+</body>
+</html>

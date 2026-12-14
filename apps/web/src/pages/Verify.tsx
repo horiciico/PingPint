@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { api, type ApiError } from '../auth/api'
+import { useI18n } from '../i18n/context'
 import { Icon } from '../Icon'
 
 const linkGone = (error?: ApiError) => !error || error.status === 400
@@ -9,6 +10,7 @@ type Result = { state: 'checking' } | { state: 'confirmed' } | { state: 'failed'
 
 // Design DS-007: docs/design/mocks/DS-007.verify.html
 export function Verify() {
+  const { t } = useI18n()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   // Read once, then taken out of the address bar and history (shared computers in bars).
@@ -37,7 +39,7 @@ export function Verify() {
         {result.state === 'checking' && (
           <div className="checking" role="status">
             <div className="spin" aria-hidden="true" />
-            <h1>Confirming your email…</h1>
+            <h1>{t.verify.checking}</h1>
           </div>
         )}
         {result.state === 'confirmed' && (
@@ -46,31 +48,29 @@ export function Verify() {
               <Icon name="check" />
             </div>
             <div>
-              <h1>Email confirmed</h1>
-              <p className="lead">Your account is ready. Log in to start hosting.</p>
+              <h1>{t.verify.done}</h1>
+              <p className="lead">{t.verify.doneText}</p>
             </div>
           </>
         )}
         {result.state === 'failed' && (
           <>
             {/* A 400 (or no token) means the link itself is bad; anything else is a passing problem. */}
-            <h1>{linkGone(result.error) ? 'This link no longer works' : "We couldn't confirm your email"}</h1>
+            <h1>{linkGone(result.error) ? t.verify.gone : t.verify.failed}</h1>
             <div className="alert" role="alert">
               <span className="mark" aria-hidden="true">
                 !
               </span>
               <span>
-                {linkGone(result.error)
-                  ? 'It has expired or was already used. Links work once, for 1 hour.'
-                  : result.error!.message}
+                {linkGone(result.error) ? t.verify.goneText : t.errors[result.error!.code]}
               </span>
             </div>
-            <p className="lead">Already confirmed? Just log in. If not, log in and we'll offer to send a new link.</p>
+            <p className="lead">{t.verify.after}</p>
           </>
         )}
         {result.state !== 'checking' && (
           <Link className="btn btn-primary btn-lg" to="/login">
-            Log in
+            {t.pages.login}
           </Link>
         )}
       </div>

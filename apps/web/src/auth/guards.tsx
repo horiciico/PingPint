@@ -1,15 +1,17 @@
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
+import { useI18n } from '../i18n/context'
 import { useAuth } from './context'
 
 // These only decide what is shown. The server checks every protected request itself.
 export function ProtectedRoute({ adminOnly = false }: { adminOnly?: boolean }) {
   const { user, isLoading } = useAuth()
   const location = useLocation()
+  const { t } = useI18n()
 
   if (isLoading) {
     return (
       <div className="plain" role="status">
-        <p>Loading…</p>
+        <p>{t.guard.loading}</p>
       </div>
     )
   }
@@ -17,10 +19,10 @@ export function ProtectedRoute({ adminOnly = false }: { adminOnly?: boolean }) {
   if (adminOnly && user.role !== 'ADMIN') {
     return (
       <div className="plain">
-        <h1>Not allowed</h1>
-        <p>This page is for administrators.</p>
+        <h1>{t.guard.notAllowed}</h1>
+        <p>{t.guard.adminsOnly}</p>
         <p>
-          <Link to="/host">Go to your dashboard</Link>
+          <Link to="/host">{t.guard.toDashboard}</Link>
         </p>
       </div>
     )

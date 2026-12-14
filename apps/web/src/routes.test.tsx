@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
+import { en } from './i18n/en'
 import { navLinks, routes } from './routes'
 import { admin, fakeApi } from './test/fakeApi'
 
@@ -20,7 +21,8 @@ function renderAt(path: string) {
 
 describe('pages', () => {
   // The home page has its own heading; see pages/Home.test.tsx.
-  it.each(navLinks.filter(({ to }) => to !== '/'))('$to shows the "$title" page', async ({ to, title }) => {
+  it.each(navLinks.filter(({ to }) => to !== '/'))('$to shows the "$key" page', async ({ to, key }) => {
+    const title = en.pages[key]
     if (forVisitors.includes(to)) fakeApi(null)
     renderAt(to)
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy()
@@ -30,7 +32,8 @@ describe('pages', () => {
     renderAt('/')
     const nav = await screen.findByRole('navigation')
     await within(nav).findByRole('link', { name: 'Admin' })
-    for (const { to, title } of navLinks.filter((l) => !forVisitors.includes(l.to))) {
+    for (const { to, key } of navLinks.filter((l) => !forVisitors.includes(l.to))) {
+      const title = en.pages[key]
       expect(within(nav).getByRole('link', { name: title }).getAttribute('href')).toBe(to)
     }
   })
