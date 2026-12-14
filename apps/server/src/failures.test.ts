@@ -11,7 +11,7 @@ vi.mock('./db.js', () => ({
   }),
 }))
 
-const account = { name: 'Ana', email: 'ana@example.com', password: 'Abcdefg1' }
+const account = { name: 'Ana', email: 'ana@example.com', password: 'Abcdefg1', language: 'en' }
 
 describe('when something is wrong', () => {
   let app: ReturnType<typeof buildApp>['app']
@@ -44,7 +44,7 @@ describe('when something is wrong', () => {
     db.transaction.mockRejectedValue(new Error('database down'))
     const app2 = start()
     const logged = vi.spyOn(app2.log, 'error')
-    const res = await app2.inject({ method: 'POST', url: '/api/auth/resend-verification', payload: { email: 'ana@example.com' } })
+    const res = await app2.inject({ method: 'POST', url: '/api/auth/resend-verification', payload: { email: 'ana@example.com', language: 'en' } })
     expect(res.statusCode).toBe(204)
     await vi.waitFor(() => expect(logged).toHaveBeenCalledWith(expect.anything(), 'Could not prepare the confirmation email'))
   })
