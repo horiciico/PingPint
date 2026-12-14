@@ -70,17 +70,20 @@ describe('protected routes', () => {
 })
 
 describe('navigation', () => {
-  it('hides the host and admin sections and offers login to a visitor', async () => {
+  it('gives a visitor no drawer, only login and sign-up in the top bar', async () => {
     fakeApi(null)
     renderAt('/')
-    expect(await nav().findByRole('link', { name: 'Log in' })).toBeTruthy()
-    expect(nav().queryByRole('link', { name: 'Host dashboard' })).toBeNull()
-    expect(nav().queryByRole('link', { name: 'Admin' })).toBeNull()
+    const banner = within(screen.getByRole('banner'))
+    expect(await banner.findByRole('link', { name: 'Log in' })).toBeTruthy()
+    expect(banner.getByRole('link', { name: 'Create account' })).toBeTruthy()
+    expect(screen.queryByRole('navigation')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Open menu' })).toBeNull()
   })
 
   it('shows a host their section, name and log out, but no admin page', async () => {
     fakeApi(host)
     renderAt('/')
+    await screen.findByRole('navigation')
     expect(await nav().findByRole('link', { name: 'Host dashboard' })).toBeTruthy()
     expect(nav().queryByRole('link', { name: 'Admin' })).toBeNull()
     expect(screen.queryByRole('link', { name: 'Log in' })?.closest('header')).toBeFalsy()
@@ -93,7 +96,8 @@ describe('navigation', () => {
     const router = renderAt('/host')
     await heading('Host dashboard')
     fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Log out' }))
-    expect(await nav().findByRole('link', { name: 'Log in' })).toBeTruthy()
+    expect(await within(screen.getByRole('banner')).findByRole('link', { name: 'Log in' })).toBeTruthy()
+    expect(screen.queryByRole('navigation')).toBeNull()
     expect(router.state.location.pathname).toBe('/')
     expect(fetch).toHaveBeenCalledWith('/api/auth/logout', expect.objectContaining({ method: 'POST' }))
   })

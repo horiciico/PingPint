@@ -45,12 +45,11 @@ export function Layout() {
     await logout().catch(() => setLogoutFailed(true))
   }
 
-  // What this person may see. While we do not know yet, only the public pages.
+  // The drawer is only for signed-in people; visitors use the top bar (D-022).
   const links = navLinks.filter(({ group }) => {
-    if (group === 'Host') return user !== null
     if (group === 'Platform') return user?.role === 'ADMIN'
-    if (group === 'Account') return !isLoading && !user
-    return true
+    // Log in and Create account are for visitors.
+    return group !== 'Account'
   })
   const groups = [...new Set(links.map((l) => l.group))]
 
@@ -61,19 +60,21 @@ export function Layout() {
   )
 
   return (
-    <div className={open ? 'nav-open' : undefined}>
+    <div className={user ? (open ? 'has-nav nav-open' : 'has-nav') : undefined}>
       <header className="topbar">
-        <button
-          ref={menuButton}
-          type="button"
-          className="btn btn-ghost btn-icon"
-          aria-label="Open menu"
-          aria-expanded={open}
-          aria-controls="nav"
-          onClick={() => setOpen((o) => !o)}
-        >
-          <Icon name="menu" />
-        </button>
+        {user && (
+          <button
+            ref={menuButton}
+            type="button"
+            className="btn btn-ghost btn-icon"
+            aria-label="Open menu"
+            aria-expanded={open}
+            aria-controls="nav"
+            onClick={() => setOpen((o) => !o)}
+          >
+            <Icon name="menu" />
+          </button>
+        )}
         <Brand />
         <div className="topbar-end">
           {themeButton}
@@ -100,28 +101,29 @@ export function Layout() {
         </div>
       </header>
 
-      <div className="nav-scrim" onClick={() => setOpen(false)} />
-      <nav ref={nav} className="nav" id="nav" aria-label="Main">
-        <div className="nav-head">
-          <Brand />
-          <button type="button" className="btn btn-ghost btn-icon" aria-label="Close menu" onClick={() => setOpen(false)}>
-            <Icon name="x" />
-          </button>
-        </div>
-        {groups.map((group) => (
-          <div key={group} className="nav-group">
-            <div className="nav-label">{group}</div>
-            {links
-              .filter((l) => l.group === group)
-              .map(({ to, title, icon }) => (
-                <NavLink key={to} className="nav-link" to={to} end onClick={() => setOpen(false)}>
-                  <Icon name={icon} />
-                  {title}
-                </NavLink>
-              ))}
+      {user && (
+        <>
+        <div className="nav-scrim" onClick={() => setOpen(false)} />
+        <nav ref={nav} className="nav" id="nav" aria-label="Main">
+          <div className="nav-head">
+            <Brand />
+            <button type="button" className="btn btn-ghost btn-icon" aria-label="Close menu" onClick={() => setOpen(false)}>
+              <Icon name="x" />
+            </button>
           </div>
-        ))}
-        {user && (
+          {groups.map((group) => (
+            <div key={group} className="nav-group">
+              <div className="nav-label">{group}</div>
+              {links
+                .filter((l) => l.group === group)
+                .map(({ to, title, icon }) => (
+                  <NavLink key={to} className="nav-link" to={to} end onClick={() => setOpen(false)}>
+                    <Icon name={icon} />
+                    {title}
+                  </NavLink>
+                ))}
+            </div>
+          ))}
           <div className="nav-group">
             <div className="nav-label">Account</div>
             <div className="nav-user">
@@ -133,8 +135,9 @@ export function Layout() {
               Log out
             </button>
           </div>
-        )}
-      </nav>
+        </nav>
+        </>
+      )}
 
       {logoutFailed && (
         <div className="alert banner" role="alert">

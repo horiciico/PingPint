@@ -20,41 +20,48 @@ afterEach(cleanup)
 
 const menuButton = () => screen.getByRole('button', { name: 'Open menu' })
 
+/** The drawer appears once the server has said who is signed in. */
+async function renderSignedIn(path: string) {
+  const router = renderAt(path)
+  await screen.findByRole('button', { name: 'Open menu' })
+  return router
+}
+
 describe('left navigation drawer', () => {
-  it('is closed at first', () => {
-    renderAt('/host')
+  it('is closed at first', async () => {
+    await renderSignedIn('/host')
     expect(menuButton().getAttribute('aria-expanded')).toBe('false')
   })
 
-  it('the menu button opens it', () => {
-    renderAt('/host')
+  it('the menu button opens it', async () => {
+    await renderSignedIn('/host')
     fireEvent.click(menuButton())
     expect(menuButton().getAttribute('aria-expanded')).toBe('true')
   })
 
-  it('the close button closes it', () => {
-    renderAt('/host')
+  it('the close button closes it', async () => {
+    await renderSignedIn('/host')
     fireEvent.click(menuButton())
     fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: 'Close menu' }))
     expect(menuButton().getAttribute('aria-expanded')).toBe('false')
   })
 
-  it('Escape closes it', () => {
-    renderAt('/host')
+  it('Escape closes it', async () => {
+    await renderSignedIn('/host')
     fireEvent.click(menuButton())
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(menuButton().getAttribute('aria-expanded')).toBe('false')
   })
 
-  it('a click outside it closes it', () => {
-    renderAt('/host')
+  it('a click outside it closes it', async () => {
+    await renderSignedIn('/host')
     fireEvent.click(menuButton())
     fireEvent.click(document.querySelector('.nav-scrim')!)
     expect(menuButton().getAttribute('aria-expanded')).toBe('false')
   })
 
   it('choosing a page closes it', async () => {
-    const router = renderAt('/')
+    const router = await renderSignedIn('/')
     fireEvent.click(menuButton())
     fireEvent.click(await within(screen.getByRole('navigation')).findByRole('link', { name: 'Admin' }))
     expect(router.state.location.pathname).toBe('/admin')
