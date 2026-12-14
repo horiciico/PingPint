@@ -43,3 +43,9 @@ Unealta: Claude Code (întâi întrebări și plan, apoi implementare).
 Ce am cerut (pe scurt): ca tot textul afișat în frontend să treacă printr-un format i18n, în română și engleză, cu un comutator de limbă în bara de sus, lângă butonul de temă. Am hotărât: se folosește limba browserului dacă e una dintre cele două, altfel româna; textele de eroare venite de la server trec și ele prin i18n; emailurile în limba aleasă rămân o funcționalitate separată; pe telefon se vede doar logoul, fără nume. La final am cerut o regulă în documentele pentru agenți, ca actualizarea i18n să facă parte din orice lucru pe frontend.
 Ce am primit: fișierele de traduceri în `apps/web/src/i18n/`, coduri de eroare trimise de server și traduse în interfață, comutatorul `RO | EN` (întâi ca machetă), teste unitare și în browser, decizia D-029, contractul C-004, întrebarea deschisă Q-022 despre emailuri și regula despre i18n în `AGENTS.md`.
 Ce am făcut cu ea: am aprobat planul și macheta comutatorului, apoi am cerut issue-ul și PR-ul.
+
+## 2026-12-14 · Emailurile în limba aleasă în frontend
+Unealta: Claude Code (întâi plan, apoi implementare).
+Ce am cerut (pe scurt): ca frontendul să trimită la backend limba pe care o folosește, ca emailul să fie trimis în acea limbă, pe o ramură separată pornită din master. La plan am corectat un punct: româna nu mai e limba implicită pentru emailuri, ci se folosește limba din frontend, care poate fi doar română sau engleză.
+Ce am primit: câmpul `language`, obligatoriu în cele patru cereri care trimit email (înregistrare, retrimiterea confirmării, parolă uitată și salvarea parolei noi), emailuri într-o singură limbă în loc de ambele, teste unitare și în browser, contractul C-005 și deciziile D-027, D-028 și D-029 actualizate.
+Ce am făcut cu ea: am corectat limba implicită din plan, apoi am cerut implementarea.
