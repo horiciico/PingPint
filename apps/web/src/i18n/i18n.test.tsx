@@ -131,3 +131,60 @@ it('a screen outside the language provider is a clear error', () => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   expect(() => render(<Lost />)).toThrow('useI18n needs a LanguageProvider')
 })
+
+describe('the language toggle (DS-010)', () => {
+  const option = (name: 'Română' | 'English') => within(screen.getByRole('banner')).getByRole('button', { name })
+  const pressed = (name: 'Română' | 'English') => option(name).getAttribute('aria-pressed')
+
+  beforeEach(() => void speaks('en-US'))
+
+  it.each([
+    ['a visitor', null],
+    ['a signed-in host', host],
+  ])('is in the top bar for %s, left of the theme button', async (_who, user) => {
+    fakeApi(user)
+    renderAt('/')
+    await within(screen.getByRole('banner')).findByText(user ? 'Ana' : 'Log in')
+    expect([pressed('English'), pressed('Română')]).toEqual(['true', 'false'])
+    const theme = screen.getByRole('button', { name: 'Switch light or dark theme' })
+    expect(option('English').closest('[role="group"]')!.nextElementSibling).toBe(theme)
+  })
+
+  it('switches the whole screen, the errors on it too, and remembers the choice', async () => {
+    fakeApi(null, { 'POST /api/auth/login': reply(401, { code: 'wrong_credentials' }) })
+    renderAt('/login')
+    await heading('Log in')
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@example.com' } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Abcdefg1' } })
+    fireEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Log in' }))
+    await screen.findByText('Wrong email or password.')
+
+    fireEvent.click(option('Română'))
+    expect(await heading('Intră în cont')).toBeTruthy()
+    expect(screen.getByText('Email sau parolă greșită.')).toBeTruthy()
+    expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('ana@example.com')
+    expect(document.documentElement.lang).toBe('ro')
+    expect(localStorage.getItem('pp-lang')).toBe('ro')
+
+    cleanup()
+    renderAt('/login')
+    expect(await heading('Intră în cont')).toBeTruthy()
+    fireEvent.click(option('English'))
+    expect(await heading('Log in')).toBeTruthy()
+    expect(localStorage.getItem('pp-lang')).toBe('en')
+  })
+
+  it('still switches when the browser blocks storage', async () => {
+    fakeApi(null)
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    renderAt('/login')
+    await heading('Log in')
+    fireEvent.click(option('Română'))
+    expect(await heading('Intră în cont')).toBeTruthy()
+  })
+})
