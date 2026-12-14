@@ -24,17 +24,26 @@ model User {
   isActive     Boolean  @default(true)
   /// When the email was confirmed (D-027); empty until then. The account cannot log in before.
   emailVerifiedAt DateTime?
+  /// When the password was last reset (D-028); sessions issued before then are refused.
+  passwordChangedAt DateTime?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   emailTokens  EmailToken[]
 }
 
-/// A one-time link sent by email (D-027). Only the SHA-256 hash of the token is stored.
-/// A token works once (usedAt), until expiresAt; a newer token marks the older ones used.
+/// What an email link is for, so one kind can never be used as the other (D-028).
+enum TokenPurpose {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+/// A one-time link sent by email (D-027, D-028). Only the SHA-256 hash of the token is stored.
+/// A token works once (usedAt), until expiresAt; a newer token marks the older ones of the same purpose used.
 model EmailToken {
   id        String    @id @default(uuid()) @db.Uuid
   userId    String    @db.Uuid
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   TokenPurpose @default(VERIFY_EMAIL)
   tokenHash String    @unique
   expiresAt DateTime
   usedAt    DateTime?

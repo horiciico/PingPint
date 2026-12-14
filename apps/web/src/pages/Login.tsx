@@ -39,6 +39,9 @@ export function Login() {
         <>
           <Field id="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={setEmail} error={errors.email} />
           <Field id="password" label="Password" type="password" autoComplete="current-password" placeholder="Your password" value={password} onChange={setPassword} error={errors.password} />
+          <Link className="forgot" to="/forgot-password" state={{ email: email.trim() }}>
+            Forgot your password?
+          </Link>
         </>
       )}
       footer={

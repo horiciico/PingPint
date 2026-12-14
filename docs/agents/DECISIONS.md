@@ -16,6 +16,7 @@
 - D-015 · Game state in memory, saved to PostgreSQL
 - D-023 · Accounts: email and password, 48-hour JWT in an HttpOnly cookie
 - D-027 · Email verification before the first login
+- D-028 · Password reset by email
 
 ### [Design](decisions/design.md)
 - D-022 · Visual style: dark-first, minimal, amber accent, left drawer navigation

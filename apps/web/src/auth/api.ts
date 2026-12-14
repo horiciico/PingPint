@@ -1,6 +1,6 @@
 import type { PublicUser } from '@pingpint/shared'
 
-/** A failed call to the auth API (C-002). `message` is shown to the user. */
+/** A failed call to the auth API (C-003). `message` is shown to the user. */
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -58,6 +58,16 @@ export const api = {
   },
   resend: async (email: string) => {
     await call('resend-verification', 'POST', { email })
+  },
+  forgotPassword: async (email: string) => {
+    await call('forgot-password', 'POST', { email })
+  },
+  /** Checks a reset link without using it up (D-028). */
+  checkReset: async (token: string) => {
+    await call('reset-password/check', 'POST', { token })
+  },
+  resetPassword: async (token: string, password: string) => {
+    await call('reset-password', 'POST', { token, password })
   },
   logout: async () => {
     await call('logout', 'POST')
