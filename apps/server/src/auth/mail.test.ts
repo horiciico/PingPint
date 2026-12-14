@@ -36,7 +36,8 @@ describe.each(cases)('$name', ({ build, link, ...texts }) => {
     const other = texts[language === 'en' ? 'ro' : 'en']
     expect(mail.to).toBe('ana@example.com')
     expect(mail.subject).toBe(texts[language].subject)
-    for (const words of texts[language].words) expect(mail.text).toContain(words)
+    // The button label is only in the HTML; the plain text has the link itself.
+    for (const words of texts[language].words) expect(mail.text.includes(words) || mail.html.includes(words), words).toBe(true)
     for (const words of other.words) {
       expect(mail.text).not.toContain(words)
       expect(mail.html).not.toContain(words)

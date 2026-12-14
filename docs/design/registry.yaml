@@ -55,8 +55,8 @@ designs:
     status: implemented
     mock: mocks/DS-007.verify.html
     source: apps/web/src/pages/Verify.tsx, apps/server/src/auth/mail.ts (the email)
-    screens: screens/DS-007.light.png, screens/DS-007.dark.png, screens/DS-007.expired.light.png, screens/DS-007.expired.dark.png, screens/DS-007.email.png
-    notes: Approved 2026-12-10 for D-027. States - checking, confirmed, expired or used. The email is English and Romanian.
+    screens: screens/DS-007.light.png, screens/DS-007.dark.png, screens/DS-007.expired.light.png, screens/DS-007.expired.dark.png, screens/DS-007.email.png, screens/DS-007.email.ro.png
+    notes: Approved 2026-12-10 for D-027. States - checking, confirmed, expired or used. The email is in one language (D-029, 2026-12-14); DS-007.email.png is English, DS-007.email.ro.png Romanian.
   - id: DS-008
     kind: screen
     name: Reset your password (ask for a link)
@@ -71,7 +71,7 @@ designs:
     status: implemented
     mock: mocks/DS-009.reset-password.html
     source: apps/web/src/pages/ResetPassword.tsx, apps/server/src/auth/mail.ts (the emails)
-    screens: screens/DS-009.light.png, screens/DS-009.dark.png, screens/DS-009.changed.light.png, screens/DS-009.changed.dark.png, screens/DS-009.expired.light.png, screens/DS-009.expired.dark.png, screens/DS-009.email.png, screens/DS-009.changed-email.png
+    screens: screens/DS-009.light.png, screens/DS-009.dark.png, screens/DS-009.changed.light.png, screens/DS-009.changed.dark.png, screens/DS-009.expired.light.png, screens/DS-009.expired.dark.png, screens/DS-009.email.png, screens/DS-009.email.ro.png, screens/DS-009.changed-email.png, screens/DS-009.changed-email.ro.png
     notes: Approved 2026-12-10 for D-028. States - checking, form, same password, saving, changed, expired or used. A refused password also shows the form's "Please check the highlighted fields." alert, as on DS-004.
   - id: DS-010
     kind: component

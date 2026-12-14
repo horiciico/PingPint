@@ -12,7 +12,7 @@ type State = 'checking' | 'form' | 'changed' | { failed: ApiError | undefined }
 
 // Design DS-009: docs/design/mocks/DS-009.reset-password.html
 export function ResetPassword() {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   // Read once, then taken out of the address bar and history: on a shared computer the link
@@ -52,7 +52,7 @@ export function ResetPassword() {
         }}
         send={async () => {
           try {
-            await api.resetPassword(token!, password)
+            await api.resetPassword(token!, password, language)
             setState('changed')
           } catch (caught) {
             const error = caught as ApiError // the only thing the auth API throws

@@ -12,7 +12,7 @@ const RESET_SECONDS = 60
 
 // Design DS-008: docs/design/mocks/DS-008.forgot-password.html
 export function ForgotPassword() {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const typed = (useLocation().state as { email?: string } | null)?.email ?? ''
   const [email, setEmail] = useState(typed)
   const [sentTo, setSentTo] = useState('')
@@ -35,7 +35,7 @@ export function ForgotPassword() {
       send={async () => {
         const address = email.trim().toLowerCase()
         try {
-          await api.forgotPassword(address)
+          await api.forgotPassword(address, language)
           setSentTo(address)
         } catch (caught) {
           const error = caught as ApiError // the only thing the auth API throws
