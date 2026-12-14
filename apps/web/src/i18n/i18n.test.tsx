@@ -1,0 +1,104 @@
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryRouter } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
+import { routes } from '../routes'
+import { fakeApi, host, reply } from '../test/fakeApi'
+import { pickLanguage } from './language'
+import { ro } from './ro'
+
+const speaks = (...languages: string[]) => vi.spyOn(navigator, 'languages', 'get').mockReturnValue(languages)
+
+function renderAt(path: string) {
+  render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />)
+}
+const heading = (name: string) => screen.findByRole('heading', { level: 1, name })
+
+beforeEach(() => localStorage.clear())
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+describe('which language (D-029)', () => {
+  it.each([
+    [null, ['ro-RO', 'en-US'], 'ro'],
+    [null, ['en-GB'], 'en'],
+    [null, ['fr-FR', 'EN-us', 'ro'], 'en'],
+    [null, ['fr-FR', 'de'], 'ro'],
+    [null, [], 'ro'],
+    [null, ['rom'], 'ro'],
+    ['en', ['ro-RO'], 'en'],
+    ['ro', ['en-US'], 'ro'],
+    ['fr', ['en-US'], 'en'],
+  ])('saved %s with browser languages %j gives %s', (saved, preferred, expected) => {
+    expect(pickLanguage(saved, preferred)).toBe(expected)
+  })
+
+  it('counts seconds the Romanian way', () => {
+    expect(ro.seconds(1)).toBe('1 secundă')
+    expect(ro.seconds(2)).toBe('2 secunde')
+    expect(ro.seconds(19)).toBe('19 secunde')
+    expect(ro.seconds(20)).toBe('20 de secunde')
+    expect(ro.seconds(101)).toBe('101 secunde')
+  })
+})
+
+describe('screens in Romanian', () => {
+  beforeEach(() => void speaks('ro-RO'))
+
+  it.each([
+    ['/play/ABC123', 'Jocul jucătorului'],
+    ['/display/ABC123', 'Ecranul de proiecție'],
+    ['/login', 'Intră în cont'],
+    ['/register', 'Creează cont'],
+    ['/check-email', 'Verifică-ți emailul'],
+    ['/verify', 'Acest link nu mai funcționează'],
+    ['/forgot-password', 'Resetează parola'],
+    ['/reset-password', 'Acest link nu mai funcționează'],
+    ['/no/such/page', 'Pagina nu a fost găsită'],
+  ])('%s', async (path, title) => {
+    fakeApi(null)
+    renderAt(path)
+    expect(await heading(title)).toBeTruthy()
+    expect(document.documentElement.lang).toBe('ro')
+  })
+
+  it.each([
+    ['/host', 'Panoul gazdei'],
+    ['/host/quizzes/1', 'Editor de quiz'],
+    ['/host/games/1', 'Controlul jocului'],
+    ['/host/events/1', 'Rezultatele evenimentului'],
+    ['/admin', 'Nu ai acces'],
+  ])('%s, signed in', async (path, title) => {
+    fakeApi(host)
+    renderAt(path)
+    expect(await heading(title)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Deschide meniul' })).toBeTruthy()
+    expect(within(screen.getByRole('navigation')).getByRole('link', { name: 'Acasă' })).toBeTruthy()
+  })
+
+  it('translates a server error from its code, not its English message', async () => {
+    fakeApi(null, {
+      'POST /api/auth/login': reply(401, { code: 'wrong_credentials', message: 'Wrong email or password.' }),
+    })
+    renderAt('/login')
+    await heading('Intră în cont')
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@example.com' } })
+    fireEvent.change(screen.getByLabelText('Parolă'), { target: { value: 'Abcdefg1' } })
+    fireEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Intră în cont' }))
+    expect(await screen.findByText('Email sau parolă greșită.')).toBeTruthy()
+    expect(screen.queryByText('Wrong email or password.')).toBeNull()
+  })
+
+  it('shows a general message for an error code it does not know', async () => {
+    fakeApi(null, { 'POST /api/auth/login': reply(400, { code: 'FST_ERR_SOMETHING', message: 'Body is not valid JSON' }) })
+    renderAt('/login')
+    await heading('Intră în cont')
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@example.com' } })
+    fireEvent.change(screen.getByLabelText('Parolă'), { target: { value: 'Abcdefg1' } })
+    fireEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Intră în cont' }))
+    expect(await screen.findByText('Ceva nu a mers bine la noi. Încearcă din nou.')).toBeTruthy()
+  })
+})

@@ -66,3 +66,16 @@ test('pages with a one-time token stay out of search engines and send no referre
   }
   expect((await request.get('/')).headers()['x-robots-tag']).toBeUndefined()
 })
+
+test.describe('in a Romanian browser', () => {
+  test.use({ locale: 'ro-RO' })
+
+  test('the site and a server error are in Romanian', async ({ page }) => {
+    await page.goto('/login')
+    await expect(page.getByRole('heading', { level: 1, name: 'Intră în cont' })).toBeVisible()
+    await page.getByLabel('Email').fill('nobody@e2e.invalid')
+    await page.getByLabel('Parolă').fill('Wrong-Password-1')
+    await page.getByRole('main').getByRole('button', { name: 'Intră în cont' }).click()
+    await expect(page.getByRole('alert')).toContainText('Email sau parolă greșită.')
+  })
+})
