@@ -72,6 +72,7 @@
 - **Rejected:** a 6-digit code; logging in before verifying; token columns on `User`; logging in automatically from the link
 - **Evidence:** plan approved in the chat, 2026-12-10; pending sign-ups clarified by the user, 2026-12-10; review of PR #14 and the user's answers, 2026-12-10
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-14
 
 ## D-028 · Password reset by email
 - **Status:** approved
@@ -81,3 +82,4 @@
 - **Rejected:** the same answer for unknown emails; logging in automatically after the reset; using up the link when it is opened; allowing the same password again
 - **Evidence:** issue #13 and the user's answers in the chat, 2026-12-10; review of PR #15, 2026-12-10
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-14

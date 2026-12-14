@@ -130,7 +130,7 @@ describe('log in', () => {
   })
 
   it('shows the server message for wrong credentials', async () => {
-    fakeApi(null, { 'POST /api/auth/login': reply(401, { message: 'Wrong email or password.' }) })
+    fakeApi(null, { 'POST /api/auth/login': reply(401, { code: 'wrong_credentials', message: 'Wrong email or password.' }) })
     renderAt('/login')
     await heading('Log in')
     fill()
@@ -232,8 +232,9 @@ describe('create account', () => {
   it('shows that the email is already used', async () => {
     fakeApi(null, {
       'POST /api/auth/register': reply(409, {
+        code: 'email_taken',
         message: 'An account with this email already exists. Try logging in.',
-        errors: { email: 'This email is already used.' },
+        errorCodes: { email: 'email_used' },
       }),
     })
     renderAt('/register')
@@ -312,7 +313,7 @@ describe('confirm email (DS-007)', () => {
   })
 
   it('says when the link has expired or was already used', async () => {
-    fakeApi(null, { [VERIFY]: reply(400, { message: 'This link no longer works.' }) })
+    fakeApi(null, { [VERIFY]: reply(400, { code: 'link_gone', message: 'This link no longer works.' }) })
     renderAt('/verify?token=abc')
     await heading('This link no longer works')
     expect(screen.getByRole('alert').textContent).toContain('It has expired or was already used.')
@@ -423,8 +424,9 @@ describe('reset your password (DS-008)', () => {
   it('says when there is no account with this email', async () => {
     fakeApi(null, {
       [FORGOT]: reply(404, {
+        code: 'no_account',
         message: 'There is no account with this email. Check it, or create an account.',
-        errors: { email: 'This email has no account.' },
+        errorCodes: { email: 'email_no_account' },
       }),
     })
     renderAt('/forgot-password')
@@ -493,8 +495,9 @@ describe('choose a new password (DS-009)', () => {
     fakeApi(null, {
       [CHECK]: reply(200, {}),
       [RESET]: reply(400, {
+        code: 'invalid_fields',
         message: 'Please check the highlighted fields.',
-        errors: { password: 'Choose a password different from your current one.' },
+        errorCodes: { password: 'password_same' },
       }),
     })
     renderAt('/reset-password?token=abc')

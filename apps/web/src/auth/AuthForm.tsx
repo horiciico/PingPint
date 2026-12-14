@@ -1,10 +1,13 @@
+import type { ErrorCode } from '@pingpint/shared'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
+import { useI18n } from '../i18n/context'
 import type { ApiError } from './api'
 import { useAuth } from './context'
 import { useCountdown } from './useCountdown'
 
-export type Errors = Record<string, string>
+/** By field. Codes, not text, so a shown error follows a language change. */
+export type Errors = Record<string, ErrorCode>
 
 interface Props {
   title: string
@@ -15,17 +18,13 @@ interface Props {
   check: () => Errors
   send: () => Promise<void>
   blocked?: boolean
-  fields: (errors: Errors) => ReactNode
+  /** The errors arrive as text. */
+  fields: (errors: Record<string, string>) => ReactNode
   footer: ReactNode
   /** Shown above the fields, such as the "confirm your email first" alert. */
   notice?: ReactNode
   /** What a 429 says, above the countdown. */
   limited?: { title: string; text: string }
-}
-
-const LOGIN_LIMITED = {
-  title: 'Too many login attempts',
-  text: "For your account's security, logging in is paused.",
 }
 
 /** The shared frame of the log in and create account screens (DS-003, DS-004). */
@@ -40,12 +39,14 @@ export function AuthForm({
   fields,
   footer,
   notice,
-  limited = LOGIN_LIMITED,
+  limited,
 }: Props) {
+  const { t } = useI18n()
+  const pause = limited ?? { title: t.login.limitedTitle, text: t.login.limitedText }
   const { user } = useAuth()
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/host'
   const [errors, setErrors] = useState<Errors>({})
-  const [message, setMessage] = useState('')
+  const [failure, setFailure] = useState<ErrorCode | ''>('')
   const [busy, setBusy] = useState(false)
   const [wait, setWait] = useCountdown() // seconds left after "too many attempts"
 
@@ -57,7 +58,7 @@ export function AuthForm({
     if (busy || wait || blocked) return
     const problems = check()
     setErrors(problems)
-    setMessage('')
+    setFailure('')
     if (Object.keys(problems).length) return
     setBusy(true)
     try {
@@ -67,7 +68,7 @@ export function AuthForm({
       if (error.status === 429) setWait(error.retryAfter || 60)
       else {
         setErrors(error.errors)
-        setMessage(error.message)
+        setFailure(error.code)
       }
     } finally {
       setBusy(false)
@@ -88,21 +89,21 @@ export function AuthForm({
               ⏳
             </span>
             <span>
-              <b>{limited.title}</b>
-              {limited.text} Try again in {wait} {wait === 1 ? 'second' : 'seconds'}.
+              <b>{pause.title}</b>
+              {pause.text} {t.form.tryAgainIn(wait)}
             </span>
           </div>
         )}
-        {message && (
+        {failure && (
           <div className="alert" role="alert">
             <span className="mark" aria-hidden="true">
               !
             </span>
-            <span>{message}</span>
+            <span>{t.errors[failure]}</span>
           </div>
         )}
         {notice}
-        {fields(errors)}
+        {fields(Object.fromEntries(Object.entries(errors).map(([field, code]) => [field, t.errors[code]])))}
         <button className="btn btn-primary btn-lg" type="submit" disabled={busy || wait > 0 || blocked}>
           {busy ? busyAction : action}
         </button>

@@ -7,22 +7,22 @@
 
 These terms are a first draft from the setup chat. The user has not confirmed them yet (Q-018).
 
-**Quiz** (noun) — a set of questions that a host can run.
+**Quiz** (noun) — a set of questions that a host can run. Romanian: "quiz".
 _Avoid_: test, survey
 
-**Game** (noun) — one live run of a quiz with players.
+**Game** (noun) — one live run of a quiz with players. Romanian: "joc".
 _Avoid_: session, match
 
-**Host** (noun) — the role that runs a game.
+**Host** (noun) — the role that runs a game. Romanian: "gazdă".
 _Avoid_: presenter, quizmaster
 
-**Player** (noun) — the role that answers questions in a game.
+**Player** (noun) — the role that answers questions in a game. Romanian: "jucător".
 _Avoid_: participant, contestant
 
 **Admin** (noun) — the role that administers the platform; its rights are not defined yet.
 _Avoid_: superuser, moderator
 
-**Venue** (noun) — the bar or event location where a game takes place.
+**Venue** (noun) — the bar or event location where a game takes place. Romanian: "local".
 _Avoid_: room, location
 
 **Fast-answer bonus** (noun) — extra points for answering quickly.

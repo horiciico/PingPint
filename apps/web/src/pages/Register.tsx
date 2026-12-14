@@ -3,9 +3,11 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { api } from '../auth/api'
 import { AuthForm, Field, looksLikeEmail, type Errors } from '../auth/AuthForm'
+import { useI18n } from '../i18n/context'
 
 // Design DS-004: docs/design/mocks/DS-004.register.html
 export function Register() {
+  const { t } = useI18n()
   const navigate = useNavigate()
   const { state } = useLocation()
   const [name, setName] = useState('')
@@ -16,16 +18,16 @@ export function Register() {
 
   return (
     <AuthForm
-      title="Create account"
-      subtitle="Host your own quiz nights."
-      action="Create account"
-      busyAction="Creating account…"
+      title={t.register.title}
+      subtitle={t.register.subtitle}
+      action={t.register.action}
+      busyAction={t.register.busy}
       blocked={!matches}
-      limited={{ title: 'Too many attempts', text: 'Creating accounts is paused for a moment.' }}
+      limited={{ title: t.register.limitedTitle, text: t.register.limitedText }}
       check={() => {
         const errors: Errors = {}
-        if (!name.trim()) errors.name = 'Enter your name.'
-        if (!looksLikeEmail(email)) errors.email = 'Enter a valid email address.'
+        if (!name.trim()) errors.name = 'name_required'
+        if (!looksLikeEmail(email)) errors.email = 'email_invalid'
         const problem = passwordProblem(password)
         if (problem) errors.password = problem
         return errors
@@ -36,17 +38,17 @@ export function Register() {
       }}
       fields={(errors) => (
         <>
-          <Field id="name" label="Name" autoComplete="name" placeholder="Your name" value={name} onChange={setName} error={errors.name} />
-          <Field id="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={setEmail} error={errors.email} />
-          <Field id="password" label="Password" type="password" autoComplete="new-password" placeholder="Choose a password" value={password} onChange={setPassword} error={errors.password} hint="At least 8 characters, with a capital letter and a number." />
-          <Field id="confirm" label="Confirm password" type="password" autoComplete="new-password" placeholder="Type it again" value={confirm} onChange={setConfirm} error={confirm && !matches ? "The passwords don't match." : undefined} />
+          <Field id="name" label={t.register.name} autoComplete="name" placeholder={t.register.namePlaceholder} value={name} onChange={setName} error={errors.name} />
+          <Field id="email" label={t.form.email} type="email" autoComplete="email" placeholder={t.form.emailPlaceholder} value={email} onChange={setEmail} error={errors.email} />
+          <Field id="password" label={t.form.password} type="password" autoComplete="new-password" placeholder={t.form.choosePassword} value={password} onChange={setPassword} error={errors.password} hint={t.form.passwordHint} />
+          <Field id="confirm" label={t.register.confirm} type="password" autoComplete="new-password" placeholder={t.form.typeAgain} value={confirm} onChange={setConfirm} error={confirm && !matches ? t.form.mismatch : undefined} />
         </>
       )}
       footer={
         <>
-          Already have an account?{' '}
+          {t.register.have}{' '}
           <Link to="/login" state={state}>
-            Log in
+            {t.pages.login}
           </Link>
         </>
       }

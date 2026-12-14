@@ -26,6 +26,7 @@
 - **Rejected:** separate repositories
 - **Evidence:** user answer "yes" to the Q-014 recommendation, 2026-12-06
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-14
 
 ## D-016 · Cypress for browser tests and screenshots
 - **Status:** superseded-by D-024
