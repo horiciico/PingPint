@@ -7,7 +7,7 @@ import { useI18n } from '../i18n/context'
 
 // Design DS-004: docs/design/mocks/DS-004.register.html
 export function Register() {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const navigate = useNavigate()
   const { state } = useLocation()
   const [name, setName] = useState('')
@@ -33,7 +33,7 @@ export function Register() {
         return errors
       }}
       send={async () => {
-        const sentTo = await api.register({ name, email, password })
+        const sentTo = await api.register({ name, email, password, language })
         navigate('/check-email', { state: { email: sentTo } })
       }}
       fields={(errors) => (

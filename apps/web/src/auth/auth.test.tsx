@@ -201,7 +201,7 @@ describe('create account', () => {
     await heading('Create account')
     fill('Abcdefg1', 'Abcdefg1')
     fireEvent.click(button())
-    expect(sentBody(fetch)).toEqual({ name: 'Ana', email: 'ana@example.com', password: 'Abcdefg1' })
+    expect(sentBody(fetch)).toEqual({ name: 'Ana', email: 'ana@example.com', password: 'Abcdefg1', language: 'en' })
     await heading('Check your email')
     expect(router.state.location.pathname).toBe('/check-email')
     expect(screen.getByText('ana@example.com')).toBeTruthy()
@@ -263,7 +263,7 @@ describe('check your email (DS-006)', () => {
     expect(resendButton().disabled).toBe(false)
     fireEvent.click(resendButton())
     expect((await screen.findByRole('status')).textContent).toContain('Older links no longer work.')
-    expect(sentBody(fetch)).toEqual({ email: 'ana@example.com' })
+    expect(sentBody(fetch)).toEqual({ email: 'ana@example.com', language: 'en' })
     expect(resendButton().textContent).toBe('Resend email in 30 s')
   })
 
@@ -359,7 +359,7 @@ describe('log in before confirming the email', () => {
     expect(alert.textContent).toContain('ana@example.com')
     fireEvent.click(within(alert).getByRole('button', { name: 'Resend email' }))
     await waitFor(() => expect(resendButton().textContent).toBe('Sent · resend in 30 s'))
-    expect(sentBody(fetch)).toEqual({ email: 'ana@example.com' })
+    expect(sentBody(fetch)).toEqual({ email: 'ana@example.com', language: 'en' })
   })
 
   it('says when the new email could not be sent', async () => {
@@ -400,7 +400,7 @@ describe('reset your password (DS-008)', () => {
     type('Email', ' ana@example.com ')
     send()
     await heading('Check your email')
-    expect(sentBody(fetch)).toEqual({ email: 'ana@example.com' })
+    expect(sentBody(fetch)).toEqual({ email: 'ana@example.com', language: 'en' })
     expect(screen.getByText('ana@example.com')).toBeTruthy()
     expect(resendButton().textContent).toBe('Resend email in 60 s')
     await wait(60)
@@ -487,7 +487,7 @@ describe('choose a new password (DS-009)', () => {
     fill('Newpass12')
     fireEvent.click(save())
     await heading('Password changed')
-    expect(sentBody(fetch)).toEqual({ token: 'abc', password: 'Newpass12' })
+    expect(sentBody(fetch)).toEqual({ token: 'abc', password: 'Newpass12', language: 'en' })
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'Log in' }).getAttribute('href')).toBe('/login')
   })
 

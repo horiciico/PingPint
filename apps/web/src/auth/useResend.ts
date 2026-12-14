@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useI18n } from '../i18n/context'
 import { api, type ApiError } from './api'
 import { useCountdown } from './useCountdown'
 
@@ -10,13 +11,14 @@ export const RESEND_SECONDS = 30
  * or a reset link (`send: api.forgotPassword`, every 60 seconds, D-028).
  */
 export function useResend(email: string, { justSent = false, send = api.resend, seconds = RESEND_SECONDS } = {}) {
+  const { language } = useI18n()
   const [wait, startWait] = useCountdown(justSent ? seconds : 0)
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle')
 
   async function resend() {
     setStatus('sending')
     try {
-      await send(email)
+      await send(email, language)
       setStatus('sent')
       startWait(seconds)
     } catch (caught) {

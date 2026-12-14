@@ -36,7 +36,7 @@
 - **Proposed answer:** colours and mood are decided (D-022). Still open: the real logo (the app has a placeholder mark) and whether to self-host Inter (system fonts for now).
 
 ## Q-022 · Should the emails be in the chosen language?
-- **Status:** open
-- **Blocks:** emails in one language; until then each email holds English and Romanian (D-027, D-028)
+- **Status:** answered
+- **Blocks:** nothing now
 - **Who answers:** the user
-- **Proposed answer:** none yet. The user wants this as a separate feature (2026-12-14).
+- **Answer:** yes. Each email is in the language the frontend is showing, with no default (D-029). 2026-12-14.
