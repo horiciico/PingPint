@@ -6,6 +6,7 @@ import { Server } from 'socket.io'
 import { authRoutes } from './auth/routes.js'
 import { noMailer, type Mailer } from './auth/mail.js'
 import { COOKIE_NAME } from './auth/session.js'
+import { quizRoutes } from './quizzes/routes.js'
 
 export function buildApp({
   logger = false,
@@ -27,6 +28,7 @@ export function buildApp({
   app.register(jwt, { secret: jwtSecret, cookie: { cookieName: COOKIE_NAME, signed: false } })
   app.register(rateLimit, { global: false })
   app.register(authRoutes, { prefix: '/api/auth', mailer, appUrl })
+  app.register(quizRoutes, { prefix: '/api/quizzes' })
 
   app.get('/health', async () => ({ status: 'ok' }))
 

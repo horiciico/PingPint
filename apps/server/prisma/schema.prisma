@@ -29,6 +29,7 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   emailTokens  EmailToken[]
+  quizzes      Quiz[]
 }
 
 /// What an email link is for, so one kind can never be used as the other (D-028).
@@ -50,4 +51,44 @@ model EmailToken {
   createdAt DateTime  @default(now())
 
   @@index([userId])
+}
+
+/// A host's set of questions (D-030). Only its owner can see or change it. It may be unfinished.
+model Quiz {
+  id          String     @id @default(uuid()) @db.Uuid
+  title       String
+  description String?
+  ownerId     String     @db.Uuid
+  owner       User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  questions   Question[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([ownerId, updatedAt])
+}
+
+model Question {
+  id           String         @id @default(uuid()) @db.Uuid
+  quizId       String         @db.Uuid
+  quiz         Quiz           @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  /// Place in the quiz, from 0.
+  position     Int
+  text         String
+  timeLimitSec Int            @default(20)
+  points       Int            @default(1000)
+  options      AnswerOption[]
+
+  @@index([quizId])
+}
+
+model AnswerOption {
+  id         String   @id @default(uuid()) @db.Uuid
+  questionId String   @db.Uuid
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  /// Place in the question, from 0.
+  position   Int
+  text       String
+  isCorrect  Boolean  @default(false)
+
+  @@index([questionId])
 }

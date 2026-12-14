@@ -1,0 +1,92 @@
+import { randomUUID } from 'node:crypto'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { z } from 'zod'
+import { problem } from '../auth/errors.js'
+import { requireAuth } from '../auth/guards.js'
+import { getDb } from '../db.js'
+import { parse } from '../parse.js'
+import { newQuizSchema, quizSchema } from './schemas.js'
+
+const INFO = { id: true, title: true, description: true, createdAt: true, updatedAt: true } as const
+
+/** A whole quiz as the API answers it: everything in order, without the keys that link the rows. */
+const FULL = {
+  ...INFO,
+  questions: {
+    orderBy: { position: 'asc' },
+    select: {
+      id: true,
+      position: true,
+      text: true,
+      timeLimitSec: true,
+      points: true,
+      options: { orderBy: { position: 'asc' }, select: { id: true, position: true, text: true, isCorrect: true } },
+    },
+  },
+} as const
+
+/** Someone else's quiz is answered like a missing one, so ids reveal nothing. */
+const notFound = (reply: FastifyReply) => reply.code(404).send(problem('quiz_not_found'))
+
+/** Which quiz, and whose: every query is limited to the signed-in user's own. */
+function owned(request: FastifyRequest) {
+  const id = z.guid().safeParse((request.params as { id: string }).id)
+  return id.success ? { id: id.data, ownerId: request.user.id } : undefined
+}
+
+export async function quizRoutes(app: FastifyInstance) {
+  app.addHook('onRequest', requireAuth)
+
+  app.get('/', async (request) => ({
+    quizzes: await getDb().quiz.findMany({
+      where: { ownerId: request.user.id },
+      orderBy: { updatedAt: 'desc' },
+      select: { ...INFO, _count: { select: { questions: true } } },
+    }),
+  }))
+
+  app.post('/', async (request, reply) => {
+    const input = parse(newQuizSchema, request.body, reply)
+    if (!input) return reply
+    const quiz = await getDb().quiz.create({ data: { ...input, ownerId: request.user.id }, select: FULL })
+    return reply.code(201).send({ quiz })
+  })
+
+  app.get('/:id', async (request, reply) => {
+    const where = owned(request)
+    const quiz = where && (await getDb().quiz.findFirst({ where, select: FULL }))
+    return quiz ? { quiz } : notFound(reply)
+  })
+
+  app.put('/:id', async (request, reply) => {
+    const where = owned(request)
+    if (!where) return notFound(reply)
+    const input = parse(quizSchema, request.body, reply)
+    if (!input) return reply
+    const { questions, ...info } = input
+    const rows = questions.map(({ options, ...question }, position) => ({
+      question: { ...question, id: randomUUID(), quizId: where.id, position },
+      options,
+    }))
+    const quiz = await getDb().$transaction(async (tx) => {
+      // First, so two saves of one quiz wait for each other instead of mixing their questions.
+      const { count } = await tx.quiz.updateMany({ where, data: info })
+      if (!count) return null
+      await tx.question.deleteMany({ where: { quizId: where.id } })
+      await tx.question.createMany({ data: rows.map((row) => row.question) })
+      await tx.answerOption.createMany({
+        data: rows.flatMap((row) =>
+          row.options.map((option, position) => ({ ...option, questionId: row.question.id, position })),
+        ),
+      })
+      return tx.quiz.findUniqueOrThrow({ where: { id: where.id }, select: FULL })
+    })
+    return quiz ? { quiz } : notFound(reply)
+  })
+
+  app.delete('/:id', async (request, reply) => {
+    const where = owned(request)
+    const count = where ? (await getDb().quiz.deleteMany({ where })).count : 0
+    return count ? reply.code(204).send() : notFound(reply)
+  })
+}

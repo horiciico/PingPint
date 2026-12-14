@@ -6,7 +6,7 @@
 <!-- graffino-agentic:end -->
 
 ## Overview
-A runnable skeleton exists: health routes, a Socket.IO connection and navigable placeholder pages. No game logic yet. Decisions: D-001, D-003, D-012 to D-015, D-019, D-021.
+Accounts (`apps/server/src/auth`) and the quiz API (`apps/server/src/quizzes`, C-006) exist; the quiz editor page is still a placeholder. No game logic yet. Decisions: D-001, D-003, D-012 to D-015, D-019, D-021.
 
 ```text
 browser: React + Vite app  <-- WebSocket (Socket.IO) -->  cloud: Node.js server (Fastify)  -->  PostgreSQL (via Prisma)
@@ -17,7 +17,7 @@ browser: React + Vite app  <-- WebSocket (Socket.IO) -->  cloud: Node.js server 
 |---|---|---|---|
 | Frontend | `apps/web` | UI for player, host and admin | backend |
 | Backend | `apps/server` | game and platform logic | frontend, database |
-| Database | PostgreSQL container `db` (Prisma schema in `apps/server/prisma`, no models yet) | stored data | backend |
+| Database | PostgreSQL container `db` (Prisma schema in `apps/server/prisma`: `User`, `EmailToken`, `Quiz`, `Question`, `AnswerOption`) | stored data | backend |
 | Shared code | `packages/shared` | types used by both | frontend, backend |
 
 ### Web pages
