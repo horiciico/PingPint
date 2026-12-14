@@ -44,7 +44,7 @@ Ce am cerut (pe scurt): ca tot textul afișat în frontend să treacă printr-un
 Ce am primit: fișierele de traduceri în `apps/web/src/i18n/`, coduri de eroare trimise de server și traduse în interfață, comutatorul `RO | EN` (întâi ca machetă), teste unitare și în browser, decizia D-029, contractul C-004, întrebarea deschisă Q-022 despre emailuri și regula despre i18n în `AGENTS.md`.
 Ce am făcut cu ea: am aprobat planul și macheta comutatorului, apoi am cerut issue-ul și PR-ul.
 
-## 2026-12-14 · Emailurile în limba aleasă în frontend
+## 2026-12-14 · Emailurile în limba aleasă în frontend (issue #19, PR #20)
 Unealta: Claude Code (întâi plan, apoi implementare).
 Ce am cerut (pe scurt): ca frontendul să trimită la backend limba pe care o folosește, ca emailul să fie trimis în acea limbă, pe o ramură separată pornită din master. La plan am corectat un punct: româna nu mai e limba implicită pentru emailuri, ci se folosește limba din frontend, care poate fi doar română sau engleză.
 Ce am primit: câmpul `language`, obligatoriu în cele patru cereri care trimit email (înregistrare, retrimiterea confirmării, parolă uitată și salvarea parolei noi), emailuri într-o singură limbă în loc de ambele, teste unitare și în browser, contractul C-005 și deciziile D-027, D-028 și D-029 actualizate.
