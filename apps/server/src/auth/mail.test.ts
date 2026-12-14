@@ -5,60 +5,61 @@ vi.mock('nodemailer', () => ({ default: { createTransport: nodemailer.createTran
 
 const { noMailer, passwordChangedMail, resetMail, smtpMailer, verificationMail } = await import('./mail.js')
 
-describe('verificationMail', () => {
-  const mail = verificationMail('ana@example.com', 'Ana', 'https://pp.test/verify?token=abc')
+/** What only the other language would say, per mail. */
+const cases = [
+  {
+    name: 'verificationMail',
+    build: verificationMail,
+    link: 'https://pp.test/verify?token=abc',
+    en: { subject: 'Confirm your PingPint email', words: ['Hi Ana,', 'Confirm my email', '1 hour'] },
+    ro: { subject: 'Confirmă emailul PingPint', words: ['Salut, Ana,', 'Confirmă emailul', '1 oră'] },
+  },
+  {
+    name: 'resetMail',
+    build: resetMail,
+    link: 'https://pp.test/reset-password?token=abc',
+    en: { subject: 'Reset your PingPint password', words: ['Hi Ana,', 'Choose a new password', '1 hour'] },
+    ro: { subject: 'Resetează parola PingPint', words: ['Salut, Ana,', 'Alege o parolă nouă', '1 oră'] },
+  },
+  {
+    name: 'passwordChangedMail',
+    build: passwordChangedMail,
+    link: 'https://pp.test/forgot-password',
+    en: { subject: 'Your PingPint password was changed', words: ['Hi Ana,', 'Reset my password', "If this wasn't you"] },
+    ro: { subject: 'Parola PingPint a fost schimbată', words: ['Salut, Ana,', 'Resetează parola', 'Dacă nu ai fost tu'] },
+  },
+]
 
-  it('goes to the new account and holds the link in text and HTML', () => {
+describe.each(cases)('$name', ({ build, link, ...texts }) => {
+  it.each(['en', 'ro'] as const)('is written in %s only, with the link in text and HTML', (language) => {
+    const mail = build('ana@example.com', 'Ana', link, language)
+    const other = texts[language === 'en' ? 'ro' : 'en']
     expect(mail.to).toBe('ana@example.com')
-    expect(mail.text).toContain('https://pp.test/verify?token=abc')
-    expect(mail.html).toContain('href="https://pp.test/verify?token=abc"')
-  })
-
-  it('is written in English and Romanian, and says the link works for 1 hour', () => {
-    expect(mail.subject).toMatch(/confirm/i)
-    expect(mail.subject).toMatch(/confirmă/i)
-    for (const body of [mail.text, mail.html]) {
-      expect(body).toMatch(/1 hour/)
-      expect(body).toMatch(/1 oră/)
+    expect(mail.subject).toBe(texts[language].subject)
+    // The button label is only in the HTML; the plain text has the link itself.
+    for (const words of texts[language].words) expect(mail.text.includes(words) || mail.html.includes(words), words).toBe(true)
+    for (const words of other.words) {
+      expect(mail.text).not.toContain(words)
+      expect(mail.html).not.toContain(words)
     }
-  })
-
-  it('marks each half with its language, for screen readers', () => {
-    expect(mail.html).toMatch(/<div lang="en">[\s\S]*Confirm my email[\s\S]*<\/div>[\s\S]*<div lang="ro">[\s\S]*Confirmă emailul/)
-  })
-
-  it('escapes the name in the HTML', () => {
-    const html = verificationMail('x@example.com', '<b>Ana</b> & co', 'https://pp.test/verify?token=abc').html
-    expect(html).toContain('&lt;b&gt;Ana&lt;/b&gt; &amp; co')
-    expect(html).not.toContain('<b>Ana</b>')
+    expect(mail.text).toContain(link)
+    expect(mail.html).toContain(`href="${link}"`)
+    // Tells screen readers which voice to use.
+    expect(mail.html).toContain(`<div lang="${language}"`)
   })
 })
 
-describe('resetMail', () => {
-  const mail = resetMail('ana@example.com', 'Ana', 'https://pp.test/reset-password?token=abc')
-
-  it('holds the reset link, in English and Romanian, valid for 1 hour', () => {
-    expect(mail.to).toBe('ana@example.com')
-    expect(mail.subject).toMatch(/reset/i)
-    expect(mail.subject).toMatch(/resetează/i)
-    for (const body of [mail.text, mail.html]) {
-      expect(body).toContain('https://pp.test/reset-password?token=abc')
-      expect(body).toMatch(/1 hour/)
-      expect(body).toMatch(/1 oră/)
-    }
-  })
+it.each(cases)('$name shows the PingPint logo, loaded from the site the link goes to', ({ build, link }) => {
+  const { html } = build('ana@example.com', 'Ana', link, 'en')
+  expect(html).toContain('<img src="https://pp.test/apple-touch-icon.png" alt="" width="48" height="48"')
+  // The name is text, so it is there when a mail app blocks images.
+  expect(html).toContain('>PingPint</span>')
 })
 
-describe('passwordChangedMail', () => {
-  const mail = passwordChangedMail('ana@example.com', 'Ana', 'https://pp.test/forgot-password')
-
-  it('tells the owner in both languages and links to a new reset', () => {
-    expect(mail.subject).toMatch(/password was changed/i)
-    expect(mail.subject).toMatch(/parola .* a fost schimbată/i)
-    expect(mail.text).toMatch(/If this wasn't you/)
-    expect(mail.text).toMatch(/Dacă nu ai fost tu/)
-    expect(mail.html).toContain('href="https://pp.test/forgot-password"')
-  })
+it('escapes the name in the HTML', () => {
+  const html = verificationMail('x@example.com', '<b>Ana</b> & co', 'https://pp.test/verify?token=abc', 'en').html
+  expect(html).toContain('&lt;b&gt;Ana&lt;/b&gt; &amp; co')
+  expect(html).not.toContain('<b>Ana</b>')
 })
 
 describe('smtpMailer', () => {
@@ -90,6 +91,6 @@ describe('smtpMailer', () => {
 
 describe('noMailer', () => {
   it('fails, so a missing mail setup is logged', async () => {
-    await expect(noMailer(verificationMail('a@b.c', 'A', 'l'))).rejects.toThrow('Mail is not configured')
+    await expect(noMailer(verificationMail('a@b.c', 'A', 'l', 'en'))).rejects.toThrow('Mail is not configured')
   })
 })

@@ -188,3 +188,16 @@ describe('the language toggle (DS-010)', () => {
     expect(await heading('Intră în cont')).toBeTruthy()
   })
 })
+
+it('asks for emails in the language on screen, also after switching (D-029)', async () => {
+  speaks('en-US')
+  const fetch = fakeApi(null, { 'POST /api/auth/forgot-password': reply(204) })
+  renderAt('/forgot-password')
+  await heading('Reset your password')
+  fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Română' }))
+  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@example.com' } })
+  fireEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Trimite linkul' }))
+  await heading('Verifică-ți emailul')
+  expect(JSON.parse(fetch.mock.calls.at(-1)![1]!.body as string)).toEqual({ email: 'ana@example.com', language: 'ro' })
+})
+

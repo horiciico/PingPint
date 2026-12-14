@@ -7,7 +7,7 @@ import { cleanUp, newEmailToken } from './tokens.js'
 
 const DOMAIN = '@auth.test.invalid'
 const PASSWORD = 'Abcdefg1'
-const account = { name: 'Ana', email: `ana${DOMAIN}`, password: PASSWORD }
+const account = { name: 'Ana', email: `ana${DOMAIN}`, password: PASSWORD, language: 'en' }
 
 describe.skipIf(!process.env.DATABASE_URL)('auth API (C-003)', () => {
   let app: ReturnType<typeof buildApp>['app']
@@ -297,7 +297,7 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-003)', () => {
   })
 
   describe('resend', () => {
-    const resend = (email: string) => post('/api/auth/resend-verification', { email })
+    const resend = (email: string) => post('/api/auth/resend-verification', { email, language: 'en' })
     beforeEach(() => post('/api/auth/register', account))
 
     it('sends a new link and makes the older one stop working', async () => {
@@ -338,7 +338,7 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-003)', () => {
       const res = await resend(`n5${DOMAIN}`)
       expect(res.statusCode).toBe(429)
       expect(res.json().message).toMatch(/too many requests from your network/i)
-      expect((await post('/api/auth/resend-verification', { email: `n6${DOMAIN}` }, '203.0.113.7')).statusCode).toBe(204)
+      expect((await post('/api/auth/resend-verification', { email: `n6${DOMAIN}`, language: 'en' }, '203.0.113.7')).statusCode).toBe(204)
     })
 
     it('answers before the email is prepared, so the answer time reveals nothing', async () => {
@@ -348,7 +348,7 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-003)', () => {
         appUrl: 'https://pp.test',
       }).app
       try {
-        const res = await slow.inject({ method: 'POST', url: '/api/auth/resend-verification', payload: { email: account.email } })
+        const res = await slow.inject({ method: 'POST', url: '/api/auth/resend-verification', payload: { email: account.email, language: 'en' } })
         expect(res.statusCode).toBe(204)
       } finally {
         await vi.waitFor(() => expect(release).toBeTypeOf('function'))
@@ -389,9 +389,9 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-003)', () => {
 
   describe('password reset', () => {
     const NEW = 'Newpass12'
-    const forgot = (email = account.email) => post('/api/auth/forgot-password', { email })
+    const forgot = (email = account.email) => post('/api/auth/forgot-password', { email, language: 'en' })
     const check = (token: string) => post('/api/auth/reset-password/check', { token })
-    const reset = (token: string, password = NEW) => post('/api/auth/reset-password', { token, password })
+    const reset = (token: string, password = NEW) => post('/api/auth/reset-password', { token, password, language: 'en' })
     const userId = async () => (await getDb().user.findUniqueOrThrow({ where: { email: account.email } })).id
     beforeEach(registerVerified)
 
@@ -448,7 +448,7 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-003)', () => {
       expect((await reset(resetToken())).statusCode).toBe(200)
     })
 
-    it('sets the new password once, and emails a notice in both languages', async () => {
+    it('sets the new password once, and emails a notice', async () => {
       await forgot()
       const token = resetToken()
       const res = await reset(token)
@@ -609,7 +609,7 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-003)', () => {
       const taken = await answer('/api/auth/register', account)
       expect([taken.code, taken.errorCodes.email]).toEqual(['email_taken', 'email_used'])
       expect((await answer('/api/auth/login', { email: account.email, password: 'Wrong1234' })).code).toBe('wrong_credentials')
-      const unknown = await answer('/api/auth/forgot-password', { email: `no${DOMAIN}` })
+      const unknown = await answer('/api/auth/forgot-password', { email: `no${DOMAIN}`, language: 'en' })
       expect([unknown.code, unknown.errorCodes.email]).toEqual(['no_account', 'email_no_account'])
       expect((await me()).json().code).toBe('not_logged_in')
       const host = session(await login())!.value
@@ -619,16 +619,16 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-003)', () => {
 
     it('the current password again', async () => {
       await registerVerified()
-      await post('/api/auth/forgot-password', { email: account.email })
+      await post('/api/auth/forgot-password', { email: account.email, language: 'en' })
       await sent(2)
-      const res = await post('/api/auth/reset-password', { token: resetToken(), password: PASSWORD })
+      const res = await post('/api/auth/reset-password', { token: resetToken(), password: PASSWORD, language: 'en' })
       expect(res.json().errorCodes.password).toBe('password_same')
     })
 
     it.each([
       ['register_wait', '/api/auth/register', account, 1],
-      ['resend_wait', '/api/auth/resend-verification', { email: account.email }, 1],
-      ['forgot_wait', '/api/auth/forgot-password', { email: account.email }, 1],
+      ['resend_wait', '/api/auth/resend-verification', { email: account.email, language: 'en' }, 1],
+      ['forgot_wait', '/api/auth/forgot-password', { email: account.email, language: 'en' }, 1],
       ['login_limited', '/api/auth/login', { email: account.email, password: PASSWORD }, 10],
     ])('%s', async (code, url, payload, allowed) => {
       for (let i = 0; i < allowed; i++) await post(url, payload)
@@ -639,7 +639,45 @@ describe.skipIf(!process.env.DATABASE_URL)('auth API (C-003)', () => {
 
     it('network_wait', async () => {
       for (let i = 0; i < 5; i++) await post('/api/auth/forgot-password', { email: `n${i}${DOMAIN}` })
-      expect((await post('/api/auth/forgot-password', { email: `n5${DOMAIN}` })).json().code).toBe('network_wait')
+      expect((await post('/api/auth/forgot-password', { email: `n5${DOMAIN}`, language: 'en' })).json().code).toBe('network_wait')
+    })
+  })
+
+  describe('the language of the emails (D-029)', () => {
+    const subjects = {
+      verify: { en: 'Confirm your PingPint email', ro: 'Confirmă emailul PingPint' },
+      reset: { en: 'Reset your PingPint password', ro: 'Resetează parola PingPint' },
+      changed: { en: 'Your PingPint password was changed', ro: 'Parola PingPint a fost schimbată' },
+    }
+
+    it.each(['en', 'ro'] as const)('every email follows the %s of the screen that asked for it', async (language) => {
+      await post('/api/auth/register', { ...account, language })
+      expect(mails.at(-1)!.subject).toBe(subjects.verify[language])
+      const resent = await fresh('/api/auth/resend-verification', { email: account.email, language })
+      expect(resent.statusCode).toBe(204)
+      await sent(2)
+      expect(mails.at(-1)!.subject).toBe(subjects.verify[language])
+      await post('/api/auth/verify', { token: linkToken() })
+      await post('/api/auth/forgot-password', { email: account.email, language })
+      await sent(3)
+      expect(mails.at(-1)!.subject).toBe(subjects.reset[language])
+      await post('/api/auth/reset-password', { token: resetToken(), password: 'Newpass12', language })
+      await sent(4)
+      expect(mails.at(-1)!.subject).toBe(subjects.changed[language])
+    })
+
+    it.each([
+      ['register', { name: 'Ana', email: account.email, password: PASSWORD }],
+      ['resend-verification', { email: account.email }],
+      ['forgot-password', { email: account.email }],
+      ['reset-password', { token: 'x', password: PASSWORD }],
+    ])('%s is refused without a language it knows, and sends nothing', async (route, body) => {
+      for (const language of [undefined, 'fr']) {
+        const res = await fresh(`/api/auth/${route}`, { ...body, language })
+        expect(res.statusCode).toBe(400)
+        expect(res.json().errorCodes.language).toBe('invalid_fields')
+      }
+      expect(mails).toHaveLength(0)
     })
   })
 })

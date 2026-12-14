@@ -1,3 +1,4 @@
+import type { Language } from '@pingpint/shared'
 import nodemailer from 'nodemailer'
 
 export interface Mail {
@@ -37,96 +38,85 @@ const escape = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 interface Words {
+  subject: string
   hi: string
   body: string
   button: string
   note: string
 }
 
-/** One email in English, then Romanian (D-004), with a button and the plain link. */
-function bilingual(to: string, subject: string, name: string, link: string, en: Words, ro: Words): Mail {
-  const text = [en, ro]
-    .map((w) => [`${w.hi} ${name},`, '', w.body, link, w.note].join('\n'))
-    .join('\n\n---\n\n')
-
-  const who = escape(name)
+/** One email in one language (D-029), with a button and the plain link. */
+function compose(to: string, name: string, link: string, language: Language, words: Words): Mail {
+  const text = [`${words.hi} ${name},`, '', words.body, link, words.note].join('\n')
   const href = escape(link)
-  // lang tells screen readers which voice to use for each half.
-  const part = (w: Words, lang: string) => `<div lang="${lang}">
-<p>${escape(w.hi)} ${who},</p>
-<p>${escape(w.body)}</p>
-<p><a href="${href}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#f5a524;color:#1a1204;font-weight:600;text-decoration:none">${escape(w.button)}</a></p>
-<p style="color:#57534e;font-size:13px">${escape(w.note)}</p>
-</div>`
-  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#1c1917;max-width:520px">
-${part(en, 'en')}
-<hr style="border:0;border-top:1px solid #e7e5e4;margin:24px 0">
-${part(ro, 'ro')}
+  // Served by the site itself (apps/web/public), so it has the same address as the link.
+  const logo = escape(`${link.slice(0, link.lastIndexOf('/'))}/apple-touch-icon.png`)
+  // lang tells screen readers which voice to use.
+  const html = `<div lang="${language}" style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#1c1917;max-width:520px">
+<p><img src="${logo}" alt="" width="48" height="48" style="vertical-align:middle;margin-right:10px"><span style="vertical-align:middle;font-size:20px;font-weight:600">PingPint</span></p>
+<p>${escape(words.hi)} ${escape(name)},</p>
+<p>${escape(words.body)}</p>
+<p><a href="${href}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#f5a524;color:#1a1204;font-weight:600;text-decoration:none">${escape(words.button)}</a></p>
+<p style="color:#57534e;font-size:13px">${escape(words.note)}</p>
 <p style="color:#57534e;font-size:13px;word-break:break-all">${href}</p>
 </div>`
 
-  return { to, subject, text, html }
+  return { to, subject: words.subject, text, html }
 }
 
 /** The email with the confirmation link (D-027). */
-export const verificationMail = (to: string, name: string, link: string) =>
-  bilingual(
-    to,
-    'Confirm your PingPint email · Confirmă emailul PingPint',
-    name,
-    link,
-    {
+export const verificationMail = (to: string, name: string, link: string, language: Language) =>
+  compose(to, name, link, language, {
+    en: {
+      subject: 'Confirm your PingPint email',
       hi: 'Hi',
       body: 'Confirm your email to finish creating your PingPint account.',
       button: 'Confirm my email',
       note: 'The link works once, for 1 hour. If you did not create an account, ignore this email.',
     },
-    {
+    ro: {
+      subject: 'Confirmă emailul PingPint',
       hi: 'Salut,',
       body: 'Confirmă adresa de email ca să termini crearea contului PingPint.',
       button: 'Confirmă emailul',
       note: 'Linkul funcționează o singură dată, timp de 1 oră. Dacă nu ți-ai creat un cont, ignoră acest email.',
     },
-  )
+  }[language])
 
 /** The email with the password reset link (D-028). */
-export const resetMail = (to: string, name: string, link: string) =>
-  bilingual(
-    to,
-    'Reset your PingPint password · Resetează parola PingPint',
-    name,
-    link,
-    {
+export const resetMail = (to: string, name: string, link: string, language: Language) =>
+  compose(to, name, link, language, {
+    en: {
+      subject: 'Reset your PingPint password',
       hi: 'Hi',
       body: 'Someone asked to reset the password of your PingPint account. Choose a new password here:',
       button: 'Choose a new password',
       note: 'The link works once, for 1 hour. If you did not ask for this, ignore this email; your password stays the same.',
     },
-    {
+    ro: {
+      subject: 'Resetează parola PingPint',
       hi: 'Salut,',
       body: 'Cineva a cerut resetarea parolei contului tău PingPint. Alege o parolă nouă aici:',
       button: 'Alege o parolă nouă',
       note: 'Linkul funcționează o singură dată, timp de 1 oră. Dacă nu ai cerut asta, ignoră acest email; parola rămâne aceeași.',
     },
-  )
+  }[language])
 
 /** Tells the owner that the password changed, with a link to reset it again (D-028). */
-export const passwordChangedMail = (to: string, name: string, link: string) =>
-  bilingual(
-    to,
-    'Your PingPint password was changed · Parola PingPint a fost schimbată',
-    name,
-    link,
-    {
+export const passwordChangedMail = (to: string, name: string, link: string, language: Language) =>
+  compose(to, name, link, language, {
+    en: {
+      subject: 'Your PingPint password was changed',
       hi: 'Hi',
       body: 'The password of your PingPint account was just changed, and every device was logged out.',
       button: 'Reset my password',
       note: "If this wasn't you, reset your password now with the link above.",
     },
-    {
+    ro: {
+      subject: 'Parola PingPint a fost schimbată',
       hi: 'Salut,',
       body: 'Parola contului tău PingPint tocmai a fost schimbată și toate dispozitivele au fost deconectate.',
       button: 'Resetează parola',
       note: 'Dacă nu ai fost tu, resetează parola acum cu linkul de mai sus.',
     },
-  )
+  }[language])

@@ -24,7 +24,7 @@
 - Q-009 · Who writes quizzes, and is there a shared library, import or AI generation? · _investigating_
 - Q-010 · What is saved after a game, and are there bar features such as prizes or sponsors? · _investigating_
 - Q-011 · What are the branding, colors, fonts and mood? · _investigating_
-- Q-022 · Should the emails be in the chosen language?
+- Q-022 · Should the emails be in the chosen language? · _answered_
 
 ### [Technology](questions/technology.md)
 - Q-012 · Where is PingPint hosted, and what is the monthly budget? · _investigating_

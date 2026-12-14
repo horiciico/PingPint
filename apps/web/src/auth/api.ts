@@ -1,4 +1,4 @@
-import type { ErrorCode, PublicUser } from '@pingpint/shared'
+import type { ErrorCode, Language, PublicUser } from '@pingpint/shared'
 import { en } from '../i18n/en'
 
 /** A failed call to the auth API (C-004). Screens translate the codes. */
@@ -54,23 +54,23 @@ export const api = {
   me: async () => userFrom(await call('me', 'GET')),
   login: async (input: { email: string; password: string }) => userFrom(await call('login', 'POST', input)),
   /** Creates an unconfirmed account and returns the email the link was sent to (D-027). */
-  register: async (input: { name: string; email: string; password: string }) =>
+  register: async (input: { name: string; email: string; password: string; language: Language }) =>
     (await json<{ email: string }>(await call('register', 'POST', input))).email,
   verify: async (token: string) => {
     await call('verify', 'POST', { token })
   },
-  resend: async (email: string) => {
-    await call('resend-verification', 'POST', { email })
+  resend: async (email: string, language: Language) => {
+    await call('resend-verification', 'POST', { email, language })
   },
-  forgotPassword: async (email: string) => {
-    await call('forgot-password', 'POST', { email })
+  forgotPassword: async (email: string, language: Language) => {
+    await call('forgot-password', 'POST', { email, language })
   },
   /** Checks a reset link without using it up (D-028). */
   checkReset: async (token: string) => {
     await call('reset-password/check', 'POST', { token })
   },
-  resetPassword: async (token: string, password: string) => {
-    await call('reset-password', 'POST', { token, password })
+  resetPassword: async (token: string, password: string, language: Language) => {
+    await call('reset-password', 'POST', { token, password, language })
   },
   logout: async () => {
     await call('logout', 'POST')

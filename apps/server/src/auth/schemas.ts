@@ -1,4 +1,4 @@
-import { passwordProblem } from '@pingpint/shared'
+import { LANGUAGES, passwordProblem } from '@pingpint/shared'
 import { z } from 'zod'
 
 // Each message is an error code (C-004); routes.ts adds the English.
@@ -14,6 +14,9 @@ const newPassword = z.string('password_missing').superRefine((value, ctx) => {
   if (problem) ctx.addIssue({ code: 'custom', message: problem })
 })
 
+// The language on screen, which the email is written in (D-029).
+const language = z.enum(LANGUAGES, 'invalid_fields')
+
 export const registerSchema = z.object({
   name: z
     .string('name_required')
@@ -22,6 +25,7 @@ export const registerSchema = z.object({
     .max(50, 'name_too_long'),
   email,
   password: newPassword,
+  language,
 })
 
 export const loginSchema = z.object({
@@ -33,6 +37,7 @@ const token = z.string('link_invalid').min(1, 'link_invalid').max(200, 'link_inv
 
 export const verifySchema = z.object({ token })
 
-export const resetSchema = z.object({ token, password: newPassword })
+export const resetSchema = z.object({ token, password: newPassword, language })
 
-export const resendSchema = z.object({ email })
+/** Asking for a confirmation or a reset link. */
+export const resendSchema = z.object({ email, language })
