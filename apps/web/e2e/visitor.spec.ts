@@ -30,15 +30,18 @@ for (const path of ['/host', '/host/quizzes/1', '/admin']) {
   })
 }
 
-test('the drawer shows a visitor no host or admin pages', async ({ page }) => {
+test('a visitor has no drawer and can log in from the top bar, also on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Open menu' }).click()
-  const nav = page.getByRole('navigation')
-  await expect(nav.getByRole('link', { name: 'Log in' })).toBeVisible()
-  await expect(nav.getByRole('link', { name: 'Host dashboard' })).toHaveCount(0)
-  await expect(nav.getByRole('link', { name: 'Admin' })).toHaveCount(0)
-  await page.keyboard.press('Escape')
-  await expect(nav).toBeHidden()
+  const banner = page.getByRole('banner')
+  const signUp = banner.getByRole('link', { name: 'Create account' })
+  await expect(signUp).toBeVisible()
+  expect((await signUp.boundingBox())!.height).toBeLessThanOrEqual(40) // on one line
+  await expect(page.getByRole('button', { name: 'Open menu' })).toHaveCount(0)
+  await expect(page.getByRole('navigation')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  await banner.getByRole('link', { name: 'Log in' }).click()
+  await expect(page).toHaveURL('/login')
 })
 
 test('the API refuses missing sessions and malformed input', async ({ request }) => {

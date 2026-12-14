@@ -28,7 +28,7 @@ describe('pages', () => {
 
   it('the navigation links to every page an admin can use', async () => {
     renderAt('/')
-    const nav = screen.getByRole('navigation')
+    const nav = await screen.findByRole('navigation')
     await within(nav).findByRole('link', { name: 'Admin' })
     for (const { to, title } of navLinks.filter((l) => !forVisitors.includes(l.to))) {
       expect(within(nav).getByRole('link', { name: title }).getAttribute('href')).toBe(to)
@@ -37,7 +37,7 @@ describe('pages', () => {
 
   it('clicking a navigation link opens that page', async () => {
     const router = renderAt('/')
-    fireEvent.click(await within(screen.getByRole('navigation')).findByRole('link', { name: 'Host dashboard' }))
+    fireEvent.click(await within(await screen.findByRole('navigation')).findByRole('link', { name: 'Host dashboard' }))
     expect(router.state.location.pathname).toBe('/host')
     expect(screen.getByRole('heading', { level: 1, name: 'Host dashboard' })).toBeTruthy()
   })

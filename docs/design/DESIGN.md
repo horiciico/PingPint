@@ -120,7 +120,7 @@ Style: dark-first, minimal, layered surfaces, hairline borders, tight type, one 
 Dark: near-black page (#0b0c0e), white-alpha borders, amber accent. Light: warm cream page (#fff8ea), amber-tinted panels, white cards, brown-alpha borders.
 Contrast checked: body text 6–17:1, accent text 5.2–11:1, both themes.
 
-**Navigation:** a left drawer, hidden by default, opened by the menu button in the top bar; closes with its close button, a click outside or Escape.
+**Navigation:** a left drawer, hidden by default, opened by the menu button in the top bar; closes with its close button, a click outside or Escape. Signed-in users only: visitors have no drawer or menu button and use the top bar, on small screens too.
 
 **Fonts:** system fonts for now (Inter is listed first and used if installed). Self-hosting Inter is open (Q-011).
 
