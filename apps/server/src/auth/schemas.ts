@@ -1,34 +1,35 @@
 import { passwordProblem } from '@pingpint/shared'
 import { z } from 'zod'
 
+// Each message is an error code (C-004); routes.ts adds the English.
 // Emails are trimmed and lowercased before they are checked or used (D-023).
 const email = z
-  .string('Enter your email address.')
+  .string('email_required')
   .trim()
   .toLowerCase()
-  .pipe(z.email('Enter a valid email address.').max(254, 'This email address is too long.'))
+  .pipe(z.email('email_invalid').max(254, 'email_too_long'))
 
-const newPassword = z.string('Enter a password.').superRefine((value, ctx) => {
+const newPassword = z.string('password_missing').superRefine((value, ctx) => {
   const problem = passwordProblem(value)
   if (problem) ctx.addIssue({ code: 'custom', message: problem })
 })
 
 export const registerSchema = z.object({
   name: z
-    .string('Enter your name.')
+    .string('name_required')
     .trim()
-    .min(1, 'Enter your name.')
-    .max(50, 'Use at most 50 characters.'),
+    .min(1, 'name_required')
+    .max(50, 'name_too_long'),
   email,
   password: newPassword,
 })
 
 export const loginSchema = z.object({
   email,
-  password: z.string('Enter your password.').min(1, 'Enter your password.').max(1000),
+  password: z.string('password_required').min(1, 'password_required').max(1000, 'password_too_long'),
 })
 
-const token = z.string('This link is not valid.').min(1, 'This link is not valid.').max(200, 'This link is not valid.')
+const token = z.string('link_invalid').min(1, 'link_invalid').max(200, 'link_invalid')
 
 export const verifySchema = z.object({ token })
 

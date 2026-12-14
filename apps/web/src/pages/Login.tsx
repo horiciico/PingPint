@@ -4,9 +4,11 @@ import type { ApiError } from '../auth/api'
 import { AuthForm, Field, looksLikeEmail, type Errors } from '../auth/AuthForm'
 import { useAuth } from '../auth/context'
 import { useResend } from '../auth/useResend'
+import { useI18n } from '../i18n/context'
 
 // Design DS-003: docs/design/mocks/DS-003.login.html
 export function Login() {
+  const { t } = useI18n()
   const { login } = useAuth()
   const { state } = useLocation()
   const [email, setEmail] = useState('')
@@ -15,14 +17,14 @@ export function Login() {
 
   return (
     <AuthForm
-      title="Log in"
-      subtitle="For hosts. Players don't need an account."
-      action="Log in"
-      busyAction="Logging in…"
+      title={t.login.title}
+      subtitle={t.login.subtitle}
+      action={t.login.action}
+      busyAction={t.login.busy}
       check={() => {
         const errors: Errors = {}
-        if (!looksLikeEmail(email)) errors.email = 'Enter a valid email address.'
-        if (!password) errors.password = 'Enter your password.'
+        if (!looksLikeEmail(email)) errors.email = 'email_invalid'
+        if (!password) errors.password = 'password_required'
         return errors
       }}
       send={async () => {
@@ -37,18 +39,18 @@ export function Login() {
       notice={unverified && <ConfirmFirst key={unverified} email={unverified} />}
       fields={(errors) => (
         <>
-          <Field id="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={setEmail} error={errors.email} />
-          <Field id="password" label="Password" type="password" autoComplete="current-password" placeholder="Your password" value={password} onChange={setPassword} error={errors.password} />
+          <Field id="email" label={t.form.email} type="email" autoComplete="email" placeholder={t.form.emailPlaceholder} value={email} onChange={setEmail} error={errors.email} />
+          <Field id="password" label={t.form.password} type="password" autoComplete="current-password" placeholder={t.form.yourPassword} value={password} onChange={setPassword} error={errors.password} />
           <Link className="forgot" to="/forgot-password" state={{ email: email.trim() }}>
-            Forgot your password?
+            {t.login.forgot}
           </Link>
         </>
       )}
       footer={
         <>
-          No account?{' '}
+          {t.login.noAccount}{' '}
           <Link to="/register" state={state}>
-            Create one
+            {t.login.createOne}
           </Link>
         </>
       }
@@ -58,6 +60,7 @@ export function Login() {
 
 /** The right password, but the email is not confirmed yet (D-027). */
 function ConfirmFirst({ email }: { email: string }) {
+  const { t } = useI18n()
   const { wait, status, resend, busy } = useResend(email)
   return (
     <div className="alert alert-warn" role="alert">
@@ -66,13 +69,13 @@ function ConfirmFirst({ email }: { email: string }) {
       </span>
       <span className="alert-body">
         <span>
-          <b>Confirm your email first</b>
-          Open the link we sent to {email}. It works for 1 hour.
-          {status === 'failed' && " We couldn't send a new email. Try again in a moment."}
+          <b>{t.login.confirmTitle}</b>
+          {t.login.confirmText(email)}
+          {status === 'failed' && ` ${t.login.resendFailed}`}
         </span>
         <span>
           <button type="button" className="btn btn-secondary" onClick={resend} disabled={busy}>
-            {wait > 0 ? `Sent · resend in ${wait} s` : 'Resend email'}
+            {wait > 0 ? t.login.sentResendIn(wait) : t.mail.resend}
           </button>
         </span>
       </span>

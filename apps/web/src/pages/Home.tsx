@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { useI18n } from '../i18n/context'
 import { Icon } from '../Icon'
 
 // Landing page, design DS-002 variant B ("two doors"): docs/design/mocks/DS-002.landing-b.html
 export function Home() {
+  const { t } = useI18n()
   const navigate = useNavigate()
   const [code, setCode] = useState('')
   const [name, setName] = useState('')
@@ -22,22 +24,22 @@ export function Home() {
       <section className="hero">
         <span className="badge badge-accent" style={{ justifySelf: 'start' }}>
           <span className="dot" />
-          Quiz nights for bars and events
+          {t.home.badge}
         </span>
         <h1 className="hero-title">
-          Quiz night,
+          {t.home.title1}
           <br />
-          run from your phone.
+          {t.home.title2}
         </h1>
-        <p className="hero-sub">Players join with a code. The host runs the game. Everyone sees the leaderboard live.</p>
+        <p className="hero-sub">{t.home.sub}</p>
       </section>
 
-      <section className="doors" aria-label="Choose what you want to do">
+      <section className="doors" aria-label={t.home.choose}>
         <form className="card card-raised door" onSubmit={join}>
-          <span className="eyebrow">I'm playing</span>
-          <h2>Join a game</h2>
+          <span className="eyebrow">{t.home.playing}</span>
+          <h2>{t.home.join}</h2>
           <div className="field">
-            <label htmlFor="game-code">Game code</label>
+            <label htmlFor="game-code">{t.home.code}</label>
             <input
               id="game-code"
               className="input input-code"
@@ -49,65 +51,57 @@ export function Home() {
             />
           </div>
           <div className="field">
-            <label htmlFor="player-name">Your name</label>
+            <label htmlFor="player-name">{t.home.name}</label>
             <input
               id="player-name"
               className="input"
-              placeholder="Your name"
+              placeholder={t.home.name}
               autoComplete="nickname"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
           </div>
           <button className="btn btn-primary btn-lg" type="submit">
-            Join game <Icon name="arrow" />
+            {t.home.joinButton} <Icon name="arrow" />
           </button>
         </form>
 
         <div className="card door">
-          <span className="eyebrow">I'm hosting</span>
-          <h2>Run a game</h2>
+          <span className="eyebrow">{t.home.hosting}</span>
+          <h2>{t.home.run}</h2>
           <ul className="checks">
             <li>
               <Icon name="host" />
-              Build a quiz with rounds, time and points
+              {t.home.checks.build}
             </li>
             <li>
               <Icon name="screen" />
-              Show questions and the leaderboard on the projector
+              {t.home.checks.screen}
             </li>
             <li>
               <Icon name="qr" />
-              Players join by code or QR, no account needed
+              {t.home.checks.qr}
             </li>
           </ul>
           <div className="actions">
             <Link className="btn btn-secondary btn-lg" to="/register">
-              Create account
+              {t.pages.register}
             </Link>
             <Link className="btn btn-ghost btn-lg" to="/login">
-              Log in
+              {t.pages.login}
             </Link>
           </div>
         </div>
       </section>
 
-      <ol className="steps" aria-label="How it works">
-        <li className="step">
-          <span className="n">01</span>
-          <b>Host starts a game</b>
-          <span className="muted">Pick a quiz and get a code and a QR for the venue.</span>
-        </li>
-        <li className="step">
-          <span className="n">02</span>
-          <b>Players join</b>
-          <span className="muted">Scan or type the code, choose a name, wait in the lobby.</span>
-        </li>
-        <li className="step">
-          <span className="n">03</span>
-          <b>Answer fast, win</b>
-          <span className="muted">Faster answers score more, even on a weak connection.</span>
-        </li>
+      <ol className="steps" aria-label={t.home.how}>
+        {t.home.steps.map(([title, text], i) => (
+          <li key={i} className="step">
+            <span className="n">0{i + 1}</span>
+            <b>{title}</b>
+            <span className="muted">{text}</span>
+          </li>
+        ))}
       </ol>
 
       <footer className="footer">

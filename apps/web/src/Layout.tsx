@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from './auth/context'
+import { useI18n } from './i18n/context'
 import { Icon } from './Icon'
 import { navLinks } from './navLinks'
 import { useTheme } from './theme'
@@ -15,6 +16,7 @@ function Brand() {
 }
 
 export function Layout() {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [, toggleTheme] = useTheme()
   const { user, isLoading, logout } = useAuth()
@@ -54,7 +56,7 @@ export function Layout() {
   const groups = [...new Set(links.map((l) => l.group))]
 
   const themeButton = (
-    <button type="button" className="btn btn-ghost btn-icon" aria-label="Switch light or dark theme" onClick={toggleTheme}>
+    <button type="button" className="btn btn-ghost btn-icon" aria-label={t.nav.theme} onClick={toggleTheme}>
       <Icon name="sun" />
     </button>
   )
@@ -67,7 +69,7 @@ export function Layout() {
             ref={menuButton}
             type="button"
             className="btn btn-ghost btn-icon"
-            aria-label="Open menu"
+            aria-label={t.nav.open}
             aria-expanded={open}
             aria-controls="nav"
             onClick={() => setOpen((o) => !o)}
@@ -84,17 +86,17 @@ export function Layout() {
                 <span className="user-name">{user.name}</span>
               </span>
               <button type="button" className="btn btn-secondary" onClick={signOut}>
-                Log out
+                {t.nav.logOut}
               </button>
             </>
           )}
           {!user && !isLoading && (
             <>
               <Link className="btn btn-ghost" to="/login">
-                Log in
+                {t.pages.login}
               </Link>
               <Link className="btn btn-secondary" to="/register">
-                Create account
+                {t.pages.register}
               </Link>
             </>
           )}
@@ -104,35 +106,35 @@ export function Layout() {
       {user && (
         <>
         <div className="nav-scrim" onClick={() => setOpen(false)} />
-        <nav ref={nav} className="nav" id="nav" aria-label="Main">
+        <nav ref={nav} className="nav" id="nav" aria-label={t.nav.main}>
           <div className="nav-head">
             <Brand />
-            <button type="button" className="btn btn-ghost btn-icon" aria-label="Close menu" onClick={() => setOpen(false)}>
+            <button type="button" className="btn btn-ghost btn-icon" aria-label={t.nav.close} onClick={() => setOpen(false)}>
               <Icon name="x" />
             </button>
           </div>
           {groups.map((group) => (
             <div key={group} className="nav-group">
-              <div className="nav-label">{group}</div>
+              <div className="nav-label">{t.nav.groups[group]}</div>
               {links
                 .filter((l) => l.group === group)
-                .map(({ to, title, icon }) => (
+                .map(({ to, key, icon }) => (
                   <NavLink key={to} className="nav-link" to={to} end onClick={() => setOpen(false)}>
                     <Icon name={icon} />
-                    {title}
+                    {t.pages[key]}
                   </NavLink>
                 ))}
             </div>
           ))}
           <div className="nav-group">
-            <div className="nav-label">Account</div>
+            <div className="nav-label">{t.nav.groups.Account}</div>
             <div className="nav-user">
               {user.name}
               <span>{user.email}</span>
             </div>
             <button type="button" className="nav-link" onClick={signOut}>
               <Icon name="login" />
-              Log out
+              {t.nav.logOut}
             </button>
           </div>
         </nav>
@@ -141,7 +143,7 @@ export function Layout() {
 
       {logoutFailed && (
         <div className="alert banner" role="alert">
-          Couldn't log out. Check your connection and try again.
+          {t.nav.logOutFailed}
         </div>
       )}
 

@@ -73,3 +73,10 @@ designs:
     source: apps/web/src/pages/ResetPassword.tsx, apps/server/src/auth/mail.ts (the emails)
     screens: screens/DS-009.light.png, screens/DS-009.dark.png, screens/DS-009.changed.light.png, screens/DS-009.changed.dark.png, screens/DS-009.expired.light.png, screens/DS-009.expired.dark.png, screens/DS-009.email.png, screens/DS-009.changed-email.png
     notes: Approved 2026-12-10 for D-028. States - checking, form, same password, saving, changed, expired or used. A refused password also shows the form's "Please check the highlighted fields." alert, as on DS-004.
+  - id: DS-010
+    kind: component
+    name: Language toggle (RO | EN) in the top bar
+    status: draft
+    mock: mocks/DS-010.language-toggle.html
+    screens: screens/DS-010.light.png, screens/DS-010.dark.png, screens/DS-010.small.light.png, screens/DS-010.small.dark.png
+    notes: D-029. On phones the top bar shows the logo without the name.

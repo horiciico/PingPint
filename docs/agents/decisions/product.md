@@ -36,3 +36,13 @@
 - **Rejected:** none discussed
 - **Evidence:** user answer to Q-006, 2026-12-06
 - **Source:** user · confidence high
+
+## D-029 · All frontend text goes through i18n, in Romanian and English
+- **Status:** approved
+- **Date:** 2026-12-14
+- **Rule:** Every text the web app shows comes from `apps/web/src/i18n/`, in Romanian and English. The language is the saved choice, else the first browser language that is Romanian or English, else Romanian. A `RO | EN` toggle in the top bar, left of the theme button, changes it and remembers it in the browser. On phones the top bar shows the logo without the name. Text that users type stays as written.
+- **Why:** The user's request and answers in the chat, 2026-12-14.
+- **Rejected:** showing the server's English messages; a translation library
+- **Evidence:** plan approved in the chat, 2026-12-14
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-14
