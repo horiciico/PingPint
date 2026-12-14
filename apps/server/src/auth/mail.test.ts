@@ -49,6 +49,13 @@ describe.each(cases)('$name', ({ build, link, ...texts }) => {
   })
 })
 
+it.each(cases)('$name shows the PingPint logo, loaded from the site the link goes to', ({ build, link }) => {
+  const { html } = build('ana@example.com', 'Ana', link, 'en')
+  expect(html).toContain('<img src="https://pp.test/apple-touch-icon.png" alt="" width="48" height="48"')
+  // The name is text, so it is there when a mail app blocks images.
+  expect(html).toContain('>PingPint</span>')
+})
+
 it('escapes the name in the HTML', () => {
   const html = verificationMail('x@example.com', '<b>Ana</b> & co', 'https://pp.test/verify?token=abc', 'en').html
   expect(html).toContain('&lt;b&gt;Ana&lt;/b&gt; &amp; co')

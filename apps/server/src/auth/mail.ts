@@ -49,8 +49,11 @@ interface Words {
 function compose(to: string, name: string, link: string, language: Language, words: Words): Mail {
   const text = [`${words.hi} ${name},`, '', words.body, link, words.note].join('\n')
   const href = escape(link)
+  // Served by the site itself (apps/web/public), so it has the same address as the link.
+  const logo = escape(`${link.slice(0, link.lastIndexOf('/'))}/apple-touch-icon.png`)
   // lang tells screen readers which voice to use.
   const html = `<div lang="${language}" style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#1c1917;max-width:520px">
+<p><img src="${logo}" alt="" width="48" height="48" style="vertical-align:middle;margin-right:10px"><span style="vertical-align:middle;font-size:20px;font-weight:600">PingPint</span></p>
 <p>${escape(words.hi)} ${escape(name)},</p>
 <p>${escape(words.body)}</p>
 <p><a href="${href}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#f5a524;color:#1a1204;font-weight:600;text-decoration:none">${escape(words.button)}</a></p>
