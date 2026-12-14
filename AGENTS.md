@@ -111,6 +111,7 @@ On Windows, keep `-X utf8` on the lint command.
 ## 4. Rules for this repo
 - The project follows `docs/REQUIREMENTS.md` (in Romanian). Every plan names the requirements it covers.
 - `docs/AI-LOG.md` is the user's log of AI prompts. It is completed by the user, or by the agent under the user's careful instructions and consent. Do not modify this file without explicit user approval.  
+- **i18n is part of all frontend work (D-029).** A change that adds, edits or removes text the user sees or hears (labels, errors, placeholders, `aria-label`, `alt`) updates `apps/web/src/i18n/en.ts` and `ro.ts` in the same change. No text is written directly in a component. A new server error gets an `ErrorCode` (C-004) with its text in both files. Every `/plan` with frontend work lists the i18n changes, or says there are none.
 
 ## 5. Release
 Production runs the same Docker setup (D-019) on one Azure VM (D-026). Every push to master that passes CI is deployed by `.github/workflows/deploy.yml`; setup and secrets are in `deploy/README.md`. The monthly budget is open (Q-012). Nothing is pushed or merged without the user's go.
@@ -119,5 +120,6 @@ Production runs the same Docker setup (D-019) on one Azure VM (D-026). Every pus
 - The quality gate passes: `docker compose -f docker-compose.ci.yml run --build --rm quality`.
 - The browser tests pass (command in section 2); they build the production images.
 - Screenshots of every changed screen, light and dark, compared with DESIGN.md (headless Chrome or Playwright on the running app).
+- Frontend work: the new or changed text is in both `en.ts` and `ro.ts`, and the changed screens are checked in Romanian too (D-029).
 - New practices recorded as candidate patterns; open points recorded as Q- entries.
 - The whole project is done only when the Definition of Done in `docs/REQUIREMENTS.md` is met.
