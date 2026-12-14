@@ -8,6 +8,7 @@
 - **Rejected:** none discussed
 - **Evidence:** user's answers in the setup chat, 2026-12-04
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-14
 
 ## D-003 · Cloud server that tolerates poor connections
 - **Status:** approved

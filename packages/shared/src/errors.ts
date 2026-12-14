@@ -1,5 +1,5 @@
 /**
- * What went wrong, as the auth API says it (C-004). The web app translates the code;
+ * What went wrong, as the API says it (C-005, C-006). The web app translates the code;
  * the English `message` beside it is for logs and other API users.
  */
 export type ErrorCode =
@@ -31,6 +31,16 @@ export type ErrorCode =
   | 'network_wait'
   | 'not_logged_in'
   | 'forbidden'
+  | 'quiz_not_found'
+  | 'title_too_long'
+  | 'description_too_long'
+  | 'question_text_too_long'
+  | 'option_text_too_long'
+  | 'too_many_questions'
+  | 'too_many_options'
+  | 'more_than_one_correct'
+  | 'time_limit_invalid'
+  | 'points_invalid'
   /** Only in the web app: the server could not be reached, or gave no code it knows. */
   | 'unreachable'
   | 'server_error'

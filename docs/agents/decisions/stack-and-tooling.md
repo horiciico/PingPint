@@ -8,6 +8,7 @@
 - **Rejected:** JavaScript
 - **Evidence:** user answer to Q-014, 2026-12-06
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-14
 
 ## D-013 · Fastify, Socket.IO, Vitest
 - **Status:** approved
@@ -17,6 +18,7 @@
 - **Rejected:** none discussed
 - **Evidence:** user answer "yes" to the Q-014 recommendation, 2026-12-06
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-14
 
 ## D-014 · One repository, three packages
 - **Status:** approved

@@ -25,6 +25,16 @@ const ENGLISH = {
   link_gone: 'This link no longer works. It has expired or was already used.',
   not_logged_in: 'Please log in.',
   forbidden: 'You are not allowed to do this.',
+  quiz_not_found: 'This quiz does not exist.',
+  title_too_long: 'Use at most 100 characters for the title.',
+  description_too_long: 'Use at most 500 characters for the description.',
+  question_text_too_long: 'Use at most 300 characters for a question.',
+  option_text_too_long: 'Use at most 200 characters for an answer.',
+  too_many_questions: 'A quiz can have at most 100 questions.',
+  too_many_options: 'A question can have at most 4 answers.',
+  more_than_one_correct: 'Only one answer can be marked correct.',
+  time_limit_invalid: 'Choose a time from 5 to 120 seconds.',
+  points_invalid: 'Choose from 1 to 10000 points.',
 } satisfies Partial<Record<ErrorCode, string>>
 
 export type FixedCode = keyof typeof ENGLISH
