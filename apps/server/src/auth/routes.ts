@@ -1,4 +1,4 @@
-import type { PublicUser } from '@pingpint/shared'
+import type { Language, PublicUser } from '@pingpint/shared'
 import bcrypt from 'bcryptjs'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { z } from 'zod'
@@ -42,16 +42,16 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
   }
 
   /** Emails a new confirmation link (D-027). */
-  async function sendLink(user: { id: string; email: string; name: string }) {
+  async function sendLink(user: { id: string; email: string; name: string }, language: Language) {
     const link = `${appUrl}/verify?token=${await newEmailToken(user.id, 'VERIFY_EMAIL')}`
-    send(verificationMail(user.email, user.name, link))
+    send(verificationMail(user.email, user.name, link, language))
   }
 
   const linkGone = (reply: FastifyReply) => reply.code(400).send(problem('link_gone'))
 
   /** Prepares and sends the link without waiting, so the answer time reveals nothing (D-027). */
-  function sendLinkLater(user: { id: string; email: string; name: string }) {
-    sendLink(user).catch((error: unknown) => app.log.error({ err: error }, 'Could not prepare the confirmation email'))
+  function sendLinkLater(user: { id: string; email: string; name: string }, language: Language) {
+    sendLink(user, language).catch((error: unknown) => app.log.error({ err: error }, 'Could not prepare the confirmation email'))
   }
 
   async function signIn(reply: FastifyReply, user: PublicUser & { passwordChangedAt: Date | null }) {
@@ -81,7 +81,7 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
     async (request, reply) => {
     const input = parse(registerSchema, request.body, reply)
     if (!input) return reply
-    const { password, ...data } = input
+    const { password, language, ...data } = input
     const taken = () =>
       reply.code(409).send(fieldProblems('email_taken', { email: 'email_used' }))
     // An account exists only once its email is confirmed. A pending sign-up is left alone while its
@@ -94,7 +94,7 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
       const user = pending
         ? await getDb().user.update({ where: { id: pending.id }, data: { name: data.name, passwordHash } })
         : await getDb().user.create({ data: { ...data, passwordHash } })
-      await sendLink(user)
+      await sendLink(user, language)
       return reply.code(201).send({ email: user.email })
     } catch (error) {
       if ((error as { code?: string }).code !== 'P2002') throw error
@@ -162,7 +162,7 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
       if (!input) return reply
       const user = await getDb().user.findUnique({ where: { email: input.email } })
       // The same answer whether or not there is such an account.
-      if (user?.isActive && !user.emailVerifiedAt) sendLinkLater(user)
+      if (user?.isActive && !user.emailVerifiedAt) sendLinkLater(user, input.language)
       return reply.code(204).send()
     },
   )
@@ -192,7 +192,7 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
         return reply.code(404).send(fieldProblems('no_account', { email: 'email_no_account' }))
       }
       const link = `${appUrl}/reset-password?token=${await newEmailToken(user.id, 'RESET_PASSWORD')}`
-      send(resetMail(user.email, user.name, link))
+      send(resetMail(user.email, user.name, link, input.language))
       return reply.code(204).send()
     },
   )
@@ -218,7 +218,7 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
       tx.user.update({ where: { id: userId }, data: { passwordHash, passwordChangedAt: now } }),
     )
     if (!changed) return linkGone(reply) // used by another save at the same moment
-    send(passwordChangedMail(user.email, user.name, `${appUrl}/forgot-password`))
+    send(passwordChangedMail(user.email, user.name, `${appUrl}/forgot-password`, input.language))
     return {}
   })
 

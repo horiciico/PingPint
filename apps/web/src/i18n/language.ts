@@ -1,7 +1,9 @@
-export type Language = 'ro' | 'en'
+import { LANGUAGES, type Language } from '@pingpint/shared'
+
+export type { Language }
 export const LANGUAGE_KEY = 'pp-lang'
 
-const isLanguage = (value: string | null): value is Language => value === 'ro' || value === 'en'
+const isLanguage = (value: string | null): value is Language => (LANGUAGES as readonly (string | null)[]).includes(value)
 
 /**
  * The saved choice; else the first of the browser's languages that is Romanian or English;

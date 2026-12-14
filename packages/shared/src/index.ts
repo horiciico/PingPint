@@ -4,3 +4,4 @@ export const GAME_PHASES = ['lobby', 'question', 'results', 'leaderboard', 'fina
 export type GamePhase = (typeof GAME_PHASES)[number]
 export * from './auth.js'
 export * from './errors.js'
+export * from './language.js'
