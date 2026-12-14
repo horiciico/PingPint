@@ -49,3 +49,9 @@ Unealta: Claude Code (întâi plan, apoi implementare).
 Ce am cerut (pe scurt): ca frontendul să trimită la backend limba pe care o folosește, ca emailul să fie trimis în acea limbă, pe o ramură separată pornită din master. La plan am corectat un punct: româna nu mai e limba implicită pentru emailuri, ci se folosește limba din frontend, care poate fi doar română sau engleză.
 Ce am primit: câmpul `language`, obligatoriu în cele patru cereri care trimit email (înregistrare, retrimiterea confirmării, parolă uitată și salvarea parolei noi), emailuri într-o singură limbă în loc de ambele, teste unitare și în browser, contractul C-005 și deciziile D-027, D-028 și D-029 actualizate.
 Ce am făcut cu ea: am corectat limba implicită din plan, apoi am cerut implementarea.
+
+## 2026-12-14 · Editorul de quiz: baza de date și API-ul
+Unealta: Claude Code (întâi întrebări și plan, apoi implementare).
+Ce am cerut (pe scurt): să începem editorul de quiz în faze separate, prima fiind backend-ul: tabelele pentru quiz, întrebări și variante de răspuns, plus un API protejat în care fiecare gazdă își vede și modifică doar quiz-urile ei, cu validări și teste cu acoperire 100%. Am hotărât: quiz-ul are direct întrebări, fără runde; maximum 4 variante, cu un singur răspuns corect; fără imagini și fără import CSV deocamdată; quiz-ul se poate salva în orice stare, chiar gol, fără noțiunea de ciornă. Ramura `quiz` e pentru toată funcționalitatea.
+Ce am primit: tabelele `Quiz`, `Question` și `AnswerOption` cu migrarea lor, cinci rute sub `/api/quizzes` (listare, creare, citire, salvare, ștergere), limite maxime pentru lungimi și valori, coduri de eroare cu text în română și engleză, teste, decizia D-030 și contractul C-006. Poarta de calitate și testele în browser au trecut.
+Ce am făcut cu ea: am răspuns la întrebări și am corectat planul (am renunțat la regulile din specificație care blocau salvarea unui quiz incomplet), apoi am aprobat restul.
