@@ -5,18 +5,18 @@ import { LanguageProvider } from './i18n/LanguageProvider'
 import { Layout } from './Layout'
 import { CheckEmail } from './pages/CheckEmail'
 import { ForgotPassword } from './pages/ForgotPassword'
+import { Dashboard } from './pages/Dashboard'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
 import {
   Admin,
   EventResults,
-  HostDashboard,
   HostGameControl,
   NotFound,
   PlayerGame,
   ProjectionScreen,
-  QuizEditor,
 } from './pages/pages'
+import { QuizEditor } from './pages/QuizEditor'
 import { Register } from './pages/Register'
 import { ResetPassword } from './pages/ResetPassword'
 import { Verify } from './pages/Verify'
@@ -46,7 +46,7 @@ export const routes: RouteObject[] = [
       {
         element: <ProtectedRoute />,
         children: [
-          { path: '/host', element: <HostDashboard /> },
+          { path: '/host', element: <Dashboard /> },
           { path: '/host/quizzes/:id', element: <QuizEditor /> },
           { path: '/host/games/:id', element: <HostGameControl /> },
           { path: '/host/events/:id', element: <EventResults /> },

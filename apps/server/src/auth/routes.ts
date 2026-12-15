@@ -1,9 +1,9 @@
 import type { Language, PublicUser } from '@pingpint/shared'
 import bcrypt from 'bcryptjs'
 import type { FastifyInstance, FastifyReply } from 'fastify'
-import type { z } from 'zod'
 import { getDb } from '../db.js'
-import { fieldProblems, problem, type FixedCode } from './errors.js'
+import { parse } from '../parse.js'
+import { fieldProblems, problem } from './errors.js'
 import { passwordStamp, requireAuth, toPublicUser } from './guards.js'
 import { bodyEmail, limit, perAddress } from './limits.js'
 import { passwordChangedMail, resetMail, verificationMail, type Mail, type Mailer } from './mail.js'
@@ -14,18 +14,6 @@ import { findEmailToken, hasUsableToken, newEmailToken, useEmailToken } from './
 const ROUNDS = 10
 // Compared against when there is no such account, so both cases take about as long.
 const NO_ACCOUNT_HASH = bcrypt.hashSync('no such account', ROUNDS)
-
-function parse<T extends z.ZodType>(schema: T, body: unknown, reply: FastifyReply): z.infer<T> | undefined {
-  const result = schema.safeParse(body ?? {})
-  if (result.success) return result.data
-  const fields: Record<string, FixedCode> = {}
-  for (const issue of result.error.issues) {
-    // Every message on a field in schemas.ts is a code; a body that is not an object has no field.
-    const code = issue.path.length ? (issue.message as FixedCode) : 'invalid_fields'
-    fields[String(issue.path[0] ?? 'body')] ??= code
-  }
-  reply.code(400).send(fieldProblems('invalid_fields', fields))
-}
 
 export interface AuthOptions {
   mailer: Mailer

@@ -81,3 +81,19 @@ designs:
     source: apps/web/src/Layout.tsx, apps/web/src/styles/app.css
     screens: screens/DS-010.light.png, screens/DS-010.dark.png, screens/DS-010.small.light.png, screens/DS-010.small.dark.png
     notes: Approved 2026-12-14 (D-029). On phones the top bar shows the logo without the name. The other screens' screenshots were retaken in English for their main state.
+  - id: DS-011
+    kind: screen
+    name: Host dashboard (the host's quizzes)
+    status: implemented
+    mock: mocks/DS-011.dashboard.html
+    source: apps/web/src/pages/Dashboard.tsx
+    screens: screens/DS-011.dark.png, screens/DS-011.light.png, screens/DS-011.dark.small.png, screens/DS-011.light.small.png, screens/DS-011.empty.dark.png, screens/DS-011.empty.light.png, screens/DS-011.delete.dark.png, screens/DS-011.delete.light.png, screens/DS-011.ro.dark.png
+    notes: Approved 2026-12-15. States - loading (skeleton cards), empty, error with Try again, cards, delete confirmation. Start live is a disabled placeholder. An unnamed quiz shows as "Untitled quiz".
+  - id: DS-012
+    kind: screen
+    name: Quiz editor
+    status: implemented
+    mock: mocks/DS-012.quiz-editor.html
+    source: apps/web/src/pages/QuizEditor.tsx
+    screens: screens/DS-012.dark.png, screens/DS-012.light.png, screens/DS-012.dark.small.png, screens/DS-012.light.small.png, screens/DS-012.saved.dark.png, screens/DS-012.saved.light.png, screens/DS-012.saved.dark.small.png, screens/DS-012.saved.light.small.png, screens/DS-012.ro.dark.png
+    notes: Approved 2026-12-15. States - loading, not found or unreachable, unsaved, saving, saved with warnings, save failed, no questions, leave without saving. Warnings never block a save (D-030). The confirmation dialog is shared with DS-011 (ConfirmDialog).

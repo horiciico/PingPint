@@ -16,28 +16,6 @@ export function PlayerGame() {
   )
 }
 
-export function HostDashboard() {
-  const { t } = useI18n()
-  return (
-    <div className="plain">
-      <h1>{t.pages.host}</h1>
-      <p>{t.placeholder.host}</p>
-    </div>
-  )
-}
-
-export function QuizEditor() {
-  const { t } = useI18n()
-  const { id } = useParams()
-  return (
-    <div className="plain">
-      <h1>{t.pages.quiz}</h1>
-      <p>{t.placeholder.quiz(id!)}</p>
-      <p>{t.placeholder.quizText}</p>
-    </div>
-  )
-}
-
 export function HostGameControl() {
   const { t } = useI18n()
   const { id } = useParams()

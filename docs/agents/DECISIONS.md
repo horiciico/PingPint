@@ -27,6 +27,7 @@
 - D-017 · Anyone can host; players join with a code
 - D-018 · A game holds at most 100 players
 - D-029 · All frontend text goes through i18n, in Romanian and English
+- D-030 · A quiz holds questions directly, is private to its creator and can be saved unfinished
 
 ### [Stack and tooling](decisions/stack-and-tooling.md)
 - D-012 · TypeScript on frontend and backend
