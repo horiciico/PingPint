@@ -15,6 +15,16 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
+  # The knowledge ledger in docs/agents must be consistent (indexes, IDs, statuses). A Python
+  # container, so nothing but Docker runs on the runner (D-019).
+  ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the ledger
+        run: docker run --rm -v "$PWD:/repo" -w /repo python:3.13-slim python -X utf8 docs/agents/tools/ledger-lint.py
+
   quality:
     runs-on: ubuntu-latest
     timeout-minutes: 15

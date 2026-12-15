@@ -82,12 +82,11 @@
 ## D-025 · The CI quality gate
 - **Status:** approved
 - **Date:** 2026-12-08
-- **Rule:** Every push, and every pull request to master, runs in GitHub Actions: ESLint with no warnings, the TypeScript type check, Vitest with 100% coverage in web, server and shared, then Playwright. All of it runs in Docker. Coverage exclusions are only files with no logic, each explained in its config. No `v8 ignore`, `eslint-disable` or `@ts-ignore` without a written reason. TypeScript stays on 6.0 until typescript-eslint supports 7. No branch protection and no deployment yet.
+- **Rule:** Every push, and every pull request to master, runs in GitHub Actions: ESLint with no warnings, the TypeScript type check, Vitest with 100% coverage in web, server and shared, then Playwright, and the ledger lint (`docs/agents/tools/ledger-lint.py`). All of it runs in Docker. Coverage exclusions are only files with no logic, each explained in its config. No `v8 ignore`, `eslint-disable` or `@ts-ignore` without a written reason. TypeScript stays on 6.0 until typescript-eslint supports 7. No branch protection and no deployment yet.
 - **Why:** The user wants a good CI before hosting.
 - **Rejected:** running directly on the runner (against D-019); branch protection for now
 - **Evidence:** issue #8 and the user's answers in the chat, 2026-12-08
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-10
 
 ## D-026 · Production: one Azure VM, Docker Compose, Caddy, deploy on push to master
 - **Status:** approved
