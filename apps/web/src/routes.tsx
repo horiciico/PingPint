@@ -1,6 +1,6 @@
 import type { RouteObject } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
-import { AdminRoute, ProtectedRoute } from './auth/guards'
+import { AdminRoute, ProtectedRoute, VisitorsOnly } from './auth/guards'
 import { LanguageProvider } from './i18n/LanguageProvider'
 import { Layout } from './Layout'
 import { CheckEmail } from './pages/CheckEmail'
@@ -34,7 +34,8 @@ export const routes: RouteObject[] = [
     ),
     children: [
       // Public: playing never needs an account (D-023).
-      { path: '/', element: <Home /> },
+      // The landing page is only for visitors; signed-in people go to their dashboard.
+      { element: <VisitorsOnly />, children: [{ path: '/', element: <Home /> }] },
       { path: '/play/:code', element: <PlayerGame /> },
       { path: '/display/:code', element: <ProjectionScreen /> },
       { path: '/login', element: <Login /> },

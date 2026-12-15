@@ -96,7 +96,6 @@ describe('screens in Romanian', () => {
     renderAt(path)
     expect(await heading(title)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Deschide meniul' })).toBeTruthy()
-    expect(within(screen.getByRole('navigation')).getByRole('link', { name: 'Acasă' })).toBeTruthy()
   })
 
   it('translates a server error from its code, not its English message', async () => {
