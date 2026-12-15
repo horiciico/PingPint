@@ -7,7 +7,6 @@ export const navLinks: { to: string; key: keyof Messages['pages']; group: keyof 
   { to: '/play/ABC123', key: 'player', group: 'Play', icon: 'play' },
   { to: '/display/ABC123', key: 'display', group: 'Play', icon: 'screen' },
   { to: '/host', key: 'host', group: 'Host', icon: 'host' },
-  { to: '/host/quizzes/1', key: 'quiz', group: 'Host', icon: 'edit' },
   { to: '/host/games/1', key: 'game', group: 'Host', icon: 'play' },
   { to: '/host/events/1', key: 'event', group: 'Host', icon: 'list' },
   { to: '/login', key: 'login', group: 'Account', icon: 'login' },

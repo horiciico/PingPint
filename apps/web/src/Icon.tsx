@@ -47,6 +47,11 @@ const PATHS = {
     </>
   ),
   check: <path d="m3.5 8.5 3 3 6-7" />,
+  plus: <path d="M8 3v10M3 8h10" />,
+  trash: <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" />,
+  up: <path d="M8 13V3M4 7l4-4 4 4" />,
+  down: <path d="M8 3v10M4 9l4 4 4-4" />,
+  back: <path d="M13 8H3M7 4 3 8l4 4" />,
 } as const
 
 export type IconName = keyof typeof PATHS

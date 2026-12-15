@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from './auth/context'
+import { ConfirmDialog } from './components/ConfirmDialog'
 import { useI18n } from './i18n/context'
 import { Icon } from './Icon'
 import { navLinks } from './navLinks'
 import { useTheme } from './theme'
+import { UnsavedContext } from './unsaved'
 
 function Brand() {
   return (
@@ -41,6 +43,8 @@ export function Layout() {
   const { user, isLoading, logout } = useAuth()
   const navigate = useNavigate()
   const [logoutFailed, setLogoutFailed] = useState(false)
+  const unsaved = useRef(false)
+  const [asking, setAsking] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
   const nav = useRef<HTMLElement>(null)
   const wasOpen = useRef(false)
@@ -58,8 +62,14 @@ export function Layout() {
     return () => document.removeEventListener('keydown', onKey)
   }, [open])
 
-  async function signOut() {
+  /** Logs out, after asking when the open page has changes that are not saved. */
+  function signOut() {
     setOpen(false)
+    if (unsaved.current) setAsking(true)
+    else void leave()
+  }
+
+  async function leave() {
     setLogoutFailed(false)
     // Leave first, so a protected page does not send us to the login screen.
     await navigate('/')
@@ -167,8 +177,25 @@ export function Layout() {
         </div>
       )}
 
+      {asking && (
+        <ConfirmDialog
+          title={t.unsaved.logOutTitle}
+          text={t.unsaved.text}
+          cancel={t.unsaved.keep}
+          confirm={t.nav.logOut}
+          onCancel={() => setAsking(false)}
+          onConfirm={() => {
+            setAsking(false)
+            unsaved.current = false // the page may now be left (QuizEditor)
+            void leave()
+          }}
+        />
+      )}
+
       <main className="page">
-        <Outlet />
+        <UnsavedContext value={unsaved}>
+          <Outlet />
+        </UnsavedContext>
       </main>
     </div>
   )

@@ -22,6 +22,7 @@
 - **Blocks:** quiz editor, data model
 - **Who answers:** the user
 - **Proposed answer:** platform users write their own quizzes; `docs/REQUIREMENTS.md` requires an editor and CSV import. A shared library and AI generation are not listed.
+- **Answer so far:** 2026-12-14: hosts write their own quizzes, each private to its creator (D-030). CSV import is not wanted for now. A shared library later and AI generation were not discussed.
 
 ## Q-010 · What is saved after a game, and are there bar features such as prizes or sponsors?
 - **Status:** investigating

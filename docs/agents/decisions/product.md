@@ -18,6 +18,7 @@
 - **Rejected:** none discussed
 - **Evidence:** user's answers in the setup chat, 2026-12-04
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-14
 
 ## D-017 · Anyone can host; players join with a code
 - **Status:** approved
@@ -27,6 +28,7 @@
 - **Rejected:** accounts for players
 - **Evidence:** user answer to Q-005, 2026-12-06
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-14
 
 ## D-018 · A game holds at most 100 players
 - **Status:** approved
@@ -44,5 +46,15 @@
 - **Why:** The user's request and answers in the chat, 2026-12-14.
 - **Rejected:** showing the server's English messages; a translation library
 - **Evidence:** plan approved in the chat, 2026-12-14; emails: the user's request and plan approval, 2026-12-14
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-14
+
+## D-030 · A quiz holds questions directly, is private to its creator and can be saved unfinished
+- **Status:** approved
+- **Date:** 2026-12-14
+- **Rule:** A quiz is a list of questions, with no rounds. A question has at most 4 answers, at most one marked correct. Only its creator can read, change or delete a quiz; an admin cannot. A quiz is saved in any state, even empty: the server enforces upper limits (C-006), never completeness, and there is no draft state.
+- **Why:** A skeleton editor to prove the concept. Rounds, other question types, images and CSV import are postponed, not removed from `docs/REQUIREMENTS.md`. A warning system for unfinished quizzes may come later.
+- **Rejected:** requiring a title, question text, 2 answers and exactly 1 correct one on save (in the first spec of the quiz API); a draft state
+- **Evidence:** user's answers and plan approval in the chat, 2026-12-14
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-14
