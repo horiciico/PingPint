@@ -36,7 +36,7 @@ describe('host dashboard (DS-011)', () => {
   it('shows a status while the quizzes load, under the page title', async () => {
     fakeApi(host, { [LIST]: reply(200, { quizzes: [] }) })
     renderDashboard()
-    expect(screen.getByRole('heading', { level: 1, name: 'Host dashboard' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Host dashboard' })).toBeTruthy()
     expect(await main().findByRole('status')).toHaveProperty('textContent', 'Loading your quizzes…')
     await main().findByText('No quizzes yet')
     expect(main().queryByRole('status')).toBeNull()
@@ -136,7 +136,9 @@ describe('host dashboard (DS-011)', () => {
       })
       renderDashboard()
       await screen.findByRole('heading', { name: 'Friday pub quiz' })
-      fireEvent.click(within(card('Friday pub quiz')).getByRole('button', { name: 'Delete' }))
+      const button = within(card('Friday pub quiz')).getByRole('button', { name: 'Delete' })
+      button.focus() // a click moves the focus in a browser
+      fireEvent.click(button)
       return { fetch, dialog: screen.getByRole('dialog', { name: 'Delete this quiz?' }) }
     }
 

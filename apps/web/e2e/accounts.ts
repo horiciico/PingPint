@@ -1,4 +1,4 @@
-import { expect, type APIRequestContext, type Page } from '@playwright/test'
+import { expect, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test'
 
 // Created by apps/server/e2e/seed.ts.
 export const PASSWORD = 'E2e-Password-1'
@@ -37,8 +37,22 @@ export async function fillLogin(page: Page, email: string, password = PASSWORD) 
   await page.getByRole('main').getByRole('button', { name: 'Log in' }).click()
 }
 
+// Sessions of earlier logins in this worker. The server allows 10 login attempts a minute for the
+// whole suite, so a test that only needs a signed-in host takes one over instead of logging in again.
+const sessions = new Map<string, Awaited<ReturnType<BrowserContext['storageState']>>>()
+
 export async function logIn(page: Page, email: string) {
   await page.goto('/login')
   await fillLogin(page, email)
+  await expect(page.getByRole('heading', { level: 1, name: 'Host dashboard' })).toBeVisible()
+  sessions.set(email, await page.context().storageState())
+}
+
+/** Signed in as `email` on the dashboard: with the session of an earlier login if there is one, else by logging in. */
+export async function resumeSession(page: Page, email: string) {
+  const session = sessions.get(email)
+  if (!session) return logIn(page, email)
+  await page.context().addCookies(session.cookies)
+  await page.goto('/host')
   await expect(page.getByRole('heading', { level: 1, name: 'Host dashboard' })).toBeVisible()
 }

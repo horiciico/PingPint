@@ -113,7 +113,7 @@
 ## C-006 · Quiz HTTP API
 - **Status:** approved
 - **Date:** 2026-12-14
-- **Provider:** `apps/server/src/quizzes/`. **Consumer:** none yet; the quiz editor in `apps/web`.
+- **Provider:** `apps/server/src/quizzes/`. **Consumer:** `apps/web/src/quizzes/api.ts`, used by `pages/Dashboard.tsx` and `pages/QuizEditor.tsx`.
 - **Interface:** the endpoints below (D-023, D-030). Types and limits: `packages/shared/src/quiz.ts`.
 - All need a session (`401`), and work only on the signed-in user's own quizzes. Someone else's, unknown or malformed id: `404 { code: "quiz_not_found", message }`.
 - `GET /api/quizzes` → `200 { quizzes: [{ id, title, description, createdAt, updatedAt, _count: { questions } }] }`, the last changed first
