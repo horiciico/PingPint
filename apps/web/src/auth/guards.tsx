@@ -30,4 +30,10 @@ export function ProtectedRoute({ adminOnly = false }: { adminOnly?: boolean }) {
   return <Outlet />
 }
 
+/** The landing page is for visitors. While we still ask who is signed in, it is shown. */
+export function VisitorsOnly() {
+  const { user } = useAuth()
+  return user ? <Navigate to="/host" replace /> : <Outlet />
+}
+
 export const AdminRoute = () => <ProtectedRoute adminOnly />

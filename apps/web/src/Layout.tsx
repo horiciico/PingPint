@@ -71,9 +71,14 @@ export function Layout() {
 
   async function leave() {
     setLogoutFailed(false)
-    // Leave first, so a protected page does not send us to the login screen.
-    await navigate('/')
-    await logout().catch(() => setLogoutFailed(true))
+    // Signed-in people cannot open the landing page, so log out first, then go there.
+    try {
+      await logout()
+    } catch {
+      setLogoutFailed(true)
+      return
+    }
+    await navigate('/', { replace: true })
   }
 
   // The drawer is only for signed-in people; visitors use the top bar (D-022).
