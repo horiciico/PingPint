@@ -12,5 +12,6 @@
 
 ### [Web](patterns/web.md)
 - PATTERN-002 · Screens keep error codes and translate when they render · candidate
+- PATTERN-004 · A page with unsaved changes tells the layout, and the router asks before leaving · candidate
 
 ---

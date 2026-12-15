@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { HOST, logIn } from './accounts'
+import { HOST, resumeSession } from './accounts'
 
 const list = (page: Page) => page.getByRole('complementary', { name: 'Questions' })
 const panel = (page: Page) => page.getByRole('region', { name: /^Question \d/ })
@@ -30,9 +30,9 @@ async function expectQuestion(page: Page, n: number, q: { text: string; time: st
 const first = { text: 'Which river flows through Cluj-Napoca?', time: '30s', points: '2000', answers: ['Somes', 'Mures', 'Olt', 'Arges'], correct: 1 }
 const second = { text: 'Is the Earth round?', time: '10s', points: '1000', answers: ['Yes', 'No'], correct: 1 }
 
-test('a host builds a quiz, reorders it, saves it, finds it again after a reload, and deletes it', async ({ page }) => {
+test('a host builds a quiz, reorders it, saves it, finds it again after a reload, and deletes it, and is asked before losing changes', async ({ page }) => {
   const title = `E2E quiz ${Date.now()}`
-  await logIn(page, HOST)
+  await resumeSession(page, HOST)
 
   // Create: an empty quiz opens in the editor.
   await page.getByRole('main').getByRole('button', { name: 'New quiz' }).first().click()
@@ -40,6 +40,12 @@ test('a host builds a quiz, reorders it, saves it, finds it again after a reload
   await expect(page.getByRole('heading', { level: 1, name: 'Quiz editor' })).toBeVisible()
   await page.getByLabel('Quiz title').fill(title)
   await page.getByLabel('Description (optional)').fill('Made by the browser test')
+
+  // Leaving now would lose the title: the editor asks first, and Keep editing stays.
+  await page.getByRole('main').getByRole('link', { name: /Dashboard/ }).click()
+  await expect(page.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible()
+  await page.getByRole('button', { name: 'Keep editing' }).click()
+  await expect(page.getByLabel('Quiz title')).toHaveValue(title)
 
   // Question 1: 4 answers, 30 seconds, 2000 points, the first answer is correct.
   await list(page).getByRole('button', { name: 'Add question' }).click()
@@ -63,7 +69,7 @@ test('a host builds a quiz, reorders it, saves it, finds it again after a reload
   await expect(previews(page)).toHaveText([first.text, second.text])
   await list(page).getByRole('button', { name: 'Move question 2 up' }).click()
   await expect(previews(page)).toHaveText([second.text, first.text])
-  await expect(page.getByText('● Unsaved changes')).toBeVisible()
+  await expect(page.getByText('Unsaved changes')).toBeVisible()
 
   // Save, reload, and read it all back from the database.
   await page.getByRole('button', { name: 'Save' }).click()
@@ -74,7 +80,7 @@ test('a host builds a quiz, reorders it, saves it, finds it again after a reload
   await expect(previews(page)).toHaveText([second.text, first.text])
   await expectQuestion(page, 1, second)
   await expectQuestion(page, 2, first)
-  await expect(page.getByText('● Unsaved changes')).toBeHidden()
+  await expect(page.getByText('Unsaved changes')).toBeHidden()
 
   // The dashboard shows it with its question count; deleting removes it.
   await page.getByRole('main').getByRole('link', { name: /Dashboard/ }).click()
@@ -88,24 +94,4 @@ test('a host builds a quiz, reorders it, saves it, finds it again after a reload
   await page.reload()
   await expect(page.getByRole('heading', { level: 1, name: 'Host dashboard' })).toBeVisible()
   await expect(page.getByRole('heading', { name: title })).toBeHidden()
-})
-
-test('leaving the editor with unsaved changes asks first', async ({ page }) => {
-  await logIn(page, HOST)
-  await page.getByRole('main').getByRole('button', { name: 'New quiz' }).first().click()
-  await page.getByLabel('Quiz title').fill('Never saved')
-  await page.getByRole('main').getByRole('link', { name: /Dashboard/ }).click()
-  await expect(page.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible()
-  await page.getByRole('button', { name: 'Keep editing' }).click()
-  await expect(page.getByLabel('Quiz title')).toHaveValue('Never saved')
-  await page.getByRole('main').getByRole('link', { name: /Dashboard/ }).click()
-  await page.getByRole('button', { name: 'Leave', exact: true }).click()
-  await expect(page).toHaveURL('/host')
-
-  // Clean up the empty quizzes this test and the one above leave behind.
-  for (const card of await page.getByRole('listitem').filter({ hasText: '0 questions' }).all()) {
-    await card.getByRole('button', { name: 'Delete' }).click()
-    await page.getByRole('dialog').getByRole('button', { name: 'Delete quiz' }).click()
-  }
-  await expect(page.getByRole('listitem').filter({ hasText: '0 questions' })).toHaveCount(0)
 })

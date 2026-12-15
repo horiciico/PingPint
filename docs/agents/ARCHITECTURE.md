@@ -6,7 +6,7 @@
 <!-- graffino-agentic:end -->
 
 ## Overview
-Accounts (`apps/server/src/auth`) and the quiz API (`apps/server/src/quizzes`, C-006) exist; the quiz editor page is still a placeholder. No game logic yet. Decisions: D-001, D-003, D-012 to D-015, D-019, D-021.
+Accounts (`apps/server/src/auth`) and the quiz API (`apps/server/src/quizzes`, C-006) exist; the host dashboard and the quiz editor (`apps/web/src/pages/Dashboard.tsx`, `QuizEditor.tsx`) use that API. No game logic yet. Decisions: D-001, D-003, D-012 to D-015, D-019, D-021.
 
 ```text
 browser: React + Vite app  <-- WebSocket (Socket.IO) -->  cloud: Node.js server (Fastify)  -->  PostgreSQL (via Prisma)
@@ -28,8 +28,8 @@ Placeholder pages: a heading and a line on what the page is for. They carry no d
 | `/` | Home | enter a game code and a name |
 | `/play/:code` | Player game | the player's phone during a game |
 | `/login`, `/register` | Log in, Create account | anyone can host (D-017) |
-| `/host` | Host dashboard | my quizzes and past events |
-| `/host/quizzes/:id` | Quiz editor | rounds, questions, CSV import |
+| `/host` | Host dashboard | my quizzes (DS-011); past events later |
+| `/host/quizzes/:id` | Quiz editor | questions with 2 to 4 answers (DS-012); rounds and CSV import later |
 | `/host/games/:id` | Host game control | code and QR, running the questions |
 | `/display/:code` | Projection screen | live leaderboard for the projector |
 | `/host/events/:id` | Event results | results, history, statistics |

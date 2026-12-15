@@ -62,7 +62,7 @@ afterEach(() => {
 describe('quiz editor: loading (DS-012)', () => {
   it('keeps the page title while the quiz loads and when it is missing', async () => {
     renderEditor({ [GET]: reply(404, { code: 'quiz_not_found', message: 'x' }) })
-    expect(screen.getByRole('heading', { level: 1, name: 'Quiz editor' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Quiz editor' })).toBeTruthy()
     expect(await main().findByRole('status')).toHaveProperty('textContent', 'Loading the quiz…')
     expect((await main().findByRole('alert')).textContent).toContain('This quiz does not exist.')
     expect(main().getByRole('link', { name: /Dashboard/ }).getAttribute('href')).toBe('/host')
@@ -133,7 +133,7 @@ describe('quiz editor: questions', () => {
     expect(pressed('Time limit')).toBe('20s')
     expect(pressed('Points')).toBe('1000')
     expect(panel().getAllByRole('radio').every((radio) => !(radio as HTMLInputElement).checked)).toBe(true)
-    expect(main().getByText('● Unsaved changes')).toBeTruthy()
+    expect(main().getByText('Unsaved changes')).toBeTruthy()
   })
 
   it('shows an empty question in the list as having no text yet', async () => {
@@ -319,7 +319,7 @@ describe('quiz editor: saving', () => {
     const { fetch } = await open({ [PUT]: reply(200, { quiz: saved }) })
     type('Quiz title', '  Trimmed  ')
     type('Description (optional)', '')
-    expect(main().getByText('● Unsaved changes')).toBeTruthy()
+    expect(main().getByText('Unsaved changes')).toBeTruthy()
     click('Delete question 1', list())
     click(/^1/, list())
     type('Question', 'Q?', panel())
@@ -341,9 +341,9 @@ describe('quiz editor: saving', () => {
       ],
     })
     expect((main().getByLabelText('Quiz title') as HTMLInputElement).value).toBe('Trimmed')
-    expect(main().queryByText('● Unsaved changes')).toBeNull()
+    expect(main().queryByText('Unsaved changes')).toBeNull()
     type('Quiz title', 'Trimmed again')
-    expect(main().getByText('● Unsaved changes')).toBeTruthy()
+    expect(main().getByText('Unsaved changes')).toBeTruthy()
     expect(main().queryByText('Saved')).toBeNull()
   })
 
@@ -374,7 +374,7 @@ describe('quiz editor: saving', () => {
     type('Quiz title', 'First, then more')
     await act(async () => finish())
     expect((main().getByLabelText('Quiz title') as HTMLInputElement).value).toBe('First, then more')
-    expect(main().getByText('● Unsaved changes')).toBeTruthy()
+    expect(main().getByText('Unsaved changes')).toBeTruthy()
   })
 
   it('keeps every change and says what went wrong when the save fails, and saves on the next try', async () => {
@@ -383,7 +383,7 @@ describe('quiz editor: saving', () => {
     click('Save')
     expect((await main().findByRole('alert')).textContent).toContain('Please log in.')
     expect((main().getByLabelText('Quiz title') as HTMLInputElement).value).toBe('Mine')
-    expect(main().getByText('● Unsaved changes')).toBeTruthy()
+    expect(main().getByText('Unsaved changes')).toBeTruthy()
 
     fetch.mockImplementation(async () => new Response(JSON.stringify({ quiz: quiz({ title: 'Mine' }) })))
     click('Save')

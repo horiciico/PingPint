@@ -67,6 +67,7 @@
 - **Rejected:** none discussed
 - **Evidence:** user answers in the chat, 2026-12-06 ("yes, put it on the same branch" after the proposed page list)
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-15
 
 ## D-024 · Playwright for browser tests and screenshots
 - **Status:** approved

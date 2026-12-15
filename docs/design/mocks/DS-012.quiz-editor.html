@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PingPint — Quiz editor</title>
+<!-- DS-012 — DRAFT mock, awaiting approval. Tokens: tokens.css. Theme: ?theme=dark|light. State: ?state=saved (after Save, with warnings) -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+.page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--sp-5); }
+.lang { display: inline-flex; padding: 2px; border-radius: var(--r-3); box-shadow: inset 0 0 0 1px var(--line-2); }
+.lang button { min-width: 36px; min-height: 36px; border: 0; border-radius: var(--r-2); background: transparent; color: var(--fg-2); font: var(--fw-medium) var(--fs-mini) / 1 var(--font-sans); }
+.lang button[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent-text); font-weight: var(--fw-semibold); }
+h1 { font-size: var(--fs-title1); font-weight: var(--fw-semibold); letter-spacing: var(--ls-display); line-height: 1.15; }
+h2 { font-size: var(--fs-large); font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--fg-3); font-size: var(--fs-small); }
+.card { background: var(--bg-2); border-radius: var(--r-4); box-shadow: var(--shadow-1); padding: var(--sp-4); }
+.btn-danger { background: var(--danger); color: var(--bg-0); }
+@media (max-width: 640px) {
+  .topbar { gap: var(--sp-2); }
+  .topbar .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .topbar-end { gap: var(--sp-1); }
+  .topbar-end .btn:not(.btn-icon) { display: none; }
+  .page { padding: 0 var(--sp-4); }
+}
+.editbar { display: grid; grid-template-columns: auto 1fr auto; gap: var(--sp-4); align-items: start; padding: var(--sp-5) 0; border-bottom: 1px solid var(--line-1); }
+.editbar h1 { font-size: var(--fs-mini); font-weight: var(--fw-medium); letter-spacing: normal; color: var(--fg-3); }
+.meta { display: grid; gap: var(--sp-2); min-width: 0; }
+.meta .title { font-size: var(--fs-title3); font-weight: var(--fw-semibold); }
+.meta .desc { font-size: var(--fs-body); min-height: 40px; }
+.save { display: flex; align-items: center; gap: var(--sp-3); }
+.state { font-size: var(--fs-small); color: var(--accent-text); white-space: nowrap; }
+.cols { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: var(--sp-5); padding: var(--sp-5) 0 var(--sp-7); align-items: start; }
+.list { display: grid; gap: var(--sp-2); }
+.list ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
+.list li { border-radius: var(--r-3); }
+.list li.current { background: var(--accent-tint); }
+.pick { display: flex; gap: var(--sp-3); align-items: center; width: 100%; min-height: 44px; padding: 0 var(--sp-3); border: 0; border-radius: var(--r-3); background: transparent; color: var(--fg-1); font: inherit; text-align: left; cursor: pointer; }
+.pick:hover { background: var(--bg-3); }
+.n { font: var(--fw-medium) var(--fs-mini) / 1 var(--font-mono); color: var(--fg-3); }
+.preview { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.none { color: var(--fg-3); font-style: italic; }
+.bad { width: 18px; height: 18px; flex: none; border-radius: 50%; background: var(--danger); color: var(--bg-0); font: var(--fw-semibold) var(--fs-mini) / 18px var(--font-sans); text-align: center; }
+.tools { display: flex; justify-content: flex-end; padding: 0 var(--sp-1) var(--sp-1); }
+.panel { display: grid; gap: var(--sp-5); padding: var(--sp-5); }
+.question { min-height: 88px; padding: var(--sp-3); line-height: 1.5; resize: vertical; }
+.controls { display: flex; flex-wrap: wrap; gap: var(--sp-5); }
+.controls fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.controls legend, .answers-head { font-size: var(--fs-small); font-weight: var(--fw-medium); color: var(--fg-2); padding: 0; margin-bottom: var(--sp-2); }
+.seg { display: inline-flex; flex-wrap: wrap; padding: 2px; border-radius: var(--r-3); box-shadow: inset 0 0 0 1px var(--line-2); }
+.seg button { min-width: 48px; min-height: 36px; border: 0; border-radius: var(--r-2); background: transparent; color: var(--fg-2); font: var(--fw-medium) var(--fs-small) / 1 var(--font-sans); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent-text); font-weight: var(--fw-semibold); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.answer { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2); border-radius: var(--r-4); box-shadow: inset 0 0 0 1px var(--line-1); }
+.answer.right { box-shadow: inset 0 0 0 2px var(--success); }
+.answer .input { min-width: 0; }
+.mark { width: 32px; height: 32px; flex: none; border-radius: 50%; border: 2px solid var(--line-2); background: transparent; color: transparent; display: grid; place-items: center; cursor: pointer; }
+.right .mark { background: var(--success); border-color: var(--success); color: var(--bg-0); }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); flex-wrap: wrap; margin-top: var(--sp-3); }
+.warns { display: none; gap: var(--sp-3); padding: var(--sp-3); border-radius: var(--r-3); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-tint); }
+.mark-w { color: var(--accent-text); font-weight: var(--fw-semibold); }
+.warns b { font-weight: var(--fw-semibold); }
+.saved .warns { display: flex; }
+.warns ul { margin: 0; padding-left: var(--sp-4); }
+.saved .missing { box-shadow: inset 0 0 0 1px var(--danger); }
+.saved .state { color: var(--success); }
+@media (max-width: 760px) {
+  .editbar { grid-template-columns: auto 1fr; }
+  .editbar .meta { grid-column: 1 / -1; order: 3; }
+  .save { justify-self: end; }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+<script>
+  var q = new URLSearchParams(location.search);
+  document.documentElement.dataset.theme = q.get('theme') || 'dark';
+</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="btn btn-ghost btn-icon" aria-label="Open menu"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10"/></svg></button>
+  <a class="brand" href="#"><img class="brand-mark" src="../../../apps/web/public/favicon.png" alt="" width="26" height="26"><span class="brand-name">PingPint</span></a>
+  <div class="topbar-end">
+    <div class="lang" role="group" aria-label="Language"><button aria-pressed="false">RO</button><button aria-pressed="true">EN</button></div>
+    <button class="btn btn-ghost btn-icon" aria-label="Switch theme"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg></button>
+    <span class="badge">Ana</span>
+    <button class="btn btn-secondary">Log out</button>
+  </div>
+</header>
+<main class="page">
+<div class="editbar">
+  <a class="btn btn-ghost" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg>Dashboard</a>
+  <div class="meta">
+    <h1>Quiz editor</h1>
+    <input class="input title" aria-label="Quiz title" placeholder="Untitled quiz" value="Friday pub quiz">
+    <input class="input desc" aria-label="Description (optional)" placeholder="Description (optional)" value="Ten minutes of geography">
+  </div>
+  <div class="save"><span class="state" role="status">● Unsaved changes</span><button class="btn btn-primary">Save</button></div>
+</div>
+<div class="cols">
+  <aside class="list" aria-label="Questions">
+    <h2>Questions</h2>
+    <ol>
+      <li class="">
+        <button class="pick"><span class="n">1</span><span class="preview">Which river flows through Cluj-Napoca?</span></button>
+        
+      </li>
+      <li class="current">
+        <button class="pick" aria-current="true"><span class="n">2</span><span class="preview">What is the capital of Australia?</span><span class="bad" title="Unfinished">!<span class="sr">Unfinished question</span></span></button>
+        <div class="tools">
+          <button class="btn btn-ghost btn-icon" aria-label="Move question 2 up"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button>
+          <button class="btn btn-ghost btn-icon" aria-label="Move question 2 down"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg></button>
+          <button class="btn btn-ghost btn-icon" aria-label="Delete question 2"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg></button>
+        </div>
+      </li>
+      <li class="">
+        <button class="pick"><span class="n">3</span><span class="preview none">No text yet</span><span class="bad" title="Unfinished">!<span class="sr">Unfinished question</span></span></button>
+        
+      </li>
+    </ol>
+    <button class="btn btn-secondary"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Add question</button>
+  </aside>
+  <section class="card panel" aria-label="Question 2">
+    <div class="alert alert-warn warns" role="status"><span class="mark-w">!</span><div><b>Saved. This question is unfinished:</b><ul><li>One answer is empty.</li></ul></div></div>
+    <div class="field"><label for="qt">Question</label><textarea id="qt" class="input question">What is the capital of Australia?</textarea></div>
+    <div class="controls">
+      <fieldset><legend>Time limit</legend><div class="seg"><button aria-pressed="false">10s</button><button aria-pressed="true">20s</button><button aria-pressed="false">30s</button><button aria-pressed="false">45s</button><button aria-pressed="false">60s</button></div></fieldset>
+      <fieldset><legend>Points</legend><div class="seg"><button aria-pressed="true">1000</button><button aria-pressed="false">2000</button></div></fieldset>
+    </div>
+    <div role="radiogroup" aria-labelledby="ah">
+      <p class="answers-head" id="ah">Answers · mark the correct one</p>
+      <div class="grid2">
+        <div class="answer">
+        <button class="mark" role="radio" aria-checked="false" aria-label="Answer 1 is correct"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg></button>
+        <input class="input" aria-label="Answer 1" placeholder="Answer 1" value="Sydney">
+        <button class="btn btn-ghost btn-icon" aria-label="Remove answer 1"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+      </div>
+        <div class="answer right">
+        <button class="mark" role="radio" aria-checked="true" aria-label="Answer 2 is correct"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg></button>
+        <input class="input" aria-label="Answer 2" placeholder="Answer 2" value="Canberra">
+        <button class="btn btn-ghost btn-icon" aria-label="Remove answer 2"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+      </div>
+        <div class="answer">
+        <button class="mark" role="radio" aria-checked="false" aria-label="Answer 3 is correct"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg></button>
+        <input class="input" aria-label="Answer 3" placeholder="Answer 3" value="Melbourne">
+        <button class="btn btn-ghost btn-icon" aria-label="Remove answer 3"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+      </div>
+        <div class="answer missing">
+        <button class="mark" role="radio" aria-checked="false" aria-label="Answer 4 is correct"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg></button>
+        <input class="input" aria-label="Answer 4" placeholder="Answer 4" >
+        <button class="btn btn-ghost btn-icon" aria-label="Remove answer 4"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+      </div>
+      </div>
+      <div class="foot"><button class="btn btn-ghost" disabled><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Add answer</button><span class="muted">2 to 4 answers</span></div>
+    </div>
+  </section>
+</div>
+</main>
+<script>
+if (q.get('state') === 'saved') { document.body.classList.add('saved'); document.querySelector('.state').textContent = 'Saved'; }
+</script>
+</body>
+</html>
