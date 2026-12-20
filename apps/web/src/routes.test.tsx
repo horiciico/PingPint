@@ -1,10 +1,10 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { en } from './i18n/en'
 import { navLinks, routes } from './routes'
-import { admin, fakeApi } from './test/fakeApi'
+import { admin, fakeApi, reply } from './test/fakeApi'
 
 const forVisitors = ['/login', '/register']
 beforeEach(() => {
@@ -56,5 +56,45 @@ describe('pages', () => {
   it('shows a not-found page for an unknown address', () => {
     renderAt('/no/such/page')
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeTruthy()
+  })
+})
+
+describe('landing page', () => {
+  it('is for visitors: a signed-in person is sent to the dashboard', async () => {
+    const router = renderAt('/')
+    await screen.findByRole('heading', { level: 1, name: 'Host dashboard' })
+    expect(router.state.location.pathname).toBe('/host')
+  })
+
+  it('is not reachable by the logo either', async () => {
+    const router = renderAt('/host')
+    await screen.findByRole('heading', { level: 1, name: 'Host dashboard' })
+    fireEvent.click(within(screen.getByRole('banner')).getByRole('link', { name: /PingPint/ }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/host'))
+  })
+
+  it('stays open for visitors', async () => {
+    fakeApi(null)
+    const router = renderAt('/')
+    expect(await screen.findByRole('button', { name: /join game/i })).toBeTruthy()
+    expect(router.state.location.pathname).toBe('/')
+  })
+
+  it('is shown again after logging out', async () => {
+    fakeApi(admin, { 'POST /api/auth/logout': reply(204) })
+    const router = renderAt('/host')
+    await screen.findByRole('heading', { level: 1, name: 'Host dashboard' })
+    fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Log out' }))
+    expect(await screen.findByRole('button', { name: /join game/i })).toBeTruthy()
+    expect(router.state.location.pathname).toBe('/')
+  })
+
+  it('stays on the page when logging out fails', async () => {
+    fakeApi(admin, { 'POST /api/auth/logout': reply(500, { message: 'x' }) })
+    const router = renderAt('/host')
+    await screen.findByRole('heading', { level: 1, name: 'Host dashboard' })
+    fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Log out' }))
+    await screen.findByText(en.nav.logOutFailed)
+    expect(router.state.location.pathname).toBe('/host')
   })
 })

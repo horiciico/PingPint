@@ -3,7 +3,6 @@ import type { IconName } from './Icon'
 
 /** The pages of the site, with an example address for the pages that take a parameter. */
 export const navLinks: { to: string; key: keyof Messages['pages']; group: keyof Messages['nav']['groups']; icon: IconName }[] = [
-  { to: '/', key: 'home', group: 'Play', icon: 'home' },
   { to: '/play/ABC123', key: 'player', group: 'Play', icon: 'play' },
   { to: '/display/ABC123', key: 'display', group: 'Play', icon: 'screen' },
   { to: '/host', key: 'host', group: 'Host', icon: 'host' },
