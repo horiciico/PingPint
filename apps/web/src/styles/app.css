@@ -176,6 +176,10 @@ button.nav-link { background: none; border: 0; font: inherit; font-weight: var(-
 .user-table th { font-size: var(--fs-mini); font-weight: var(--fw-medium); color: var(--fg-3); }
 .user-table tr:last-child td { border-bottom: 0; }
 .user-table .num { text-align: right; }
+.user-table td:last-child { text-align: right; }
+.act { display: flex; justify-content: flex-end; }
+.act .btn { padding: 0 var(--sp-3); }
+.why { font-size: var(--fs-small); color: var(--fg-3); }
 .user-table th, .user-table td:nth-child(n+3), .user-table td::before { white-space: nowrap; overflow-wrap: normal; }
 .pager { display: flex; justify-content: center; align-items: center; gap: var(--sp-4); padding: var(--sp-5) 0 var(--sp-7); }
 @media (max-width: 720px) {

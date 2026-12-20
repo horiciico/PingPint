@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PingPint — Admin: users</title>
-<!-- DS-013 — Mock approved 2026-12-20, with ten users to a page and Previous/Next. Tokens: tokens.css. Theme: ?theme=dark|light. States: ?state=loading|error -->
+<!-- DS-013 — Mock approved 2026-12-20 (ten users to a page, Previous/Next); Action column and role dialogs added 2026-12-20, awaiting approval. States: ?state=loading|error|promote|demote. Tokens: tokens.css. Theme: ?theme=dark|light. States: ?state=loading|error -->
 <link rel="stylesheet" href="tokens.css">
 <style>
 .page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--sp-5); }
@@ -51,6 +51,7 @@ h2 { font-size: var(--fs-large); font-weight: var(--fw-semibold); letter-spacing
 .users tr:last-child td { border-bottom: 0; }
 .users .num { text-align: right; }
 .users th, .users td:nth-child(n+3), .users td::before { white-space: nowrap; overflow-wrap: normal; }
+.users td:last-child { text-align: right; }
 .pager { display: flex; justify-content: center; align-items: center; gap: var(--sp-4); padding: var(--sp-5) 0 var(--sp-7); }
 .is-loading .pager, .is-error .pager { display: none; }
 .skeleton { display: none; height: 320px; border-radius: var(--r-4); background: var(--bg-2); }
@@ -66,6 +67,15 @@ h2 { font-size: var(--fs-large); font-weight: var(--fw-semibold); letter-spacing
   .users td { display: flex; justify-content: space-between; gap: var(--sp-4); border: 0; padding: var(--sp-1) 0; text-align: right; }
   .users td::before { content: attr(data-label); color: var(--fg-3); font-size: var(--fs-small); }
 }
+
+.act { display: flex; justify-content: flex-end; }
+.act .btn { padding: 0 var(--sp-3); }
+.why { font-size: var(--fs-small); color: var(--fg-3); }
+.scrim { display: none; position: fixed; inset: 0; background: var(--scrim); place-items: center; padding: var(--sp-4); }
+.is-promote .scrim.promote, .is-demote .scrim.demote { display: grid; }
+.dialog { width: min(420px, 100%); display: grid; gap: var(--sp-3); padding: var(--sp-5); box-shadow: var(--shadow-2); }
+.dialog p { color: var(--fg-2); }
+.dialog .actions { display: flex; justify-content: flex-end; gap: var(--sp-2); margin-top: var(--sp-2); }
 </style>
 <script>
   var q = new URLSearchParams(location.search);
@@ -89,12 +99,14 @@ h2 { font-size: var(--fs-large); font-weight: var(--fw-semibold); letter-spacing
 <div class="fail" role="alert"><span aria-hidden="true">!</span><span>Can't reach the server. Check your connection and try again.</span><button class="btn btn-secondary">Try again</button></div>
 <div class="skeleton" aria-hidden="true"></div>
 <table class="users">
-  <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Email status</th><th scope="col">Signed up</th><th scope="col" class="num">Quizzes</th></tr></thead>
+  <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Email status</th><th scope="col">Signed up</th><th scope="col" class="num">Quizzes</th><th scope="col">Action</th></tr></thead>
   <tbody>
-  <tr><td data-label="Name"><span>Admin</span></td><td data-label="Email"><span>admin@example.com</span></td><td data-label="Role"><span class="badge badge-accent">Admin</span></td><td data-label="Email status"><span>Confirmed</span></td><td data-label="Signed up"><span>20 Dec 2026</span></td><td data-label="Quizzes" class="num"><span>0</span></td></tr>
-  <tr><td data-label="Name"><span>Ana Popescu</span></td><td data-label="Email"><span>ana.popescu@example.com</span></td><td data-label="Role"><span class="badge">Host</span></td><td data-label="Email status"><span>Confirmed</span></td><td data-label="Signed up"><span>14 Dec 2026</span></td><td data-label="Quizzes" class="num"><span>12</span></td></tr>
-  <tr><td data-label="Name"><span>Bartholomew Alexander Constantinescu</span></td><td data-label="Email"><span>bartholomew.alexander.constantinescu@very-long-domain.example.com</span></td><td data-label="Role"><span class="badge">Host</span></td><td data-label="Email status"><span>Confirmed</span></td><td data-label="Signed up"><span>10 Dec 2026</span></td><td data-label="Quizzes" class="num"><span>3</span></td></tr>
-  <tr><td data-label="Name"><span>Radu</span></td><td data-label="Email"><span>radu@example.com</span></td><td data-label="Role"><span class="badge">Host</span></td><td data-label="Email status"><span>Not confirmed</span></td><td data-label="Signed up"><span>19 Dec 2026</span></td><td data-label="Quizzes" class="num"><span>0</span></td></tr>
+  <tr><td data-label="Name"><span>Admin</span></td><td data-label="Email"><span>admin@example.com</span></td><td data-label="Role"><span class="badge badge-accent">Admin</span></td><td data-label="Email status"><span>Confirmed</span></td><td data-label="Signed up"><span>20 Dec 2026</span></td><td data-label="Quizzes" class="num"><span>0</span></td><td data-label="Action"><span class="why">That's you</span></td></tr>
+  <tr><td data-label="Name"><span>Server admin</span></td><td data-label="Email"><span>boss@example.com</span></td><td data-label="Role"><span class="badge badge-accent">Admin</span></td><td data-label="Email status"><span>Confirmed</span></td><td data-label="Signed up"><span>01 Dec 2026</span></td><td data-label="Quizzes" class="num"><span>0</span></td><td data-label="Action"><span class="why">Set in the server settings</span></td></tr>
+  <tr><td data-label="Name"><span>Mihai Ionescu</span></td><td data-label="Email"><span>mihai@example.com</span></td><td data-label="Role"><span class="badge badge-accent">Admin</span></td><td data-label="Email status"><span>Confirmed</span></td><td data-label="Signed up"><span>12 Dec 2026</span></td><td data-label="Quizzes" class="num"><span>5</span></td><td data-label="Action"><span class="act"><button class="btn btn-secondary" data-ask="demote">Make host</button></span></td></tr>
+  <tr><td data-label="Name"><span>Ana Popescu</span></td><td data-label="Email"><span>ana.popescu@example.com</span></td><td data-label="Role"><span class="badge">Host</span></td><td data-label="Email status"><span>Confirmed</span></td><td data-label="Signed up"><span>14 Dec 2026</span></td><td data-label="Quizzes" class="num"><span>12</span></td><td data-label="Action"><span class="act"><button class="btn btn-secondary" data-ask="promote">Make admin</button></span></td></tr>
+  <tr><td data-label="Name"><span>Bartholomew Alexander Constantinescu</span></td><td data-label="Email"><span>bartholomew.alexander.constantinescu@very-long-domain.example.com</span></td><td data-label="Role"><span class="badge">Host</span></td><td data-label="Email status"><span>Confirmed</span></td><td data-label="Signed up"><span>10 Dec 2026</span></td><td data-label="Quizzes" class="num"><span>3</span></td><td data-label="Action"><span class="act"><button class="btn btn-secondary" data-ask="promote">Make admin</button></span></td></tr>
+  <tr><td data-label="Name"><span>Radu</span></td><td data-label="Email"><span>radu@example.com</span></td><td data-label="Role"><span class="badge">Host</span></td><td data-label="Email status"><span>Not confirmed</span></td><td data-label="Signed up"><span>19 Dec 2026</span></td><td data-label="Quizzes" class="num"><span>0</span></td><td data-label="Action"><span class="why">Email not confirmed</span></td></tr>
   </tbody>
 </table>
 <nav class="pager" aria-label="Pages">
@@ -103,6 +115,21 @@ h2 { font-size: var(--fs-large); font-weight: var(--fw-semibold); letter-spacing
   <button class="btn btn-secondary">Next<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
 </nav>
 </main>
+
+<div class="scrim promote"><div class="card card-raised dialog" role="dialog" aria-modal="true" aria-labelledby="dp">
+  <h2 id="dp">Make Ana Popescu an admin?</h2>
+  <p>An admin can read and delete every user's quizzes and manage accounts. Only do this for someone you trust.</p>
+  <div class="actions"><button class="btn btn-secondary" data-close>Cancel</button><button class="btn btn-danger">Make admin</button></div>
+</div></div>
+<div class="scrim demote"><div class="card card-raised dialog" role="dialog" aria-modal="true" aria-labelledby="dd">
+  <h2 id="dd">Make Mihai Ionescu a host?</h2>
+  <p>They lose access to the admin page. Their quizzes stay.</p>
+  <div class="actions"><button class="btn btn-secondary" data-close>Cancel</button><button class="btn btn-danger">Make host</button></div>
+</div></div>
+<script>
+document.querySelectorAll('[data-ask]').forEach(function (b) { b.onclick = function () { document.body.className = 'is-' + b.dataset.ask } });
+document.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = function () { document.body.className = '' } });
+</script>
 <script>if (q.get('state')) document.body.classList.add('is-' + q.get('state'))</script>
 </body>
 </html>

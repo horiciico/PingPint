@@ -9,3 +9,6 @@ export const usersQuerySchema = z.object({
     .transform(Number)
     .optional(),
 })
+
+/** The roles an admin can give (D-031). */
+export const roleSchema = z.object({ role: z.enum(['ADMIN', 'HOST'], 'role_invalid') })

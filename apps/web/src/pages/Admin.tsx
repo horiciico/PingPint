@@ -1,19 +1,26 @@
-import type { AdminUsersPage, ErrorCode } from '@pingpint/shared'
+import type { AdminUser, AdminUsersPage, ErrorCode, Role } from '@pingpint/shared'
 import { useEffect, useState } from 'react'
 import type { ApiError } from '../api'
 import { adminApi } from '../admin/api'
+import { useAuth } from '../auth/context'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 import { useI18n } from '../i18n/context'
 import { Icon } from '../Icon'
 
-// Design DS-013: docs/design/mocks/DS-013.admin-users.html
+// Design DS-013 (the Action column and its dialogs, 2026-12-20): docs/design/mocks/DS-013.admin-users.html
 export function Admin() {
   const { t } = useI18n()
+  const { user: me } = useAuth()
   const [page, setPage] = useState(1)
   const [attempt, setAttempt] = useState(0)
   /** The last page that arrived: it stays on screen while the next one loads or fails. */
   const [data, setData] = useState<AdminUsersPage | null>(null)
   /** How the latest request ended, and which request that was. */
   const [outcome, setOutcome] = useState<{ request: string; failure: ErrorCode | null } | null>(null)
+  /** The change the admin is being asked to confirm, the row being saved, and what went wrong. */
+  const [asking, setAsking] = useState<{ user: AdminUser; role: Role } | null>(null)
+  const [savingId, setSavingId] = useState<string | null>(null)
+  const [changeFailure, setChangeFailure] = useState<ErrorCode | null>(null)
   const request = `${page}.${attempt}`
   const loading = outcome?.request !== request
   const failure = outcome?.request === request ? outcome.failure : null
@@ -32,6 +39,39 @@ export function Admin() {
       current = false
     }
   }, [page, attempt])
+
+  function ask(user: AdminUser, role: Role) {
+    setChangeFailure(null)
+    setAsking({ user, role })
+  }
+
+  async function change({ user, role }: { user: AdminUser; role: Role }) {
+    setAsking(null)
+    setSavingId(user.id)
+    try {
+      const changed = await adminApi.setRole(user.id, role)
+      setData((current) => current && { ...current, users: current.users.map((u) => (u.id === changed.id ? changed : u)) })
+    } catch (error) {
+      setChangeFailure((error as ApiError).code)
+    }
+    setSavingId(null)
+  }
+
+  /** The button that fits the row, or the reason there is none. The server checks every change itself. */
+  function action(user: AdminUser) {
+    if (user.id === me?.id) return <span className="why">{t.admin.you}</span>
+    if (user.isEnvAdmin) return <span className="why">{t.admin.serverAdmin}</span>
+    if (user.role === 'ADMIN') return button(user, 'HOST', t.admin.makeHost)
+    if (!user.emailConfirmed) return <span className="why">{t.admin.needsConfirm}</span>
+    return button(user, 'ADMIN', t.admin.makeAdmin)
+  }
+  const button = (user: AdminUser, role: Role, label: string) => (
+    <span className="act">
+      <button type="button" className="btn btn-secondary" disabled={savingId === user.id} onClick={() => ask(user, role)}>
+        {label}
+      </button>
+    </span>
+  )
 
   const date = (iso: string) =>
     new Date(iso).toLocaleDateString(t.dashboard.dateLocale, { day: 'numeric', month: 'short', year: 'numeric' })
@@ -58,6 +98,15 @@ export function Admin() {
         </div>
       )}
 
+      {changeFailure && (
+        <div className="alert banner-top" role="alert">
+          <span className="mark" aria-hidden="true">
+            !
+          </span>
+          <p>{t.errors[changeFailure]}</p>
+        </div>
+      )}
+
       {loading && !data && (
         <>
           <p className="sr" role="status">
@@ -80,6 +129,7 @@ export function Admin() {
                 <th scope="col" className="num">
                   {t.admin.quizzes}
                 </th>
+                <th scope="col">{t.admin.action}</th>
               </tr>
             </thead>
             <tbody>
@@ -97,6 +147,7 @@ export function Admin() {
                   <td data-label={t.admin.quizzes} className="num">
                     {user.quizCount}
                   </td>
+                  <td data-label={t.admin.action}>{action(user)}</td>
                 </tr>
               ))}
             </tbody>
@@ -113,6 +164,17 @@ export function Admin() {
             </button>
           </nav>
         </>
+      )}
+
+      {asking && (
+        <ConfirmDialog
+          title={asking.role === 'ADMIN' ? t.admin.makeAdminTitle(asking.user.name) : t.admin.makeHostTitle(asking.user.name)}
+          text={asking.role === 'ADMIN' ? t.admin.makeAdminText : t.admin.makeHostText}
+          cancel={t.admin.cancel}
+          confirm={asking.role === 'ADMIN' ? t.admin.makeAdmin : t.admin.makeHost}
+          onCancel={() => setAsking(null)}
+          onConfirm={() => change(asking)}
+        />
       )}
     </>
   )

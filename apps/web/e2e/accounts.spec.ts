@@ -150,6 +150,16 @@ test('an admin can log in with the username and open the admin page', async ({ p
   await expect(page.getByRole('button', { name: 'Previous' })).toBeEnabled()
   await page.getByRole('button', { name: 'Previous' }).click()
   await expect(page.getByText(/^Page 1 of \d+$/)).toBeVisible()
+
+  // Roles: nothing to click on your own row; a host is made an admin and then a host again (D-031).
+  await expect(page.getByRole('row').filter({ hasText: 'admin@e2e.invalid' })).toContainText("That's you")
+  const extra = page.getByRole('row').filter({ hasText: 'extra1@e2e.invalid' })
+  await extra.getByRole('button', { name: 'Make admin' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Make admin' }).click()
+  await expect(extra.getByRole('button', { name: 'Make host' })).toBeVisible()
+  await extra.getByRole('button', { name: 'Make host' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Make host' }).click()
+  await expect(extra.getByRole('button', { name: 'Make admin' })).toBeVisible()
 })
 
 test('the email is in the language chosen with the toggle', async ({ page, request }) => {
