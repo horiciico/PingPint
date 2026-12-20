@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { ADMIN, DISABLED, FORGETFUL, fillLogin, HOST, linkFromEmail, logIn, PASSWORD, UNCONFIRMED } from './accounts'
+import { ADMIN_USERNAME, DISABLED, FORGETFUL, fillLogin, HOST, linkFromEmail, logIn, PASSWORD, UNCONFIRMED } from './accounts'
 
 test('a new host registers, confirms the email, logs in, stays signed in after a reload and logs out', async ({
   page,
@@ -81,7 +81,7 @@ for (const [why, email, password] of [
   test(`${why} is refused`, async ({ page }) => {
     await page.goto('/login')
     await fillLogin(page, email, password)
-    await expect(page.getByRole('alert')).toContainText('Wrong email or password.')
+    await expect(page.getByRole('alert')).toContainText('Wrong email, username or password.')
     await expect(page).toHaveURL('/login')
   })
 }
@@ -131,8 +131,12 @@ test('a host is not allowed on the admin page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Not allowed' })).toBeVisible()
 })
 
-test('an admin can open the admin page', async ({ page }) => {
-  await logIn(page, ADMIN)
+// With the username: the suite has no login to spare for a second admin login (10 a minute).
+// Logging in with the admin's email is covered by the server tests.
+test('an admin can log in with the username and open the admin page', async ({ page }) => {
+  await page.goto('/login')
+  await fillLogin(page, ADMIN_USERNAME)
+  await expect(page).toHaveURL('/admin')
   await page.goto('/admin')
   await expect(page.getByRole('heading', { level: 1, name: 'Admin' })).toBeVisible()
 })

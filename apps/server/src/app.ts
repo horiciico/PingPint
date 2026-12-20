@@ -13,7 +13,8 @@ export function buildApp({
   jwtSecret = process.env.JWT_SECRET,
   mailer = noMailer,
   appUrl = process.env.APP_URL ?? 'http://localhost:5173',
-}: { logger?: boolean; jwtSecret?: string; mailer?: Mailer; appUrl?: string } = {}) {
+  adminEmail = process.env.ADMIN_EMAIL ?? '',
+}: { logger?: boolean; jwtSecret?: string; mailer?: Mailer; appUrl?: string; adminEmail?: string } = {}) {
   if (!jwtSecret) throw new Error('JWT_SECRET is not set')
   // One proxy (Vite or nginx) sits in front: take the client address from it.
   const app = Fastify({ logger, trustProxy: (_address, hop) => hop === 0 })
@@ -27,7 +28,7 @@ export function buildApp({
   app.register(cookie)
   app.register(jwt, { secret: jwtSecret, cookie: { cookieName: COOKIE_NAME, signed: false } })
   app.register(rateLimit, { global: false })
-  app.register(authRoutes, { prefix: '/api/auth', mailer, appUrl })
+  app.register(authRoutes, { prefix: '/api/auth', mailer, appUrl, adminEmail: adminEmail.trim().toLowerCase() })
   app.register(quizRoutes, { prefix: '/api/quizzes' })
 
   app.get('/health', async () => ({ status: 'ok' }))

@@ -4,6 +4,7 @@ import { expect, type APIRequestContext, type BrowserContext, type Page } from '
 export const PASSWORD = 'E2e-Password-1'
 export const HOST = 'host@e2e.invalid'
 export const ADMIN = 'admin@e2e.invalid'
+export const ADMIN_USERNAME = 'e2e-admin' // from e2e.env, like the admin itself
 export const DISABLED = 'disabled@e2e.invalid'
 export const UNCONFIRMED = 'unconfirmed@e2e.invalid'
 export const FORGETFUL = 'forgetful@e2e.invalid'
@@ -32,7 +33,7 @@ export async function linkFromEmail(request: APIRequestContext, to: string, page
 }
 
 export async function fillLogin(page: Page, email: string, password = PASSWORD) {
-  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Email or username').fill(email)
   await page.getByLabel('Password').fill(password)
   await page.getByRole('main').getByRole('button', { name: 'Log in' }).click()
 }
@@ -44,7 +45,7 @@ const sessions = new Map<string, Awaited<ReturnType<BrowserContext['storageState
 export async function logIn(page: Page, email: string) {
   await page.goto('/login')
   await fillLogin(page, email)
-  await expect(page.getByRole('heading', { level: 1, name: 'Host dashboard' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: email === ADMIN ? 'Admin' : 'Host dashboard' })).toBeVisible()
   sessions.set(email, await page.context().storageState())
 }
 

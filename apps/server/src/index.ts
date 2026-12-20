@@ -1,4 +1,5 @@
 import { buildApp } from './app.js'
+import { ensureAdmin } from './auth/admin.js'
 import { smtpMailer } from './auth/mail.js'
 import { cleanUp } from './auth/tokens.js'
 
@@ -16,6 +17,9 @@ const cleanUpNow = () => cleanUp().catch((error: unknown) => app.log.error({ err
 void cleanUpNow()
 const cleanUpTimer = setInterval(cleanUpNow, 60 * 60 * 1000)
 app.addHook('onClose', async () => clearInterval(cleanUpTimer))
+
+// Before listening, so the admin can log in as soon as the server answers (D-031).
+await ensureAdmin(process.env, app.log).catch((error: unknown) => app.log.error({ err: error }, 'Could not set up the admin'))
 
 await app.listen({
   host: process.env.HOST ?? '0.0.0.0',

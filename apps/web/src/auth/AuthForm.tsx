@@ -4,6 +4,7 @@ import { Navigate, useLocation } from 'react-router'
 import { useI18n } from '../i18n/context'
 import type { ApiError } from './api'
 import { useAuth } from './context'
+import { homeOf } from './guards'
 import { useCountdown } from './useCountdown'
 
 /** By field. Codes, not text, so a shown error follows a language change. */
@@ -44,14 +45,14 @@ export function AuthForm({
   const { t } = useI18n()
   const pause = limited ?? { title: t.login.limitedTitle, text: t.login.limitedText }
   const { user } = useAuth()
-  const from = (useLocation().state as { from?: string } | null)?.from ?? '/host'
+  const from = (useLocation().state as { from?: string } | null)?.from
   const [errors, setErrors] = useState<Errors>({})
   const [failure, setFailure] = useState<ErrorCode | ''>('')
   const [busy, setBusy] = useState(false)
   const [wait, setWait] = useCountdown() // seconds left after "too many attempts"
 
   // Signed in (just now, or already): go on.
-  if (user) return <Navigate to={from} replace />
+  if (user) return <Navigate to={from ?? homeOf(user)} replace />
 
   async function submit(e: FormEvent) {
     e.preventDefault()

@@ -76,6 +76,6 @@ test.describe('in a Romanian browser', () => {
     await page.getByLabel('Email').fill('nobody@e2e.invalid')
     await page.getByLabel('Parolă').fill('Wrong-Password-1')
     await page.getByRole('main').getByRole('button', { name: 'Intră în cont' }).click()
-    await expect(page.getByRole('alert')).toContainText('Email sau parolă greșită.')
+    await expect(page.getByRole('alert')).toContainText('Email, nume de utilizator sau parolă greșită.')
   })
 })
