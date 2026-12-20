@@ -133,6 +133,31 @@ describe('log in', () => {
     expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('')
   })
 
+  it.each([
+    ['an admin', admin, '/admin', 'Admin'],
+    ['a host', host, '/host', 'Host dashboard'],
+  ])('takes %s to their own page', async (_who, user, path, title) => {
+    fakeApi(null, { 'POST /api/auth/login': reply(200, { user }) })
+    const router = renderAt('/login')
+    await heading('Log in')
+    type('Email or username', user.email)
+    type('Password', 'Abcdefg1')
+    fireEvent.click(submit('Log in'))
+    await heading(title)
+    expect(router.state.location.pathname).toBe(path)
+  })
+
+  it('returns an admin to the page that was asked for', async () => {
+    fakeApi(null, { 'POST /api/auth/login': reply(200, { user: admin }) })
+    const router = renderAt('/host')
+    await heading('Log in')
+    type('Email or username', admin.email)
+    type('Password', 'Abcdefg1')
+    fireEvent.click(submit('Log in'))
+    await heading('Host dashboard')
+    expect(router.state.location.pathname).toBe('/host')
+  })
+
   it('checks the fields before sending', async () => {
     const fetch = fakeApi(null)
     renderAt('/login')
