@@ -2,6 +2,7 @@ import type { ErrorCode } from '@pingpint/shared'
 
 const seconds = (n: number) => `${n} ${n === 1 ? 'second' : 'seconds'}`
 const questions = (n: number) => `${n} ${n === 1 ? 'question' : 'questions'}`
+const users = (n: number) => `${n} ${n === 1 ? 'user' : 'users'}`
 
 /** Every text the web app shows, in English (D-029). This file sets the shape the others follow. */
 export const en = {
@@ -63,7 +64,6 @@ export const en = {
     display: 'The question, the correct answer and the live leaderboard for the projector.',
     event: (id: string) => `Event: ${id}`,
     eventText: 'Final results, event history and statistics per question.',
-    admin: 'Administration of the platform.',
     notFound: 'Page not found',
     goHome: 'Go to the home page',
   },
@@ -160,6 +160,26 @@ export const en = {
     doneText: 'Log in with your new password. Other devices have been logged out.',
     failed: "We couldn't check your link",
     newLink: 'Ask for a new link',
+  },
+  admin: {
+    users: 'Users',
+    loading: 'Loading the users…',
+    retry: 'Try again',
+    name: 'Name',
+    email: 'Email',
+    role: 'Role',
+    emailStatus: 'Email status',
+    signedUp: 'Signed up',
+    quizzes: 'Quizzes',
+    roles: { HOST: 'Host', ADMIN: 'Admin' },
+    confirmed: 'Confirmed',
+    notConfirmed: 'Not confirmed',
+    disabled: 'Disabled',
+    pages: 'Pages',
+    previous: 'Previous',
+    next: 'Next',
+    pageOf: (page: number, pages: number) => `Page ${page} of ${pages}`,
+    count: users,
   },
   dashboard: {
     loading: 'Loading your quizzes…',

@@ -16,6 +16,7 @@
 - C-005 · Auth HTTP API with the language of the emails · provided · _superseded-by C-007_
 - C-006 · Quiz HTTP API · provided
 - C-007 · Auth HTTP API with username login · provided
+- C-008 · Admin HTTP API · provided
 
 ---
 
@@ -146,6 +147,17 @@
 - **Errors:** `{ code, message, errors?: { field: message }, errorCodes?: { field: code } }`. The codes are `ErrorCode` in `packages/shared/src/errors.ts`; the web app shows its own text for them and never `message`, which is English for logs and other callers. `429` also sends `retry-after` (seconds).
 - **Cookie:** `pp_session`, see D-032.
 - **Evidence:** plan approved in the chat, 2026-12-20
+- **Confirmed:** 2026-12-20
+
+## C-008 · Admin HTTP API
+- **Status:** approved
+- **Date:** 2026-12-20
+- **Provider:** `apps/server/src/admin/`. **Consumer:** `apps/web/src/admin/api.ts`, used by `pages/Admin.tsx`. Types: `packages/shared/src/admin.ts`.
+- **Interface:** the endpoint below (D-031, D-005). Every route under `/api/admin` needs a session (`401 not_logged_in`) and the role admin, judged by the database (`403 forbidden`).
+- `GET /api/admin/users?page=N` → `200 { users, page, pages, total }`, `N` a whole number from 1 (default 1) · `400` for anything else (`errorCodes.page`). Ten users to a page, newest sign-up first. A page past the end answers the last page, and `page` says which one it is.
+- **User row:** `{ id, name, email, role: "HOST" | "ADMIN", createdAt, emailConfirmed, isActive, quizCount }`. Never the password hash.
+- **Errors:** as in C-007.
+- **Evidence:** plan and mock approved in the chat, 2026-12-20 (paging: the user's change)
 - **Confirmed:** 2026-12-20
 
 ## Consumed

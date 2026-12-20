@@ -9,6 +9,13 @@ function seconds(n: number) {
   return form === 'few' ? `${n} secunde` : `${n} de secunde`
 }
 
+/** "1 utilizator", "2 utilizatori", "20 de utilizatori". */
+function users(n: number) {
+  const form = plural.select(n)
+  if (form === 'one') return `${n} utilizator`
+  return form === 'few' ? `${n} utilizatori` : `${n} de utilizatori`
+}
+
 /** "1 întrebare", "2 întrebări", "20 de întrebări". */
 function questions(n: number) {
   const form = plural.select(n)
@@ -74,7 +81,6 @@ export const ro: Messages = {
     display: 'Întrebarea, răspunsul corect și clasamentul în timp real pentru proiector.',
     event: (id) => `Eveniment: ${id}`,
     eventText: 'Rezultatele finale, istoricul evenimentului și statistici pe întrebare.',
-    admin: 'Administrarea platformei.',
     notFound: 'Pagina nu a fost găsită',
     goHome: 'Mergi la pagina principală',
   },
@@ -170,6 +176,26 @@ export const ro: Messages = {
     doneText: 'Intră în cont cu parola nouă. Celelalte dispozitive au fost deconectate.',
     failed: 'Nu am putut verifica linkul',
     newLink: 'Cere un link nou',
+  },
+  admin: {
+    users: 'Utilizatori',
+    loading: 'Se încarcă utilizatorii…',
+    retry: 'Încearcă din nou',
+    name: 'Nume',
+    email: 'Email',
+    role: 'Rol',
+    emailStatus: 'Stare email',
+    signedUp: 'Înscris la',
+    quizzes: 'Quiz-uri',
+    roles: { HOST: 'Gazdă', ADMIN: 'Admin' },
+    confirmed: 'Confirmat',
+    notConfirmed: 'Neconfirmat',
+    disabled: 'Dezactivat',
+    pages: 'Pagini',
+    previous: 'Înapoi',
+    next: 'Înainte',
+    pageOf: (page, pages) => `Pagina ${page} din ${pages}`,
+    count: users,
   },
   dashboard: {
     loading: 'Se încarcă quiz-urile tale…',

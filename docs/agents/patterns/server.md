@@ -17,3 +17,12 @@
 - **Why:** There is no separate ownership check to forget, and ids reveal nothing.
 - **Evidence:** `apps/server/src/quizzes/routes.ts`, `quizzes.test.ts`
 - **Source:** agent · confidence medium
+
+## PATTERN-005 · A list that can grow is paged by the server
+- **Status:** candidate
+- **Date:** 2026-12-20
+- **How:** The list route takes `?page=N` (whole number from 1, anything else `400`), counts the rows, reads one page with `skip`/`take` and a total order (`createdAt` then `id`), and answers `{ items, page, pages, total }`. A page past the end gives the last page, with its real number, so the screen has no empty page to handle. The screen keeps the last page that arrived while the next one loads or fails.
+- **Example:** `GET /api/admin/users` in `apps/server/src/admin/routes.ts`, `pages/Admin.tsx`
+- **Why:** The same rules for every paged list; no empty-page case; a failed page keeps the list.
+- **Evidence:** `apps/server/src/admin/`, `apps/web/src/pages/Admin.tsx`, plan approved 2026-12-20
+- **Source:** agent · confidence medium

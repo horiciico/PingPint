@@ -139,6 +139,17 @@ test('an admin can log in with the username and open the admin page', async ({ p
   await expect(page).toHaveURL('/admin')
   await page.goto('/admin')
   await expect(page.getByRole('heading', { level: 1, name: 'Admin' })).toBeVisible()
+
+  // The user list shows ten to a page; the seed holds more than ten accounts.
+  const rows = page.getByRole('table').getByRole('row')
+  await expect(rows).toHaveCount(11) // the header and ten users
+  await expect(page.getByText(/^Page 1 of \d+$/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Previous' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.getByText(/^Page 2 of \d+$/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Previous' })).toBeEnabled()
+  await page.getByRole('button', { name: 'Previous' }).click()
+  await expect(page.getByText(/^Page 1 of \d+$/)).toBeVisible()
 })
 
 test('the email is in the language chosen with the toggle', async ({ page, request }) => {

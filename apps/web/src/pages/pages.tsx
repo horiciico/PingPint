@@ -52,16 +52,6 @@ export function EventResults() {
   )
 }
 
-export function Admin() {
-  const { t } = useI18n()
-  return (
-    <div className="plain">
-      <h1>{t.pages.admin}</h1>
-      <p>{t.placeholder.admin}</p>
-    </div>
-  )
-}
-
 export function NotFound() {
   const { t } = useI18n()
   return (

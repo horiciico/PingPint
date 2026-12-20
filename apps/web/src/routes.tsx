@@ -5,11 +5,11 @@ import { LanguageProvider } from './i18n/LanguageProvider'
 import { Layout } from './Layout'
 import { CheckEmail } from './pages/CheckEmail'
 import { ForgotPassword } from './pages/ForgotPassword'
+import { Admin } from './pages/Admin'
 import { Dashboard } from './pages/Dashboard'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
 import {
-  Admin,
   EventResults,
   HostGameControl,
   NotFound,
