@@ -92,6 +92,13 @@ describe.skipIf(!process.env.DATABASE_URL)('the admin from the environment (D-03
       expect((await login(env.ADMIN_EMAIL, 'Other-pass-1')).statusCode).toBe(401)
     })
 
+    it('keeps the quizzes of an account it takes over', async () => {
+      const host = await addHost(env.ADMIN_EMAIL)
+      const quiz = await getDb().quiz.create({ data: { title: 'Pub night', ownerId: host.id } })
+      await ensureAdmin(env, log)
+      expect(await getDb().quiz.findMany({ where: { ownerId: host.id } })).toEqual([quiz])
+    })
+
     it('sets the password from the environment again after it changes', async () => {
       await ensureAdmin(env, log)
       await ensureAdmin({ ...env, ADMIN_PASSWORD: 'Newpass123' }, log)
@@ -125,6 +132,15 @@ describe.skipIf(!process.env.DATABASE_URL)('the admin from the environment (D-03
       const res = await post('/api/auth/reset-password', { token, password: 'Newpass123', language: 'en' })
       expect(res.json().code).toBe('link_gone')
       expect((await login(env.ADMIN_EMAIL)).statusCode).toBe(200)
+    })
+
+    it('works again for the previous admin once the email in the environment changes', async () => {
+      const next = `next${DOMAIN}`
+      await ensureAdmin({ ...env, ADMIN_EMAIL: next }, log)
+      await app.close()
+      app = buildApp({ mailer: async (mail) => void mails.push(mail), adminEmail: next }).app
+      expect((await forgot(env.ADMIN_EMAIL)).statusCode).toBe(204)
+      expect((await forgot(next)).statusCode).toBe(404)
     })
 
     it('still works for another admin', async () => {
