@@ -4,6 +4,7 @@ import { expect, type APIRequestContext, type BrowserContext, type Page } from '
 export const PASSWORD = 'E2e-Password-1'
 export const HOST = 'host@e2e.invalid'
 export const ADMIN = 'admin@e2e.invalid'
+export const ADMIN_USERNAME = 'e2e-admin' // from e2e.env, like the admin itself
 export const DISABLED = 'disabled@e2e.invalid'
 export const UNCONFIRMED = 'unconfirmed@e2e.invalid'
 export const FORGETFUL = 'forgetful@e2e.invalid'
