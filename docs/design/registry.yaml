@@ -24,7 +24,7 @@ designs:
     mock: mocks/DS-003.login.html
     source: apps/web/src/pages/Login.tsx
     screens: screens/DS-003.light.png, screens/DS-003.dark.png, screens/DS-003.unconfirmed.light.png, screens/DS-003.unconfirmed.dark.png
-    notes: Approved 2026-12-08. States "email not confirmed" and "resent" approved 2026-12-10 (D-027). "Forgot your password?" link approved 2026-12-10 (D-028).
+    notes: Approved 2026-12-08. States "email not confirmed" and "resent" approved 2026-12-10 (D-027). "Forgot your password?" link approved 2026-12-10 (D-028). "Email or username" wording approved 2026-12-20 (D-032).
   - id: DS-004
     kind: screen
     name: Create account

@@ -105,7 +105,7 @@ describe('navigation', () => {
 
 describe('log in', () => {
   const fill = () => {
-    type('Email', 'ana@example.com')
+    type('Email or username', 'ana@example.com')
     type('Password', 'Abcdefg1')
     fireEvent.click(submit('Log in'))
   }
@@ -119,12 +119,51 @@ describe('log in', () => {
     expect(router.state.location.pathname).toBe('/host/quizzes/7')
   })
 
+  it('logs in with a username, and does not offer it as the email to reset', async () => {
+    const fetch = fakeApi(null, { 'POST /api/auth/login': reply(401, { code: 'wrong_credentials' }) })
+    renderAt('/login')
+    await heading('Log in')
+    type('Email or username', 'boss')
+    type('Password', 'Abcdefg1')
+    fireEvent.click(submit('Log in'))
+    await screen.findByRole('alert')
+    expect(sentBody(fetch)).toEqual({ email: 'boss', password: 'Abcdefg1' })
+    fireEvent.click(screen.getByRole('link', { name: 'Forgot your password?' }))
+    await heading('Reset your password')
+    expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('')
+  })
+
+  it.each([
+    ['an admin', admin, '/admin', 'Admin'],
+    ['a host', host, '/host', 'Host dashboard'],
+  ])('takes %s to their own page', async (_who, user, path, title) => {
+    fakeApi(null, { 'POST /api/auth/login': reply(200, { user }) })
+    const router = renderAt('/login')
+    await heading('Log in')
+    type('Email or username', user.email)
+    type('Password', 'Abcdefg1')
+    fireEvent.click(submit('Log in'))
+    await heading(title)
+    expect(router.state.location.pathname).toBe(path)
+  })
+
+  it('returns an admin to the page that was asked for', async () => {
+    fakeApi(null, { 'POST /api/auth/login': reply(200, { user: admin }) })
+    const router = renderAt('/host')
+    await heading('Log in')
+    type('Email or username', admin.email)
+    type('Password', 'Abcdefg1')
+    fireEvent.click(submit('Log in'))
+    await heading('Host dashboard')
+    expect(router.state.location.pathname).toBe('/host')
+  })
+
   it('checks the fields before sending', async () => {
     const fetch = fakeApi(null)
     renderAt('/login')
     await heading('Log in')
     fireEvent.click(submit('Log in'))
-    expect(await screen.findByText('Enter a valid email address.')).toBeTruthy()
+    expect(await screen.findByText('Enter your email or username.')).toBeTruthy()
     expect(screen.getByText('Enter your password.')).toBeTruthy()
     expect(fetch).toHaveBeenCalledTimes(1)
   })
@@ -134,7 +173,7 @@ describe('log in', () => {
     renderAt('/login')
     await heading('Log in')
     fill()
-    expect((await screen.findByRole('alert')).textContent).toContain('Wrong email or password.')
+    expect((await screen.findByRole('alert')).textContent).toContain('Wrong email, username or password.')
   })
 
   it('explains a 429, counts down and blocks the button until then', async () => {
@@ -351,7 +390,7 @@ describe('log in before confirming the email', () => {
     })
     renderAt('/login')
     await heading('Log in')
-    type('Email', ' ana@example.com ')
+    type('Email or username', ' ana@example.com ')
     type('Password', 'Abcdefg1')
     fireEvent.click(submit('Log in'))
     const alert = await screen.findByRole('alert')
@@ -369,7 +408,7 @@ describe('log in before confirming the email', () => {
     })
     renderAt('/login')
     await heading('Log in')
-    type('Email', 'ana@example.com')
+    type('Email or username', 'ana@example.com')
     type('Password', 'Abcdefg1')
     fireEvent.click(submit('Log in'))
     fireEvent.click(within(await screen.findByRole('alert')).getByRole('button', { name: 'Resend email' }))
@@ -385,7 +424,7 @@ describe('reset your password (DS-008)', () => {
     fakeApi(null)
     const router = renderAt('/login')
     await heading('Log in')
-    type('Email', 'ana@example.com')
+    type('Email or username', 'ana@example.com')
     fireEvent.click(screen.getByRole('link', { name: 'Forgot your password?' }))
     await heading('Reset your password')
     expect(router.state.location.pathname).toBe('/forgot-password')

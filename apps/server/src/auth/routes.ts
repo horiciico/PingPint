@@ -19,9 +19,11 @@ export interface AuthOptions {
   mailer: Mailer
   /** The site's own address, for the links in emails. */
   appUrl: string
+  /** The admin from the environment: no password reset, the password is set there (D-033). */
+  adminEmail: string
 }
 
-export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthOptions) {
+export async function authRoutes(app: FastifyInstance, { mailer, appUrl, adminEmail }: AuthOptions) {
   /** Sends without waiting. A failed send is logged; the user can ask again. */
   function send(mail: Mail) {
     mailer(mail).catch((error: unknown) => {
@@ -109,7 +111,8 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
     async (request, reply) => {
       const input = parse(loginSchema, request.body, reply)
       if (!input) return reply
-      const user = await getDb().user.findUnique({ where: { email: input.email } })
+      const where = input.email.includes('@') ? { email: input.email } : { username: input.email }
+      const user = await getDb().user.findUnique({ where })
       const matches = await bcrypt.compare(input.password, user?.passwordHash ?? NO_ACCOUNT_HASH)
       if (!user?.isActive || !matches) {
         return reply.code(401).send(problem('wrong_credentials'))
@@ -176,7 +179,7 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
       if (!input) return reply
       const user = await getDb().user.findUnique({ where: { email: input.email } })
       // Pending sign-ups are not accounts (D-027); the user chose to say so plainly (D-028).
-      if (!user?.isActive || !user.emailVerifiedAt) {
+      if (!user?.isActive || !user.emailVerifiedAt || user.email === adminEmail) {
         return reply.code(404).send(fieldProblems('no_account', { email: 'email_no_account' }))
       }
       const link = `${appUrl}/reset-password?token=${await newEmailToken(user.id, 'RESET_PASSWORD')}`
@@ -185,19 +188,23 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl }: AuthO
     },
   )
 
+  /** Only an active account can reset, and never the admin from the environment (D-033). */
+  const mayReset = <T extends { email: string; isActive: boolean }>(user: T | null): user is T =>
+    !!user?.isActive && user.email !== adminEmail
+
   // Opening the link only checks it; it is used up when the new password is saved (D-028).
   app.post('/reset-password/check', async (request, reply) => {
     const input = parse(verifySchema, request.body, reply)
     if (!input) return reply
-    return (await findEmailToken(input.token, 'RESET_PASSWORD'))?.isActive ? {} : linkGone(reply)
+    return mayReset(await findEmailToken(input.token, 'RESET_PASSWORD')) ? {} : linkGone(reply)
   })
 
   app.post('/reset-password', async (request, reply) => {
     const input = parse(resetSchema, request.body, reply)
     if (!input) return reply
     const user = await findEmailToken(input.token, 'RESET_PASSWORD')
-    // Only an active account can reset (D-028), even with a link sent before it was disabled.
-    if (!user?.isActive) return linkGone(reply)
+    // Also with a link sent before the account was disabled or became that admin.
+    if (!mayReset(user)) return linkGone(reply)
     if (await bcrypt.compare(input.password, user.passwordHash)) {
       return reply.code(400).send(fieldProblems('invalid_fields', { password: 'password_same' }))
     }

@@ -1,3 +1,4 @@
+import type { PublicUser } from '@pingpint/shared'
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
 import { useI18n } from '../i18n/context'
 import { useAuth } from './context'
@@ -30,10 +31,13 @@ export function ProtectedRoute({ adminOnly = false }: { adminOnly?: boolean }) {
   return <Outlet />
 }
 
+/** Where a signed-in person starts. */
+export const homeOf = (user: PublicUser) => (user.role === 'ADMIN' ? '/admin' : '/host')
+
 /** The landing page is for visitors. While we still ask who is signed in, it is shown. */
 export function VisitorsOnly() {
   const { user } = useAuth()
-  return user ? <Navigate to="/host" replace /> : <Outlet />
+  return user ? <Navigate to={homeOf(user)} replace /> : <Outlet />
 }
 
 export const AdminRoute = () => <ProtectedRoute adminOnly />

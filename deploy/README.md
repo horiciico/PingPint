@@ -23,6 +23,13 @@ JWT_SECRET=$(openssl rand -hex 32)
 EOF
 chmod 600 .env
 ```
+**Admin account (D-031).** To have an admin, add these to the same `.env` and redeploy (`ADMIN_USERNAME` is optional). Put a password that contains `$` in single quotes:
+```bash
+ADMIN_EMAIL=you@example.com
+ADMIN_PASSWORD='a long password with a Capital and a number'
+ADMIN_USERNAME=your-name
+```
+
 **Email (D-027).** Add the Gmail sender to the same `.env`; a deploy fails without these two lines:
 ```bash
 SMTP_USER=the-gmail-address@gmail.com

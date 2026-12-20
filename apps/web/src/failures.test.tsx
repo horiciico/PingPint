@@ -64,7 +64,7 @@ describe('server trouble', () => {
   const logIn = async () => {
     renderAt('/login')
     await heading('Log in')
-    type('Email', 'ana@example.com')
+    type('Email or username', 'ana@example.com')
     type('Password', 'Abcdefg1')
     fireEvent.click(submit())
     return screen.findByRole('alert')

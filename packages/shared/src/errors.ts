@@ -7,6 +7,7 @@ export type ErrorCode =
   | 'name_required'
   | 'name_too_long'
   | 'email_required'
+  | 'login_required'
   | 'email_invalid'
   | 'email_too_long'
   | 'email_used'

@@ -50,11 +50,20 @@
 - **Confirmed:** 2026-12-14
 
 ## D-030 · A quiz holds questions directly, is private to its creator and can be saved unfinished
-- **Status:** approved
+- **Status:** superseded-by D-034
 - **Date:** 2026-12-14
 - **Rule:** A quiz is a list of questions, with no rounds. A question has at most 4 answers, at most one marked correct. Only its creator can read, change or delete a quiz; an admin cannot. A quiz is saved in any state, even empty: the server enforces upper limits (C-006), never completeness, and there is no draft state.
 - **Why:** A skeleton editor to prove the concept. Rounds, other question types, images and CSV import are postponed, not removed from `docs/REQUIREMENTS.md`. A warning system for unfinished quizzes may come later.
 - **Rejected:** requiring a title, question text, 2 answers and exactly 1 correct one on save (in the first spec of the quiz API); a draft state
 - **Evidence:** user's answers and plan approval in the chat, 2026-12-14
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-14
+
+## D-034 · A quiz holds questions directly, is changed only by its creator and can be saved unfinished
+- **Status:** approved
+- **Date:** 2026-12-20
+- **Rule:** A quiz is a list of questions, with no rounds. A question has at most 4 answers, at most one marked correct. Only its creator can change a quiz. An admin can also read and delete any quiz, giving a reason for a deletion. A quiz is saved in any state, even empty: the server enforces upper limits (C-006), never completeness, and there is no draft state.
+- **Why:** The admin's job includes moderating quizzes.
+- **Rejected:** an admin changing a quiz; a draft state
+- **Evidence:** user's answers and plan approval in the chat, 2026-12-20
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-20
