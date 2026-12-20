@@ -89,6 +89,14 @@ designs:
     source: apps/web/src/pages/Dashboard.tsx
     screens: screens/DS-011.dark.png, screens/DS-011.light.png, screens/DS-011.dark.small.png, screens/DS-011.light.small.png, screens/DS-011.empty.dark.png, screens/DS-011.empty.light.png, screens/DS-011.delete.dark.png, screens/DS-011.delete.light.png, screens/DS-011.ro.dark.png
     notes: Approved 2026-12-15. States - loading (skeleton cards), empty, error with Try again, cards, delete confirmation. Start live is a disabled placeholder. An unnamed quiz shows as "Untitled quiz".
+  - id: DS-013
+    kind: screen
+    name: Admin - users (paged list)
+    status: implemented
+    mock: mocks/DS-013.admin-users.html
+    source: apps/web/src/pages/Admin.tsx
+    screens: screens/DS-013.dark.png, screens/DS-013.light.png, screens/DS-013.dark.small.png, screens/DS-013.ro.dark.png
+    notes: Approved 2026-12-20, with ten users to a page and Previous/Next buttons. A table on wide screens, one card per user on phones. States - loading, error with Try again, list.
   - id: DS-012
     kind: screen
     name: Quiz editor
