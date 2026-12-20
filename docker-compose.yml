@@ -41,6 +41,10 @@ services:
       HOST: 0.0.0.0
       PORT: "3000"
       JWT_SECRET: ${JWT_SECRET:?Add JWT_SECRET to .env, see .env.example}
+      # The admin account (D-031); optional.
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
       # Emails go to Mailpit, never out (D-027). Read them on http://localhost:8025.
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"

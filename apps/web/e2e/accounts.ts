@@ -32,7 +32,7 @@ export async function linkFromEmail(request: APIRequestContext, to: string, page
 }
 
 export async function fillLogin(page: Page, email: string, password = PASSWORD) {
-  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Email or username').fill(email)
   await page.getByLabel('Password').fill(password)
   await page.getByRole('main').getByRole('button', { name: 'Log in' }).click()
 }

@@ -28,8 +28,28 @@ export const registerSchema = z.object({
   language,
 })
 
-export const loginSchema = z.object({
+// What the login field holds: an email or a username (D-032). A username has no "@".
+const emailOrUsername = z
+  .string('login_required')
+  .trim()
+  .toLowerCase()
+  .min(1, 'login_required')
+  .max(254, 'email_too_long')
+
+/** The admin account named in the environment (D-031). */
+export const adminSchema = z.object({
   email,
+  password: newPassword,
+  username: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9._-]{3,30}$/, 'use 3 to 30 letters, digits, ".", "_" or "-"')
+    .optional(),
+})
+
+export const loginSchema = z.object({
+  email: emailOrUsername,
   password: z.string('password_required').min(1, 'password_required').max(1000, 'password_too_long'),
 })
 

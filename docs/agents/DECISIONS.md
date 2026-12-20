@@ -14,9 +14,10 @@
 - D-008 · Server-controlled game states
 - D-011 · State recovers from the server
 - D-015 · Game state in memory, saved to PostgreSQL
-- D-023 · Accounts: email and password, 48-hour JWT in an HttpOnly cookie
 - D-027 · Email verification before the first login
-- D-028 · Password reset by email
+- D-031 · The first admin comes from the environment
+- D-032 · Accounts: email or username and password, 48-hour JWT in an HttpOnly cookie
+- D-033 · Password reset by email, except for the admin from the environment
 
 ### [Design](decisions/design.md)
 - D-022 · Visual style: dark-first, minimal, amber accent, left drawer navigation
@@ -27,7 +28,7 @@
 - D-017 · Anyone can host; players join with a code
 - D-018 · A game holds at most 100 players
 - D-029 · All frontend text goes through i18n, in Romanian and English
-- D-030 · A quiz holds questions directly, is private to its creator and can be saved unfinished
+- D-034 · A quiz holds questions directly, is changed only by its creator and can be saved unfinished
 
 ### [Stack and tooling](decisions/stack-and-tooling.md)
 - D-012 · TypeScript on frontend and backend
