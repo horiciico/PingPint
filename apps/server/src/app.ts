@@ -3,6 +3,7 @@ import jwt from '@fastify/jwt'
 import rateLimit from '@fastify/rate-limit'
 import Fastify from 'fastify'
 import { Server } from 'socket.io'
+import { adminRoutes } from './admin/routes.js'
 import { authRoutes } from './auth/routes.js'
 import { noMailer, type Mailer } from './auth/mail.js'
 import { COOKIE_NAME } from './auth/session.js'
@@ -30,6 +31,7 @@ export function buildApp({
   app.register(rateLimit, { global: false })
   app.register(authRoutes, { prefix: '/api/auth', mailer, appUrl, adminEmail: adminEmail.trim().toLowerCase() })
   app.register(quizRoutes, { prefix: '/api/quizzes' })
+  app.register(adminRoutes, { prefix: '/api/admin' })
 
   app.get('/health', async () => ({ status: 'ok' }))
 

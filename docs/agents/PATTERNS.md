@@ -9,6 +9,7 @@
 ### [Server](patterns/server.md)
 - PATTERN-001 · Outside services are passed into buildApp · candidate
 - PATTERN-003 · Every query on a user's data is limited to that user · candidate
+- PATTERN-005 · A list that can grow is paged by the server · candidate
 
 ### [Web](patterns/web.md)
 - PATTERN-002 · Screens keep error codes and translate when they render · candidate

@@ -20,6 +20,8 @@ await db.user.createMany({
     { name: 'Disabled Host', email: 'disabled@e2e.invalid', passwordHash, isActive: false, emailVerifiedAt },
     { name: 'Unconfirmed Host', email: 'unconfirmed@e2e.invalid', passwordHash },
     { name: 'Forgetful Host', email: 'forgetful@e2e.invalid', passwordHash, emailVerifiedAt },
+    // Enough accounts to fill more than one page of the admin's user list.
+    ...Array.from({ length: 8 }, (_, n) => ({ name: `Extra Host ${n + 1}`, email: `extra${n + 1}@e2e.invalid`, passwordHash, emailVerifiedAt })),
   ],
 })
 await db.$disconnect()
