@@ -9,7 +9,7 @@ if (!database.endsWith('_e2e')) {
 }
 
 // Throwaway test accounts; the same values are in apps/web/e2e/accounts.ts.
-// The admin is not here: the server creates it from e2e.env when it starts (D-031).
+// The admin is not here: the server creates it from the e2e settings (E2E_ENV in scripts/test-runner.mjs) when it starts (D-031).
 const passwordHash = await bcrypt.hash('E2e-Password-1', 10)
 const emailVerifiedAt = new Date()
 const db = getDb()

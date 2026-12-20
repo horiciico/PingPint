@@ -50,9 +50,11 @@ The commands behind it:
 
 ```bash
 docker compose -f docker-compose.ci.yml run --build --rm quality   # lint, type check, tests with 100% coverage
-docker compose -p pingpint-e2e --env-file e2e.env -f docker-compose.prod.yml -f docker-compose.e2e.yml run --build --rm e2e   # browser tests
-docker compose -p pingpint-e2e --env-file e2e.env -f docker-compose.prod.yml -f docker-compose.e2e.yml down -v   # clean up
+docker compose -p pingpint-e2e -f docker-compose.prod.yml -f docker-compose.e2e.yml run --build --rm e2e   # browser tests
+docker compose -p pingpint-e2e -f docker-compose.prod.yml -f docker-compose.e2e.yml down -v   # clean up
 ```
+
+The browser test commands need the throwaway settings as environment variables: `npm test` sets them itself, and so does CI (`E2E_ENV` in `scripts/test-runner.mjs`, the `e2e` job in `.github/workflows/ci.yml`). To run them by hand, export those variables first.
 
 Both use their own throwaway databases and do not touch your development data. GitHub Actions runs them on every push (`.github/workflows/ci.yml`).
 

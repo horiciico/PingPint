@@ -1,7 +1,7 @@
 # Browser tests against the production images, with a throwaway database. Added on top of
 # docker-compose.prod.yml. Run with:
-#   docker compose -p pingpint-e2e --env-file e2e.env -f docker-compose.prod.yml -f docker-compose.e2e.yml run --build --rm e2e
-#   docker compose -p pingpint-e2e --env-file e2e.env -f docker-compose.prod.yml -f docker-compose.e2e.yml down -v
+#   docker compose -p pingpint-e2e -f docker-compose.prod.yml -f docker-compose.e2e.yml run --build --rm e2e
+#   docker compose -p pingpint-e2e -f docker-compose.prod.yml -f docker-compose.e2e.yml down -v
 services:
   seed:
     build:

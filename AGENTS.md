@@ -93,7 +93,7 @@ docker compose run --rm server npm test -w @pingpint/server -w @pingpint/shared 
 docker compose run --rm web npm test -w @pingpint/web                  # web tests (page routes)
 docker compose -f docker-compose.prod.yml up --build  # production images: site :8080 (API under /api)
 docker compose -f docker-compose.ci.yml run --build --rm quality  # lint, type check, 100% coverage
-docker compose -p pingpint-e2e --env-file e2e.env -f docker-compose.prod.yml -f docker-compose.e2e.yml run --build --rm e2e  # browser tests
+docker compose -p pingpint-e2e -f docker-compose.prod.yml -f docker-compose.e2e.yml run --build --rm e2e  # browser tests; needs the variables of E2E_ENV (scripts/test-runner.mjs) exported, `npm test` sets them
 # screenshot: Playwright (D-024); no screenshot script yet
 npm test                                              # all checks with a status table; npm run test:open for Playwright's window
 python3 -X utf8 docs/agents/tools/ledger-lint.py   # check the ledger; add --fix to rebuild indexes

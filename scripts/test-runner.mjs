@@ -19,8 +19,19 @@ const ROOT = resolve(import.meta.dirname, '..')
 const LOGS = join(ROOT, 'output', 'test-logs')
 const UI_URL = 'http://localhost:8077'
 
+/** Throwaway values for the browser tests only (the same as the e2e job in .github/workflows/ci.yml). */
+export const E2E_ENV = {
+  POSTGRES_USER: 'e2e',
+  POSTGRES_PASSWORD: 'e2e-only',
+  POSTGRES_DB: 'pingpint_e2e',
+  JWT_SECRET: 'e2e-only-secret',
+  ADMIN_EMAIL: 'admin@e2e.invalid',
+  ADMIN_PASSWORD: 'E2e-Password-1',
+  ADMIN_USERNAME: 'e2e-admin',
+}
+
 const CI = ['compose', '-f', 'docker-compose.ci.yml']
-const E2E = ['compose', '-p', 'pingpint-e2e', '--env-file', 'e2e.env', '-f', 'docker-compose.prod.yml', '-f', 'docker-compose.e2e.yml']
+const E2E = ['compose', '-p', 'pingpint-e2e', '-f', 'docker-compose.prod.yml', '-f', 'docker-compose.e2e.yml']
 const E2E_OPEN = [...E2E, '-f', 'docker-compose.e2e-open.yml']
 
 const inCi = (...command) => [...CI, 'run', '--rm', '-T', '--no-deps', 'quality', ...command]
@@ -140,7 +151,7 @@ function exec(suite, args) {
   const log = join(LOGS, `${suite.id}.log`)
   appendFileSync(log, `$ docker ${args.join(' ')}\n`)
   return new Promise((done) => {
-    const child = spawn('docker', args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] })
+    const child = spawn('docker', args, { cwd: ROOT, env: { ...process.env, ...E2E_ENV }, stdio: ['ignore', 'pipe', 'pipe'] })
     for (const stream of [child.stdout, child.stderr]) {
       createInterface({ input: stream }).on('line', (line) => {
         appendFileSync(log, `${stripAnsi(line)}\n`)
@@ -181,7 +192,7 @@ function report(suites, started) {
   )
 }
 
-const docker = (args) => spawnSync('docker', args, { cwd: ROOT, stdio: 'ignore' })
+const docker = (args) => spawnSync('docker', args, { cwd: ROOT, env: { ...process.env, ...E2E_ENV }, stdio: 'ignore' })
 const cleanCi = () => docker([...CI, 'down', '-v'])
 const cleanE2e = () => docker([...E2E_OPEN, 'down', '-v'])
 
@@ -194,7 +205,7 @@ function openBrowser(url) {
 /** Starts Playwright's window as a web page and waits until Ctrl+C. */
 async function openPlaywright() {
   console.log(`\n${bold('Browser tests')}  building the production images…`)
-  const up = spawnSync('docker', [...E2E_OPEN, 'up', '--build', '-d', 'e2e'], { cwd: ROOT, stdio: 'inherit' })
+  const up = spawnSync('docker', [...E2E_OPEN, 'up', '--build', '-d', 'e2e'], { cwd: ROOT, env: { ...process.env, ...E2E_ENV }, stdio: 'inherit' })
   if (up.status !== 0) return 1
   for (let i = 0; i < 60; i++) {
     if (await fetch(UI_URL).then((r) => r.ok, () => false)) {
