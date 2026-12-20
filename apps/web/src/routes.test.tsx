@@ -74,6 +74,7 @@ describe('landing page', () => {
   })
 
   it('is not reachable by the logo either', async () => {
+    fakeApi(host)
     const router = renderAt('/host')
     await screen.findByRole('heading', { level: 1, name: 'Host dashboard' })
     fireEvent.click(within(screen.getByRole('banner')).getByRole('link', { name: /PingPint/ }))
