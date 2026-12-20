@@ -1,6 +1,6 @@
 import type { Role } from './auth.js'
 
-/** How many users the admin's list shows on a page (C-008). */
+/** How many users the admin's list shows on a page (C-009). */
 export const ADMIN_PAGE_SIZE = 10
 
 /** One row of the admin's user list. Never the password hash. */
@@ -15,6 +15,8 @@ export interface AdminUser {
   /** False when the account was switched off. */
   isActive: boolean
   quizCount: number
+  /** The admin set in the server's settings (D-031): its role cannot be changed. */
+  isEnvAdmin: boolean
 }
 
 export interface AdminUsersPage {

@@ -1,4 +1,4 @@
-import { ADMIN_PAGE_SIZE, type Role } from '@pingpint/shared'
+import { ADMIN_PAGE_SIZE, type AdminUser, type Role } from '@pingpint/shared'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { buildApp } from '../app.js'
 import { getDb } from '../db.js'
@@ -7,7 +7,7 @@ const DOMAIN = '@adminusers.test.invalid'
 // Far in the future, so these accounts come first in the list (newest first) whatever else the database holds.
 const FUTURE = Date.UTC(2999, 0, 1)
 
-describe.skipIf(!process.env.DATABASE_URL)('admin user list (C-008)', () => {
+describe.skipIf(!process.env.DATABASE_URL)('admin user list (C-009)', () => {
   let app: ReturnType<typeof buildApp>['app']
   let admin: string
   let host: string
@@ -25,7 +25,7 @@ describe.skipIf(!process.env.DATABASE_URL)('admin user list (C-008)', () => {
   }
   const users = (url: string, token?: string) =>
     app.inject({ method: 'GET', url, cookies: token ? { pp_session: token } : {} })
-  const mine = (list: { email: string }[]) => list.filter(({ email }) => email.endsWith(DOMAIN))
+  const mine = <T extends { email: string }>(list: T[]) => list.filter(({ email }) => email.endsWith(DOMAIN))
 
   beforeEach(async () => {
     await clean()
@@ -64,6 +64,7 @@ describe.skipIf(!process.env.DATABASE_URL)('admin user list (C-008)', () => {
       emailConfirmed: true,
       isActive: true,
       quizCount: 2,
+      isEnvAdmin: false,
     })
     expect(JSON.stringify(first)).not.toContain('secret-hash')
     expect(first.total).toBeGreaterThanOrEqual(14)
@@ -81,6 +82,16 @@ describe.skipIf(!process.env.DATABASE_URL)('admin user list (C-008)', () => {
     const [unconfirmed, off] = mine((await users('/api/admin/users', admin)).json().users)
     expect(unconfirmed).toMatchObject({ role: 'HOST', emailConfirmed: false, isActive: true, quizCount: 0 })
     expect(off).toMatchObject({ role: 'ADMIN', emailConfirmed: true, isActive: false })
+  })
+
+  it('marks the admin from the environment', async () => {
+    const env = buildApp({ adminEmail: `admin${DOMAIN}` }).app
+    await env.ready()
+    const res = await env.inject({ method: 'GET', url: '/api/admin/users', cookies: { pp_session: admin } })
+    await env.close()
+    const rows = mine<AdminUser>(res.json().users)
+    expect(rows.find((u) => u.name === 'admin')!.isEnvAdmin).toBe(true)
+    expect(rows.find((u) => u.name === 'host')!.isEnvAdmin).toBe(false)
   })
 
   it('answers the last page for a page past the end', async () => {

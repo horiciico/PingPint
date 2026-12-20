@@ -29,9 +29,10 @@ export function buildApp({
   app.register(cookie)
   app.register(jwt, { secret: jwtSecret, cookie: { cookieName: COOKIE_NAME, signed: false } })
   app.register(rateLimit, { global: false })
-  app.register(authRoutes, { prefix: '/api/auth', mailer, appUrl, adminEmail: adminEmail.trim().toLowerCase() })
+  const envAdmin = adminEmail.trim().toLowerCase()
+  app.register(authRoutes, { prefix: '/api/auth', mailer, appUrl, adminEmail: envAdmin })
   app.register(quizRoutes, { prefix: '/api/quizzes' })
-  app.register(adminRoutes, { prefix: '/api/admin' })
+  app.register(adminRoutes, { prefix: '/api/admin', adminEmail: envAdmin })
 
   app.get('/health', async () => ({ status: 'ok' }))
 

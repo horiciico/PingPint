@@ -95,8 +95,8 @@ designs:
     status: implemented
     mock: mocks/DS-013.admin-users.html
     source: apps/web/src/pages/Admin.tsx
-    screens: screens/DS-013.dark.png, screens/DS-013.light.png, screens/DS-013.dark.small.png, screens/DS-013.ro.dark.png
-    notes: Approved 2026-12-20, with ten users to a page and Previous/Next buttons. A table on wide screens, one card per user on phones. States - loading, error with Try again, list.
+    screens: screens/DS-013.dark.png, screens/DS-013.light.png, screens/DS-013.dark.small.png, screens/DS-013.ro.dark.png, screens/DS-013.promote.dark.png, screens/DS-013.promote.light.png
+    notes: Approved 2026-12-20, with ten users to a page and Previous/Next buttons. A table on wide screens, one card per user on phones. States - loading, error with Try again, list. Action column approved 2026-12-20 (D-031): Make admin / Make host with a confirmation (red button), or a short reason (that is you, set in the server settings, email not confirmed).
   - id: DS-012
     kind: screen
     name: Quiz editor

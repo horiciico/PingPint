@@ -16,7 +16,8 @@
 - C-005 · Auth HTTP API with the language of the emails · provided · _superseded-by C-007_
 - C-006 · Quiz HTTP API · provided
 - C-007 · Auth HTTP API with username login · provided
-- C-008 · Admin HTTP API · provided
+- C-008 · Admin HTTP API · provided · _superseded-by C-009_
+- C-009 · Admin HTTP API with role changes · provided
 
 ---
 
@@ -150,7 +151,7 @@
 - **Confirmed:** 2026-12-20
 
 ## C-008 · Admin HTTP API
-- **Status:** approved
+- **Status:** superseded-by C-009
 - **Date:** 2026-12-20
 - **Provider:** `apps/server/src/admin/`. **Consumer:** `apps/web/src/admin/api.ts`, used by `pages/Admin.tsx`. Types: `packages/shared/src/admin.ts`.
 - **Interface:** the endpoint below (D-031, D-005). Every route under `/api/admin` needs a session (`401 not_logged_in`) and the role admin, judged by the database (`403 forbidden`).
@@ -158,6 +159,17 @@
 - **User row:** `{ id, name, email, role: "HOST" | "ADMIN", createdAt, emailConfirmed, isActive, quizCount }`. Never the password hash.
 - **Errors:** as in C-007.
 - **Evidence:** plan and mock approved in the chat, 2026-12-20 (paging: the user's change)
+
+## C-009 · Admin HTTP API with role changes
+- **Status:** approved
+- **Date:** 2026-12-20
+- **Provider:** `apps/server/src/admin/`. **Consumer:** `apps/web/src/admin/api.ts`, used by `pages/Admin.tsx`. Types: `packages/shared/src/admin.ts`.
+- **Interface:** the endpoints below (D-031, D-005). Every route under `/api/admin` needs a session (`401 not_logged_in`) and the role admin, judged by the database (`403 forbidden`), so a role change applies at once, also to a session issued before.
+- `GET /api/admin/users?page=N` → `200 { users, page, pages, total }`, `N` a whole number from 1 (default 1) · `400` for anything else (`errorCodes.page`). Ten users to a page, newest sign-up first. A page past the end answers the last page, and `page` says which one it is.
+- `PUT /api/admin/users/:id/role` `{ role: "ADMIN" | "HOST" }` → `200 { user }`, the row as it now is (the same role again changes nothing) · `404 user_not_found` (unknown or malformed id) · `400` (`errorCodes.role` = `role_invalid`) · `409 cannot_change_own_role` · `409 cannot_change_env_admin` (the account of `ADMIN_EMAIL`, D-031) · `409 user_not_confirmed` (making an account an admin before its email is confirmed). A confirmed account that is switched off can be made an admin.
+- **User row:** `{ id, name, email, role: "HOST" | "ADMIN", createdAt, emailConfirmed, isActive, quizCount, isEnvAdmin }`. Never the password hash.
+- **Errors:** as in C-007; the new codes are in `packages/shared/src/errors.ts`.
+- **Evidence:** plan and mock approved in the chat, 2026-12-20
 - **Confirmed:** 2026-12-20
 
 ## Consumed
