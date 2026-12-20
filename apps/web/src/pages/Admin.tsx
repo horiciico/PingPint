@@ -1,44 +1,27 @@
-import type { AdminUser, AdminUsersPage, ErrorCode, Role } from '@pingpint/shared'
-import { useEffect, useState } from 'react'
-import type { ApiError } from '../api'
+import type { AdminUser, ErrorCode, Role } from '@pingpint/shared'
+import { useCallback, useState } from 'react'
+import { Link } from 'react-router'
 import { adminApi } from '../admin/api'
+import type { ApiError } from '../api'
+import { useLoaded } from '../admin/useLoaded'
 import { useAuth } from '../auth/context'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { LoadFailure } from '../components/LoadFailure'
+import { Pager } from '../components/Pager'
 import { useI18n } from '../i18n/context'
-import { Icon } from '../Icon'
 
-// Design DS-013 (the Action column and its dialogs, 2026-12-20): docs/design/mocks/DS-013.admin-users.html
+// Design DS-013 (the Action column and its dialogs, 2026-12-20; the count links to DS-014): docs/design/mocks/DS-013.admin-users.html
 export function Admin() {
   const { t } = useI18n()
   const { user: me } = useAuth()
   const [page, setPage] = useState(1)
-  const [attempt, setAttempt] = useState(0)
-  /** The last page that arrived: it stays on screen while the next one loads or fails. */
-  const [data, setData] = useState<AdminUsersPage | null>(null)
-  /** How the latest request ended, and which request that was. */
-  const [outcome, setOutcome] = useState<{ request: string; failure: ErrorCode | null } | null>(null)
+  const load = useCallback(() => adminApi.users(page), [page])
+  /** The last page that arrived stays on screen while the next one loads or fails. */
+  const { data, setData, loading, failure, retry } = useLoaded(load)
   /** The change the admin is being asked to confirm, the row being saved, and what went wrong. */
   const [asking, setAsking] = useState<{ user: AdminUser; role: Role } | null>(null)
   const [savingId, setSavingId] = useState<string | null>(null)
   const [changeFailure, setChangeFailure] = useState<ErrorCode | null>(null)
-  const request = `${page}.${attempt}`
-  const loading = outcome?.request !== request
-  const failure = outcome?.request === request ? outcome.failure : null
-
-  useEffect(() => {
-    let current = true
-    adminApi.users(page).then(
-      (answer) => {
-        if (!current) return
-        setData(answer)
-        setOutcome({ request: `${page}.${attempt}`, failure: null })
-      },
-      (error: ApiError) => current && setOutcome({ request: `${page}.${attempt}`, failure: error.code }),
-    )
-    return () => {
-      current = false
-    }
-  }, [page, attempt])
 
   function ask(user: AdminUser, role: Role) {
     setChangeFailure(null)
@@ -86,17 +69,7 @@ export function Admin() {
         {data && <span className="note-muted">{t.admin.count(data.total)}</span>}
       </div>
 
-      {failure && (
-        <div className="alert banner-top" role="alert">
-          <span className="mark" aria-hidden="true">
-            !
-          </span>
-          <p>{t.errors[failure]}</p>
-          <button type="button" className="btn btn-secondary" onClick={() => setAttempt((n) => n + 1)}>
-            {t.admin.retry}
-          </button>
-        </div>
-      )}
+      {failure && <LoadFailure code={failure} onRetry={retry} />}
 
       {changeFailure && (
         <div className="alert banner-top" role="alert">
@@ -145,24 +118,14 @@ export function Admin() {
                   </td>
                   <td data-label={t.admin.signedUp}>{date(user.createdAt)}</td>
                   <td data-label={t.admin.quizzes} className="num">
-                    {user.quizCount}
+                    {user.quizCount > 0 ? <Link to={`/admin/users/${user.id}`}>{user.quizCount}</Link> : user.quizCount}
                   </td>
                   <td data-label={t.admin.action}>{action(user)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <nav className="pager" aria-label={t.admin.pages}>
-            <button type="button" className="btn btn-secondary" disabled={loading || data.page <= 1} onClick={() => setPage(data.page - 1)}>
-              <Icon name="back" />
-              {t.admin.previous}
-            </button>
-            <span className="note-muted">{t.admin.pageOf(data.page, data.pages)}</span>
-            <button type="button" className="btn btn-secondary" disabled={loading || data.page >= data.pages} onClick={() => setPage(data.page + 1)}>
-              {t.admin.next}
-              <Icon name="arrow" />
-            </button>
-          </nav>
+          <Pager page={data.page} pages={data.pages} busy={loading} onPage={setPage} />
         </>
       )}
 

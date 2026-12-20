@@ -31,4 +31,22 @@ await db.user.createMany({
     })),
   ],
 })
+// A quiz for the admin to read (extra3's), with one question.
+const reader = await db.user.findUniqueOrThrow({ where: { email: 'extra3@e2e.invalid' } })
+await db.quiz.create({
+  data: {
+    title: 'Seeded pub quiz',
+    description: 'For the admin to read',
+    ownerId: reader.id,
+    questions: {
+      create: [
+        {
+          position: 0,
+          text: 'Which river flows through Cluj-Napoca?',
+          options: { create: [{ position: 0, text: 'Mureș', isCorrect: false }, { position: 1, text: 'Someș', isCorrect: true }] },
+        },
+      ],
+    },
+  },
+})
 await db.$disconnect()

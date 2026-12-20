@@ -189,6 +189,15 @@ describe('admin: users (DS-013)', () => {
     expect(screen.queryByRole('table')).toBeNull()
   })
 
+  it("links the number of quizzes to the user's quizzes, and leaves a zero as text", async () => {
+    fakeApi(admin, { [route(1)]: reply(200, first) })
+    renderAdmin()
+    const table = await main().findByRole('table')
+    const [, none, two] = within(table).getAllByRole('row')
+    expect(within(none).queryByRole('link')).toBeNull()
+    expect(within(two).getByRole('link', { name: '2' }).getAttribute('href')).toBe('/admin/users/u2')
+  })
+
   describe('roles', () => {
     const ME = admin.id // the signed-in admin of the fake API
     const ROLE = (id: string) => `PUT /api/admin/users/${id}/role`

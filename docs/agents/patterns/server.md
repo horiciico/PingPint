@@ -17,6 +17,8 @@
 - **Why:** There is no separate ownership check to forget, and ids reveal nothing.
 - **Evidence:** `apps/server/src/quizzes/routes.ts`, `quizzes.test.ts`
 - **Source:** agent · confidence medium
+- **Confirmed:** 2026-12-20
+
 
 ## PATTERN-005 · A list that can grow is paged by the server
 - **Status:** candidate
@@ -26,3 +28,5 @@
 - **Why:** The same rules for every paged list; no empty-page case; a failed page keeps the list.
 - **Evidence:** `apps/server/src/admin/`, `apps/web/src/pages/Admin.tsx`, plan approved 2026-12-20
 - **Source:** agent · confidence medium
+- **Confirmed:** 2026-12-20
+

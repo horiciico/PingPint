@@ -3,6 +3,8 @@ import type { ErrorCode } from '@pingpint/shared'
 const seconds = (n: number) => `${n} ${n === 1 ? 'second' : 'seconds'}`
 const questions = (n: number) => `${n} ${n === 1 ? 'question' : 'questions'}`
 const users = (n: number) => `${n} ${n === 1 ? 'user' : 'users'}`
+const quizzes = (n: number) => `${n} ${n === 1 ? 'quiz' : 'quizzes'}`
+const points = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`
 
 /** Every text the web app shows, in English (D-029). This file sets the shape the others follow. */
 export const en = {
@@ -191,6 +193,20 @@ export const en = {
     makeHostTitle: (name: string) => `Make ${name} a host?`,
     makeHostText: 'They lose access to the admin page. Their quizzes stay.',
     count: users,
+    backToUsers: 'Users',
+    quizCount: quizzes,
+    loadingQuizzes: 'Loading the quizzes…',
+    noQuizzes: 'This user has no quizzes yet.',
+    loadingQuiz: 'Loading the quiz…',
+    by: (name: string) => `By ${name}`,
+    created: (date: string) => `Created ${date}`,
+    readOnly: 'You are viewing this quiz as an admin. It cannot be changed here.',
+    questionOf: (n: number, total: number) => `Question ${n} of ${total}`,
+    points,
+    correct: 'Correct',
+    noQuestionText: 'No question text',
+    noAnswers: 'No answers.',
+    noQuestions: 'This quiz has no questions yet.',
   },
   dashboard: {
     loading: 'Loading your quizzes…',

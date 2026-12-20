@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PingPint — Admin: a quiz, read-only</title>
+<!-- DS-015 — Mock approved 2026-12-20. States: ?state=loading|error. A quiz with no questions shows 'This quiz has no questions yet.' Tokens: tokens.css only. -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+.page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--sp-5); }
+.lang { display: inline-flex; padding: 2px; border-radius: var(--r-3); box-shadow: inset 0 0 0 1px var(--line-2); }
+.lang button { min-width: 36px; min-height: 36px; border: 0; border-radius: var(--r-2); background: transparent; color: var(--fg-2); font: var(--fw-medium) var(--fs-mini) / 1 var(--font-sans); }
+.lang button[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent-text); font-weight: var(--fw-semibold); }
+h1 { font-size: var(--fs-title1); font-weight: var(--fw-semibold); letter-spacing: var(--ls-display); line-height: 1.15; }
+h2 { font-size: var(--fs-large); font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--fg-3); font-size: var(--fs-small); }
+.card { background: var(--bg-2); border-radius: var(--r-4); box-shadow: var(--shadow-1); padding: var(--sp-4); }
+.btn-danger { background: var(--danger); color: var(--bg-0); }
+@media (max-width: 640px) {
+  .topbar { gap: var(--sp-2); }
+  .topbar .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .topbar-end { gap: var(--sp-1); }
+  .topbar-end .btn:not(.btn-icon) { display: none; }
+  .page { padding: 0 var(--sp-4); }
+}
+
+.back { display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--fg-2); font-size: var(--fs-small); text-decoration: none; padding: var(--sp-6) 0 0; }
+.back:hover { color: var(--fg-1); }
+.head { padding: var(--sp-4) 0 var(--sp-5); display: grid; gap: var(--sp-2); }
+.head h1, .head .muted { overflow-wrap: anywhere; }
+.skeleton { display: none; height: 320px; border-radius: var(--r-4); background: var(--bg-2); margin-bottom: var(--sp-7); }
+.fail { display: none; gap: var(--sp-3); align-items: center; padding: var(--sp-3); border-radius: var(--r-3); box-shadow: inset 0 0 0 1px var(--danger); margin-bottom: var(--sp-5); }
+.is-loading .skeleton { display: block; }
+.is-error .fail { display: flex; }
+.is-loading .body, .is-error .body, .is-loading .pager, .is-error .pager { display: none; }
+.pager { display: flex; justify-content: center; align-items: center; gap: var(--sp-4); padding: var(--sp-5) 0 var(--sp-7); }
+.sub { padding-bottom: var(--sp-4); display: flex; gap: var(--sp-3); align-items: baseline; }
+
+.note { display: flex; gap: var(--sp-2); align-items: center; color: var(--fg-2); font-size: var(--fs-small); }
+.desc { color: var(--fg-2); overflow-wrap: anywhere; }
+.facts { display: flex; gap: var(--sp-4); flex-wrap: wrap; color: var(--fg-3); font-size: var(--fs-small); }
+.questions { list-style: none; margin: 0; padding: 0 0 var(--sp-7); display: grid; gap: var(--sp-4); }
+.q { display: grid; gap: var(--sp-3); padding: var(--sp-5); }
+.qtop { display: flex; gap: var(--sp-3); align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+.qtop .n { color: var(--fg-3); font-size: var(--fs-small); }
+.qtop .chips { display: flex; gap: var(--sp-2); }
+.q h3 { font-size: var(--fs-body); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.ans { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.ans li { display: flex; gap: var(--sp-3); align-items: center; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-3); box-shadow: inset 0 0 0 1px var(--line-2); overflow-wrap: anywhere; }
+.ans li.ok { box-shadow: inset 0 0 0 1px var(--accent-text); background: var(--accent-tint); }
+.ans .txt { min-width: 0; flex: 1; }
+.ans .tick { margin-left: auto; flex: none; display: inline-flex; gap: var(--sp-1); align-items: center; color: var(--accent-text); font-size: var(--fs-small); white-space: nowrap; }
+.blank { color: var(--fg-3); }
+.none { color: var(--fg-3); }
+</style>
+<script>
+  var q = new URLSearchParams(location.search);
+  document.documentElement.dataset.theme = q.get('theme') || 'dark';
+</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="btn btn-ghost btn-icon" aria-label="Open menu"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10"/></svg></button>
+  <a class="brand" href="#"><img class="brand-mark" src="../../../apps/web/public/favicon.png" alt="" width="26" height="26"><span class="brand-name">PingPint</span></a>
+  <div class="topbar-end">
+    <div class="lang" role="group" aria-label="Language"><button aria-pressed="false">RO</button><button aria-pressed="true">EN</button></div>
+    <button class="btn btn-ghost btn-icon" aria-label="Switch theme"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg></button>
+    <span class="badge">Admin</span>
+    <button class="btn btn-secondary">Log out</button>
+  </div>
+</header>
+<main class="page">
+<a class="back" href="DS-014.admin-user-quizzes.html"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg>Ana Popescu</a>
+<div class="fail" role="alert"><span aria-hidden="true">!</span><span>Can't reach the server. Check your connection and try again.</span><button class="btn btn-secondary">Try again</button></div>
+<div class="skeleton" aria-hidden="true"></div>
+<div class="body">
+<div class="head">
+  <h1>Friday pub quiz: general knowledge</h1>
+  <p class="desc">Ten rounds of mixed questions for the Friday crowd.</p>
+  <div class="facts"><span>By Ana Popescu</span><span>12 questions</span><span>Created 2 Dec 2026</span><span>Updated 18 Dec 2026</span></div>
+  <p class="note"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.5"/><path d="M1.5 8s2.3-4.5 6.5-4.5S14.5 8 14.5 8s-2.3 4.5-6.5 4.5S1.5 8 1.5 8Z"/></svg>You are viewing this quiz as an admin. It cannot be changed here.</p>
+</div>
+<ol class="questions">
+  <li class="card q"><div class="qtop"><span class="n">Question 1 of 12</span><span class="chips"><span class="badge">20 s</span><span class="badge">1000 points</span></span></div>
+    <h3>Which river flows through Cluj-Napoca?</h3>
+    <ul class="ans"><li>Mureș</li><li class="ok"><span class="txt">Someș</span><span class="tick"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Correct</span></li><li>Olt</li><li>Argeș</li></ul></li>
+  <li class="card q"><div class="qtop"><span class="n">Question 2 of 12</span><span class="chips"><span class="badge">30 s</span><span class="badge">500 points</span></span></div>
+    <h3>A very long question text that goes on for a while so we can see how it wraps inside the card on a narrow phone screen without breaking the page?</h3>
+    <ul class="ans"><li class="ok"><span class="txt">An answer that is also quite long, to see that it wraps and that the tick stays visible</span><span class="tick"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Correct</span></li><li>Short</li></ul></li>
+  <li class="card q"><div class="qtop"><span class="n">Question 3 of 12</span><span class="chips"><span class="badge">20 s</span><span class="badge">1000 points</span></span></div>
+    <h3><span class="blank">No question text</span></h3>
+    <p class="none">No answers.</p></li>
+</ol>
+<p class="none" hidden>This quiz has no questions yet.</p>
+</div>
+</main>
+<script>if (q.get('state')) document.body.classList.add('is-' + q.get('state'))</script>
+</body>
+</html>

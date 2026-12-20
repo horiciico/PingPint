@@ -6,7 +6,7 @@ import { getDb } from '../db.js'
 const DOMAIN = '@adminroles.test.invalid'
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000'
 
-describe.skipIf(!process.env.DATABASE_URL)('admin: change a role (C-009)', () => {
+describe.skipIf(!process.env.DATABASE_URL)('admin: change a role (C-010)', () => {
   let app: ReturnType<typeof buildApp>['app']
   let admin: { id: string; token: string }
   let ana: { id: string; token: string }

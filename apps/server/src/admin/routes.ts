@@ -1,10 +1,11 @@
-import { ADMIN_PAGE_SIZE, type AdminUser, type AdminUsersPage } from '@pingpint/shared'
+import { ADMIN_PAGE_SIZE, type AdminQuizView, type AdminQuizzesPage, type AdminUser, type AdminUsersPage } from '@pingpint/shared'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { problem } from '../auth/errors.js'
 import { requireAdmin, requireAuth } from '../auth/guards.js'
 import { getDb } from '../db.js'
 import { parse } from '../parse.js'
+import { FULL, INFO } from '../quizzes/select.js'
 import { roleSchema, usersQuerySchema } from './schemas.js'
 
 export interface AdminOptions {
@@ -55,9 +56,44 @@ export async function adminRoutes(app: FastifyInstance, { adminEmail }: AdminOpt
     return { users: rows.map(toRow), page, pages, total }
   })
 
-  app.put('/users/:id/role', async (request, reply) => {
+  /** An id from the address, or nothing when it is not one: unknown and malformed are answered alike. */
+  const idOf = (request: { params: unknown }) => {
     const id = z.guid().safeParse((request.params as { id: string }).id)
-    const target = id.success ? await readRow(id.data) : null
+    return id.success ? id.data : undefined
+  }
+
+  // Read-only, by design (D-034): an admin reads any quiz, and only the creator changes it.
+  app.get('/users/:id/quizzes', async (request, reply): Promise<AdminQuizzesPage | typeof reply> => {
+    const id = idOf(request)
+    const user = id ? await getDb().user.findUnique({ where: { id }, select: { id: true, name: true, email: true } }) : null
+    if (!user) return reply.code(404).send(problem('user_not_found'))
+    const input = parse(usersQuerySchema, request.query, reply)
+    if (!input) return reply
+    const db = getDb()
+    const total = await db.quiz.count({ where: { ownerId: user.id } })
+    const pages = Math.max(1, Math.ceil(total / ADMIN_PAGE_SIZE))
+    const page = Math.min(input.page ?? 1, pages)
+    const quizzes = await db.quiz.findMany({
+      where: { ownerId: user.id },
+      orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+      skip: (page - 1) * ADMIN_PAGE_SIZE,
+      take: ADMIN_PAGE_SIZE,
+      select: { ...INFO, _count: { select: { questions: true } } },
+    })
+    return { user, quizzes: quizzes.map(({ createdAt, updatedAt, ...quiz }) => ({ ...quiz, createdAt: createdAt.toISOString(), updatedAt: updatedAt.toISOString() })), page, pages, total }
+  })
+
+  app.get('/quizzes/:id', async (request, reply): Promise<AdminQuizView | typeof reply> => {
+    const id = idOf(request)
+    const found = id ? await getDb().quiz.findUnique({ where: { id }, select: { ...FULL, owner: { select: { id: true, name: true } } } }) : null
+    if (!found) return reply.code(404).send(problem('quiz_not_found'))
+    const { owner, createdAt, updatedAt, ...quiz } = found
+    return { quiz: { ...quiz, createdAt: createdAt.toISOString(), updatedAt: updatedAt.toISOString() }, owner }
+  })
+
+  app.put('/users/:id/role', async (request, reply) => {
+    const id = idOf(request)
+    const target = id ? await readRow(id) : null
     if (!target) return reply.code(404).send(problem('user_not_found'))
     const input = parse(roleSchema, request.body, reply)
     if (!input) return reply
