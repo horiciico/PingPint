@@ -133,6 +133,7 @@ test('a host is not allowed on the admin page', async ({ page }) => {
 
 test('an admin can open the admin page', async ({ page }) => {
   await logIn(page, ADMIN)
+  await expect(page).toHaveURL('/admin')
   await page.goto('/admin')
   await expect(page.getByRole('heading', { level: 1, name: 'Admin' })).toBeVisible()
 })

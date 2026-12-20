@@ -44,7 +44,7 @@ const sessions = new Map<string, Awaited<ReturnType<BrowserContext['storageState
 export async function logIn(page: Page, email: string) {
   await page.goto('/login')
   await fillLogin(page, email)
-  await expect(page.getByRole('heading', { level: 1, name: 'Host dashboard' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: email === ADMIN ? 'Admin' : 'Host dashboard' })).toBeVisible()
   sessions.set(email, await page.context().storageState())
 }
 
