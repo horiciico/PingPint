@@ -19,7 +19,7 @@ _Avoid_: presenter, quizmaster
 **Player** (noun) — the role that answers questions in a game. Romanian: "jucător".
 _Avoid_: participant, contestant
 
-**Admin** (noun) — the role that administers the platform; its rights are not defined yet.
+**Admin** (noun) — the role that administers the platform: manages accounts and moderates quizzes.
 _Avoid_: superuser, moderator
 
 **Venue** (noun) — the bar or event location where a game takes place. Romanian: "local".

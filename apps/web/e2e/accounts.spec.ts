@@ -81,7 +81,7 @@ for (const [why, email, password] of [
   test(`${why} is refused`, async ({ page }) => {
     await page.goto('/login')
     await fillLogin(page, email, password)
-    await expect(page.getByRole('alert')).toContainText('Wrong email or password.')
+    await expect(page.getByRole('alert')).toContainText('Wrong email, username or password.')
     await expect(page).toHaveURL('/login')
   })
 }

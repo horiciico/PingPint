@@ -56,14 +56,13 @@
 - **Source:** user · confidence high
 
 ## D-023 · Accounts: email and password, 48-hour JWT in an HttpOnly cookie
-- **Status:** approved
+- **Status:** superseded-by D-032
 - **Date:** 2026-12-08
 - **Rule:** Hosts and admins log in with email and password; players have no account. The server signs a JWT (`userId`, `role`) valid 48 hours into an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production). Passwords are hashed with bcryptjs (10 rounds), have at least 8 characters with a capital and a number, and at most 72 bytes. Emails are trimmed and lowercased first. Login is limited to 10 attempts per minute per IP. Input is validated with zod. The web app reaches the server through `/api` on its own address.
 - **Why:** The user's answers to issue #6; a script cannot read an HttpOnly cookie.
 - **Rejected:** token in localStorage; refresh tokens; CORS between two addresses
 - **Evidence:** issue #6 and the user's answers and plan approval in the chat, 2026-12-08
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-10
 
 ## D-027 · Email verification before the first login
 - **Status:** approved
@@ -76,11 +75,40 @@
 - **Confirmed:** 2026-12-14
 
 ## D-028 · Password reset by email
-- **Status:** approved
+- **Status:** superseded-by D-033
 - **Date:** 2026-12-10
 - **Rule:** "Forgot your password?" asks for the email. If no confirmed, active account has it, the user is told so (pending sign-ups are not accounts, D-027). Otherwise the server emails a link `/reset-password?token=…` (in the language of the screen that asked, D-029) that works once, for 1 hour; only the newest reset link works. Tokens are stored hashed in `EmailToken` with a `purpose`, so a confirmation link is never a reset link and the other way round. Asking for a link is limited to once a minute per email address and 5 requests a minute per client address. Opening the link only checks it, and the web app takes the token out of the address bar once read; the link is used when the new password is saved. A link of an account disabled after it was sent no longer works. The new password follows the registration rules and must differ from the current one. Saving it sets `User.passwordChangedAt`: every session issued before then is refused, the user gets a "password changed" email in the language of the screen that saved it, and the page shows "Password changed" with a Log in button.
 - **Why:** The user's answers in the chat, 2026-12-10 (issue #13).
 - **Rejected:** the same answer for unknown emails; logging in automatically after the reset; using up the link when it is opened; allowing the same password again
 - **Evidence:** issue #13 and the user's answers in the chat, 2026-12-10; review of PR #15, 2026-12-10
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-14
+
+## D-031 · The first admin comes from the environment
+- **Status:** approved
+- **Date:** 2026-12-20
+- **Rule:** When the server starts it creates or updates the account named by `ADMIN_EMAIL` and `ADMIN_PASSWORD` (and optional `ADMIN_USERNAME`): role admin, active, confirmed, with that password. A changed password applies at the next start and ends older sessions; an existing account with that email is taken over and keeps its quizzes. Other admins are not demoted when `ADMIN_EMAIL` changes. Missing or invalid values are logged and the server still starts. This admin cannot be demoted and cannot reset the password by email; admins promoted by others can. An admin may promote confirmed users and demote admins, but not themselves.
+- **Why:** The user's answers in the chat, 2026-12-20.
+- **Rejected:** demoting other admins when `.env` changes; refusing to start on a bad value
+- **Evidence:** user's answers and plan approval in the chat, 2026-12-20
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-20
+
+## D-032 · Accounts: email or username and password, 48-hour JWT in an HttpOnly cookie
+- **Status:** approved
+- **Date:** 2026-12-20
+- **Rule:** Hosts and admins log in with email or username, and password (a username has no "@"; only the admin of D-031 gets one for now); players have no account. The server signs a JWT (`userId`, `role`) valid 48 hours into an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production). Passwords are hashed with bcryptjs (10 rounds), have at least 8 characters with a capital and a number, and at most 72 bytes. Emails and usernames are trimmed and lowercased first. Login is limited to 10 attempts per minute per IP. Input is validated with zod. The web app reaches the server through `/api` on its own address.
+- **Why:** The user wants to log in to the first admin account with a username too.
+- **Rejected:** token in localStorage; refresh tokens; CORS between two addresses
+- **Evidence:** user's answers and plan approval in the chat, 2026-12-20
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-20
+
+## D-033 · Password reset by email, except for the admin from the environment
+- **Status:** approved
+- **Date:** 2026-12-20
+- **Rule:** "Forgot your password?" asks for the email. If no confirmed, active account has it, or it is the `ADMIN_EMAIL` account (D-031), the user is told so (pending sign-ups are not accounts, D-027). Otherwise the server emails a link `/reset-password?token=…` (in the language of the screen that asked, D-029) that works once, for 1 hour; only the newest reset link works. Tokens are stored hashed in `EmailToken` with a `purpose`, so a confirmation link is never a reset link and the other way round. Asking for a link is limited to once a minute per email address and 5 requests a minute per client address. Opening the link only checks it, and the web app takes the token out of the address bar once read; the link is used when the new password is saved. A link of an account disabled after it was sent no longer works. The new password follows the registration rules and must differ from the current one. Saving it sets `User.passwordChangedAt`: every session issued before then is refused, the user gets a "password changed" email in the language of the screen that saved it, and the page shows "Password changed" with a Log in button.
+- **Why:** That admin's password is managed in `.env`.
+- **Rejected:** the same answer for unknown emails; logging in automatically after the reset; using up the link when it is opened; allowing the same password again
+- **Evidence:** user's answers and plan approval in the chat, 2026-12-20
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-20

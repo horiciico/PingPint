@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import type { ApiError } from '../auth/api'
-import { AuthForm, Field, looksLikeEmail, type Errors } from '../auth/AuthForm'
+import { AuthForm, Field, type Errors } from '../auth/AuthForm'
 import { useAuth } from '../auth/context'
 import { useResend } from '../auth/useResend'
 import { useI18n } from '../i18n/context'
@@ -23,7 +23,7 @@ export function Login() {
       busyAction={t.login.busy}
       check={() => {
         const errors: Errors = {}
-        if (!looksLikeEmail(email)) errors.email = 'email_invalid'
+        if (!email.trim()) errors.email = 'login_required'
         if (!password) errors.password = 'password_required'
         return errors
       }}
@@ -39,9 +39,9 @@ export function Login() {
       notice={unverified && <ConfirmFirst key={unverified} email={unverified} />}
       fields={(errors) => (
         <>
-          <Field id="email" label={t.form.email} type="email" autoComplete="email" placeholder={t.form.emailPlaceholder} value={email} onChange={setEmail} error={errors.email} />
+          <Field id="email" label={t.form.emailOrUsername} autoComplete="username" placeholder={t.form.emailPlaceholder} value={email} onChange={setEmail} error={errors.email} />
           <Field id="password" label={t.form.password} type="password" autoComplete="current-password" placeholder={t.form.yourPassword} value={password} onChange={setPassword} error={errors.password} />
-          <Link className="forgot" to="/forgot-password" state={{ email: email.trim() }}>
+          <Link className="forgot" to="/forgot-password" state={{ email: email.includes('@') ? email.trim() : '' }}>
             {t.login.forgot}
           </Link>
         </>
