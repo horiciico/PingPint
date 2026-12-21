@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PingPint — Admin: forbidden words</title>
+<!-- DS-020 — Mock approved 2026-12-21. Admin: the forbidden-word list. One list for Romanian and English; words are shown as stored (lowercase, no diacritics), sorted A to Z, no paging; a search box filters; Remove is one click. States: ?state=empty | loading | error | no-results | add-error | dup-error | done-add | done-remove | long | admin (the Admin page with its new link). ?theme=light. Tokens: tokens.css only. -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+.page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--sp-5); }
+.lang { display: inline-flex; padding: 2px; border-radius: var(--r-3); box-shadow: inset 0 0 0 1px var(--line-2); }
+.lang button { min-width: 36px; min-height: 36px; border: 0; border-radius: var(--r-2); background: transparent; color: var(--fg-2); font: var(--fw-medium) var(--fs-mini) / 1 var(--font-sans); }
+.lang button[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent-text); font-weight: var(--fw-semibold); }
+h1 { font-size: var(--fs-title1); font-weight: var(--fw-semibold); letter-spacing: var(--ls-display); line-height: 1.15; }
+h2 { font-size: var(--fs-large); font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--fg-3); font-size: var(--fs-small); }
+.back { display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--fg-2); font-size: var(--fs-small); text-decoration: none; padding: var(--sp-6) 0 0; }
+.back:hover { color: var(--fg-1); }
+.head { padding: var(--sp-4) 0 var(--sp-2); display: flex; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; }
+.lead { color: var(--fg-2); max-width: 62ch; padding-bottom: var(--sp-5); }
+.btn-del { color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+.add { display: flex; gap: var(--sp-3); align-items: flex-start; flex-wrap: wrap; }
+.add .btn { margin-top: 28px; }
+.add .field { flex: 1 1 260px; display: grid; gap: var(--sp-2); }
+.add label, .find label { font-size: var(--fs-small); font-weight: var(--fw-medium); color: var(--fg-2); }
+.field-err { display: none; color: var(--danger); font-size: var(--fs-small); }
+.is-add-error .field-err.e1, .is-dup-error .field-err.e2 { display: block; }
+.is-add-error .add .input, .is-dup-error .add .input { box-shadow: inset 0 0 0 1px var(--danger); }
+.note { display: none; gap: var(--sp-3); align-items: center; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-3); box-shadow: inset 0 0 0 1px var(--success); margin: var(--sp-4) 0 0; }
+.note .ico { color: var(--success); flex: none; }
+.is-done-add .note.n-add, .is-done-remove .note.n-remove { display: flex; }
+.find { display: grid; gap: var(--sp-2); margin: var(--sp-6) 0 var(--sp-3); max-width: 420px; }
+.find .input, .add .input { width: 100%; }
+.counts { margin: 0 0 var(--sp-3); }
+.words { list-style: none; margin: 0; padding: 0 0 var(--sp-7); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: var(--sp-2); }
+.words li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4); background: var(--bg-2); border-radius: var(--r-3); box-shadow: var(--shadow-1); min-height: 52px; }
+.words .w { overflow-wrap: anywhere; min-width: 0; }
+.empty, .none { display: none; padding: var(--sp-7) var(--sp-5); text-align: center; color: var(--fg-2); background: var(--bg-2); border-radius: var(--r-4); }
+.empty strong, .none strong { display: block; color: var(--fg-1); font-size: var(--fs-large); margin-bottom: var(--sp-2); }
+.is-empty .empty, .is-no-results .none { display: block; }
+.is-empty .words, .is-empty .find, .is-empty .counts, .is-no-results .words, .is-loading .words, .is-error .words, .is-loading .find, .is-error .find, .is-loading .counts, .is-error .counts { display: none; }
+.skeleton { display: none; height: 320px; border-radius: var(--r-4); background: var(--bg-2); margin-top: var(--sp-6); }
+.is-loading .skeleton { display: block; }
+.fail { display: none; gap: var(--sp-3); align-items: center; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-3); box-shadow: inset 0 0 0 1px var(--danger); margin-top: var(--sp-6); }
+.fail .mark { color: var(--danger); font-weight: var(--fw-semibold); }
+.fail .btn { margin-left: auto; }
+.is-error .fail { display: flex; }
+.sub { display: flex; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; padding: 0 0 var(--sp-3); }
+.sub .spacer { flex: 1; }
+.page-admin { display: none; }
+.is-admin .page-words { display: none; }
+.is-admin .page-admin { display: block; }
+.card { background: var(--bg-2); border-radius: var(--r-4); box-shadow: var(--shadow-1); padding: var(--sp-5); }
+@media (max-width: 640px) {
+  .topbar { gap: var(--sp-2); }
+  .topbar .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .topbar-end { gap: var(--sp-1); }
+  .topbar-end .btn:not(.btn-icon) { display: none; }
+  .page { padding: 0 var(--sp-4); }
+  .add .btn { width: 100%; margin-top: 0; }
+}
+</style>
+<script>
+  var q = new URLSearchParams(location.search);
+  document.documentElement.dataset.theme = q.get('theme') || 'dark';
+</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="btn btn-ghost btn-icon" aria-label="Open menu"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10"/></svg></button>
+  <a class="brand" href="#"><img class="brand-mark" src="../../../apps/web/public/favicon.png" alt="" width="26" height="26"><span class="brand-name">PingPint</span></a>
+  <div class="topbar-end">
+    <div class="lang" role="group" aria-label="Language"><button aria-pressed="false">RO</button><button aria-pressed="true">EN</button></div>
+    <button class="btn btn-ghost btn-icon" aria-label="Switch theme"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg></button>
+    <span class="badge">Admin</span>
+    <button class="btn btn-secondary">Log out</button>
+  </div>
+</header>
+<main class="page">
+<div class="page-admin">
+  <div class="head"><h1>Admin</h1></div>
+  <div class="sub"><h2>Users</h2><span class="muted">24 users</span><span class="spacer"></span><a class="btn btn-secondary" href="#">Forbidden words</a></div>
+  <div class="card muted">The users table, as in DS-013 and DS-018, follows here.</div>
+</div>
+<div class="page-words">
+<a class="back" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg>Users</a>
+<div class="head"><h1>Forbidden words</h1><span class="muted count" id="total">15 words</span></div>
+<p class="lead">A quiz that contains one of these words is held for review. One list for Romanian and English; capitals and diacritics do not matter.</p>
+<form class="add" onsubmit="return false">
+  <div class="field"><label for="new">New word</label><input class="input" id="new" maxlength="40" autocomplete="off" placeholder="One word, for example casino"><span class="field-err e1" role="alert">Use one word of 2 to 40 letters or digits.</span><span class="field-err e2" role="alert">This word is already in the list.</span></div>
+  <button class="btn btn-primary">Add</button>
+</form>
+<div class="note n-add" role="status"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg><span>Word added.</span></div>
+<div class="note n-remove" role="status"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg><span>Word removed.</span></div>
+<div class="skeleton" aria-hidden="true"></div>
+<div class="fail" role="alert"><span class="mark" aria-hidden="true">!</span><p>We could not load the words. Check your connection and try again.</p><button class="btn btn-secondary">Try again</button></div>
+<div class="find"><label for="q">Search words</label><input class="input" id="q" type="search" autocomplete="off" placeholder="Type to filter the list"></div>
+<p class="muted counts" id="shown">15 words, A to Z</p>
+<ul class="words" id="list"><li><span class="w">bet</span><button class="btn btn-secondary btn-del" aria-label="Remove bet">Remove</button></li><li><span class="w">bitcoin</span><button class="btn btn-secondary btn-del" aria-label="Remove bitcoin">Remove</button></li><li><span class="w">cacealma</span><button class="btn btn-secondary btn-del" aria-label="Remove cacealma">Remove</button></li><li><span class="w">casino</span><button class="btn btn-secondary btn-del" aria-label="Remove casino">Remove</button></li><li><span class="w">cazino</span><button class="btn btn-secondary btn-del" aria-label="Remove cazino">Remove</button></li><li><span class="w">crypto</span><button class="btn btn-secondary btn-del" aria-label="Remove crypto">Remove</button></li><li><span class="w">gratis</span><button class="btn btn-secondary btn-del" aria-label="Remove gratis">Remove</button></li><li><span class="w">jackpot</span><button class="btn btn-secondary btn-del" aria-label="Remove jackpot">Remove</button></li><li><span class="w">loterie</span><button class="btn btn-secondary btn-del" aria-label="Remove loterie">Remove</button></li><li><span class="w">pariuri</span><button class="btn btn-secondary btn-del" aria-label="Remove pariuri">Remove</button></li><li><span class="w">promo</span><button class="btn btn-secondary btn-del" aria-label="Remove promo">Remove</button></li><li><span class="w">reclama</span><button class="btn btn-secondary btn-del" aria-label="Remove reclama">Remove</button></li><li><span class="w">scam</span><button class="btn btn-secondary btn-del" aria-label="Remove scam">Remove</button></li><li><span class="w">spam</span><button class="btn btn-secondary btn-del" aria-label="Remove spam">Remove</button></li><li><span class="w">viagra</span><button class="btn btn-secondary btn-del" aria-label="Remove viagra">Remove</button></li></ul>
+<div class="none"><strong>No word matches “zzz”.</strong>Try a shorter search, or add it above.</div>
+<div class="empty"><strong>The list is empty.</strong>Add the first word above. Until then no quiz is held for review.</div>
+</div>
+</main>
+<script>
+var st = q.get('state');
+if (st) document.body.classList.add('is-' + st);
+if (st === 'empty') document.getElementById('total').textContent = '0 words';
+if (st === 'no-results') { document.getElementById('q').value = 'zzz'; document.getElementById('shown').textContent = '0 of 15 words'; }
+if (st === 'add-error') document.getElementById('new').value = 'two words';
+if (st === 'dup-error') document.getElementById('new').value = 'casino';
+if (st === 'long') {
+  var l = document.getElementById('list');
+  l.insertAdjacentHTML('afterbegin', '<li><span class="w">' + 'a'.repeat(40) + '</span><button class="btn btn-secondary btn-del">Remove</button></li>');
+  for (var i = 0; i < 60; i++) l.insertAdjacentHTML('beforeend', '<li><span class="w">word' + i + '</span><button class="btn btn-secondary btn-del">Remove</button></li>');
+  document.getElementById('total').textContent = '76 words'; document.getElementById('shown').textContent = '76 words, A to Z';
+}
+</script>
+</body>
+</html>

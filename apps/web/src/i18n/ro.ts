@@ -23,6 +23,13 @@ function quizzes(n: number) {
   return form === 'few' ? `${n} quiz-uri` : `${n} de quiz-uri`
 }
 
+/** "1 cuvânt", "2 cuvinte", "20 de cuvinte". */
+function words(n: number) {
+  const form = plural.select(n)
+  if (form === 'one') return `${n} cuvânt`
+  return form === 'few' ? `${n} cuvinte` : `${n} de cuvinte`
+}
+
 /** "1 punct", "2 puncte", "20 de puncte". */
 function points(n: number) {
   const form = plural.select(n)
@@ -249,6 +256,26 @@ export const ro: Messages = {
       `Asta șterge definitiv contul lui ${name}${n > 0 ? `, adresa de email și ${quizzes(n)}` : ' și adresa de email'}, și nu se poate anula. Aceeași adresă de email se poate înregistra din nou. ${name} va primi un email cu motivul tău.`,
     accountReasonPlaceholder: 'De ce se șterge acest cont?',
     accountDeleted: 'Cont șters.',
+    wordsLink: 'Cuvinte interzise',
+    wordsTitle: 'Cuvinte interzise',
+    wordsCount: words,
+    wordsLead: 'Un quiz care conține unul dintre aceste cuvinte este oprit pentru verificare. O singură listă pentru română și engleză; majusculele și diacriticele nu contează.',
+    wordNew: 'Cuvânt nou',
+    wordPlaceholder: 'Un singur cuvânt, de exemplu casino',
+    wordAdd: 'Adaugă',
+    wordAdded: 'Cuvânt adăugat.',
+    wordRemove: 'Elimină',
+    wordRemoveLabel: (word) => `Elimină ${word}`,
+    wordRemoved: 'Cuvânt eliminat.',
+    wordSearch: 'Caută cuvinte',
+    wordSearchPlaceholder: 'Scrie pentru a filtra lista',
+    wordsSorted: (n) => `${words(n)}, de la A la Z`,
+    wordsFiltered: (shown, total) => `${shown} din ${words(total)}`,
+    wordsLoading: 'Se încarcă cuvintele…',
+    wordsEmptyTitle: 'Lista este goală.',
+    wordsEmptyText: 'Adaugă primul cuvânt mai sus. Până atunci niciun quiz nu este oprit pentru verificare.',
+    wordsNoneTitle: (query) => `Niciun cuvânt nu se potrivește cu „${query}”.`,
+    wordsNoneText: 'Încearcă o căutare mai scurtă sau adaugă cuvântul mai sus.',
     ban: 'Suspendă',
     banTitle: (name) => `Suspenzi contul lui ${name}?`,
     banText: (name) => `${name} se poate conecta, dar nu poate folosi PingPint până se încheie suspendarea. Quiz-urile rămân.`,
@@ -376,6 +403,9 @@ export const ro: Messages = {
     days_invalid: 'Alege 1, 7 sau 30 de zile, sau până e ridicată suspendarea.',
     cannot_ban_self: 'Nu te poți suspenda pe tine însuți.',
     cannot_ban_env_admin: 'Acest admin este setat în setările serverului și nu poate fi suspendat.',
+    word_invalid: 'Folosește un singur cuvânt de 2 până la 40 de litere sau cifre.',
+    word_exists: 'Cuvântul este deja în listă.',
+    word_not_found: 'Acest cuvânt nu există.',
     cannot_delete_self: 'Nu îți poți șterge propriul cont.',
     cannot_delete_env_admin: 'Acest admin este setat în setările serverului și nu poate fi șters de aici.',
     reason_invalid: 'Scrie un motiv de 1 până la 255 de caractere.',

@@ -22,7 +22,8 @@
 - C-010 · Admin HTTP API with read-only quizzes · provided · _superseded-by C-011_
 - C-011 · Admin HTTP API with quiz deletion · provided · _superseded-by C-012_
 - C-012 · Admin HTTP API with account deletion · provided · _superseded-by C-013_
-- C-013 · Admin HTTP API with bans · external
+- C-013 · Admin HTTP API with bans · external · _superseded-by C-015_
+- C-015 · Admin HTTP API with forbidden words · external
 
 ---
 
@@ -250,7 +251,7 @@ None yet.
 None yet.
 
 ## C-013 · Admin HTTP API with bans
-- **Status:** approved
+- **Status:** superseded-by C-015
 - **Date:** 2026-12-21
 - **Provider:** `apps/server/src/admin/`. **Consumer:** `apps/web/src/admin/api.ts`, used by `pages/Admin.tsx`, `pages/AdminUserQuizzes.tsx` and `pages/AdminQuiz.tsx`. Types: `packages/shared/src/admin.ts`.
 - **Interface:** the endpoints below (D-031, D-005). Every route under `/api/admin` needs a session (`401 not_logged_in`) and the role admin, judged by the database (`403 forbidden`), so a role change applies at once, also to a session issued before. A banned admin is refused too: `403 banned` on every route (D-036).
@@ -266,6 +267,26 @@ None yet.
 - **Errors:** as in C-007; the new codes are in `packages/shared/src/errors.ts`.
 - **Evidence:** plan and mock (DS-018) approved in the chat, 2026-12-21; account deletion: plan and mock (DS-017), 2026-12-21; the quiz route: plan and mock (DS-016), 2026-12-21; earlier routes: plan and mocks (DS-014, DS-015), 2026-12-20
 - **Confirmed:** 2026-12-21
+
+## C-015 · Admin HTTP API with forbidden words
+- **Status:** approved
+- **Date:** 2026-12-21
+- **Provider:** `apps/server/src/admin/`. **Consumer:** `apps/web/src/admin/api.ts`, used by `pages/Admin.tsx`, `pages/AdminUserQuizzes.tsx` and `pages/AdminQuiz.tsx`. Types: `packages/shared/src/admin.ts`.
+- **Interface:** the endpoints below (D-031, D-005). Every route under `/api/admin` needs a session (`401 not_logged_in`) and the role admin, judged by the database (`403 forbidden`), so a role change applies at once, also to a session issued before. A banned admin is refused too: `403 banned` on every route (D-036).
+- `GET /api/admin/users?page=N` → `200 { users, page, pages, total }`, `N` a whole number from 1 (default 1) · `400` for anything else (`errorCodes.page`). Ten users to a page, newest sign-up first. A page past the end answers the last page, and `page` says which one it is.
+- `DELETE /api/admin/users/:id` `{ reason }` → `204`, no body: the account and everything it holds are gone for good: its quizzes, questions, answers and email tokens, and its email address, which can register again at once. `reason` as for a quiz: free text, trimmed, 1 to 255 characters · `404 user_not_found` (unknown or malformed id, or deleted a moment earlier by someone else; nothing is sent then) · `400` (`errorCodes.reason` = `reason_invalid`; the account stays) · `409 cannot_delete_self` · `409 cannot_delete_env_admin` (the account of `ADMIN_EMAIL`, which the server would create again, D-031). Any other user can be deleted, also another admin. The user's session stops working at once (the role and the account are read from the database on every request). The user is then emailed, without the answer waiting for it: one message in Romanian first and English second (D-035) with the reason; a failed send is logged and the account stays deleted. The address is held only to send it.
+- `PUT /api/admin/users/:id/ban` `{ reason, days? }` → `200 { user }`, the row as it now is. `reason`: free text, trimmed, 1 to 255 characters. `days`: 1, 7 or 30, from now; absent or `null` means until an admin lifts it (`BAN_DAYS` in `packages/shared/src/auth.ts`). A ban that is already there is replaced. The user is not emailed. Quizzes and the account stay · `404 user_not_found` (unknown or malformed id) · `400` (`errorCodes.reason` = `reason_invalid`, `errorCodes.days` = `days_invalid`; nothing changes) · `409 cannot_ban_self` · `409 cannot_ban_env_admin` (the account of `ADMIN_EMAIL`, D-031). Any other user can be banned, also another admin.
+- `DELETE /api/admin/users/:id/ban` → `200 { user }`, the row without a ban (lifting a ban that is not there changes nothing) · `404 user_not_found`. A ban with an end stops by itself when it is reached; nothing has to be run.
+- `GET /api/admin/words` → `200 { words: [{ id, word }] }`, every forbidden word sorted A to Z, no paging (D-037).
+- `POST /api/admin/words` `{ word }` → `201 { word: { id, word } }`. The word is trimmed, lowercased and stripped of diacritics, then must be one run of letters or digits of 2 to 40 characters (`normalizeWord`, `isValidWord`, `WORD_MIN`, `WORD_MAX` in `packages/shared/src/words.ts`) · `400` (`errorCodes.word` = `word_invalid`; nothing is stored) · `409 word_exists` (the same word in any spelling; two admins adding it together cannot both succeed).
+- `DELETE /api/admin/words/:id` → `204` · `404 word_not_found` (unknown or malformed id, or removed a moment earlier by someone else).
+- `PUT /api/admin/users/:id/role` `{ role: "ADMIN" | "HOST" }` → `200 { user }`, the row as it now is (the same role again changes nothing) · `404 user_not_found` (unknown or malformed id) · `400` (`errorCodes.role` = `role_invalid`) · `409 cannot_change_own_role` · `409 cannot_change_env_admin` (the account of `ADMIN_EMAIL`, D-031) · `409 user_not_confirmed` (making an account an admin before its email is confirmed). A confirmed account that is switched off can be made an admin.
+- `GET /api/admin/users/:id/quizzes?page=N` → `200 { user: { id, name, email }, quizzes: [{ id, title, description, createdAt, updatedAt, _count: { questions } }], page, pages, total }`: that user's quizzes, the last changed first, ten to a page, `pages` at least 1 (a user with no quizzes gets an empty list), a page past the end gives the last · `400` (`errorCodes.page`) · `404 user_not_found` (unknown or malformed id).
+- `GET /api/admin/quizzes/:id` → `200 { quiz, owner: { id, name } }`, the quiz object of C-006 (every question and answer in order, with `isCorrect`) · `404 quiz_not_found` (unknown or malformed id). An admin does not change a quiz (D-034): there is no route for it, and the host routes of C-006 stay limited to the creator.
+- `DELETE /api/admin/quizzes/:id` `{ reason }` → `204`, no body: the quiz, its questions and answers are gone for good (D-034). `reason` is free text, trimmed, 1 to 255 characters (`REASON_MAX` in `packages/shared/src/admin.ts`) · `404 quiz_not_found` (unknown or malformed id, or deleted a moment earlier by someone else; nothing is sent then) · `400` (`errorCodes.reason` = `reason_invalid`; the quiz stays). The owner is then emailed, without the answer waiting for it: one message in Romanian first and English second (D-035), with the quiz title and the reason, and no `language` in the request. A failed send is logged and the quiz stays deleted. An admin may delete a quiz of another admin and their own.
+- **User row:** `{ id, name, email, role: "HOST" | "ADMIN", createdAt, emailConfirmed, isActive, quizCount, isEnvAdmin, ban }`, where `ban` is `{ reason, until: ISO date | null } | null`: the ban in force, `null` for none or one that has ended. Never the password hash.
+- **Errors:** as in C-007; the new codes are in `packages/shared/src/errors.ts`.
+- **Evidence:** plan and mock (DS-020) approved in the chat, 2026-12-21; bans: plan and mock (DS-018), 2026-12-21; account deletion: plan and mock (DS-017), 2026-12-21; the quiz route: plan and mock (DS-016), 2026-12-21; earlier routes: plan and mocks (DS-014, DS-015), 2026-12-20
 
 ## Consumed
 

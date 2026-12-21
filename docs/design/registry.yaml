@@ -145,6 +145,14 @@ designs:
     source: apps/web/src/pages/Banned.tsx
     screens: screens/DS-019.dark.png, screens/DS-019.light.png, screens/DS-019.dark.small.png, screens/DS-019.ro.dark.png
     notes: Approved 2026-12-21 (D-036). All a banned user sees, at every address - top bar with the language and theme buttons only (no menu, no links), one card with the reason, the end date or An administrator lifts the ban, and Log out. A long reason wraps.
+  - id: DS-020
+    kind: screen
+    name: Admin - forbidden words
+    status: implemented
+    mock: mocks/DS-020.admin-words.html
+    source: apps/web/src/pages/AdminWords.tsx
+    screens: screens/DS-020.dark.png, screens/DS-020.light.png, screens/DS-020.dark.small.png, screens/DS-020.ro.dark.png, screens/DS-020.empty.dark.png, screens/DS-020.error.light.png, screens/DS-020.search.dark.png, screens/DS-020.admin.dark.png
+    notes: Approved 2026-12-21 (D-037). A Forbidden words button on the Admin page opens /admin/words - the add box, a search box, and every word sorted A to Z with a one-click Remove (no paging, no dialog). States - loading, load error with Try again, empty list, no search results, word refused (one word of 2 to 40 letters or digits, or already there) under the box, notes Word added. and Word removed.
   - id: DS-012
     kind: screen
     name: Quiz editor

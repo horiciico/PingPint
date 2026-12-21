@@ -262,3 +262,22 @@ textarea.reason { min-height: 112px; padding: var(--sp-3); line-height: 1.4; res
   .banned-page { padding-top: var(--sp-6); padding-bottom: var(--sp-6); }
   .banned { padding: var(--sp-5); }
 }
+
+/* DS-020: the forbidden words */
+.sub-end { margin-left: auto; }
+.lead { color: var(--fg-2); max-width: 62ch; padding-bottom: var(--sp-5); }
+.add-word { display: flex; gap: var(--sp-3); align-items: flex-start; flex-wrap: wrap; }
+.add-word .field { flex: 1 1 260px; display: grid; gap: var(--sp-2); }
+.add-word .btn { margin-top: 28px; }
+.add-word label, .find-word label { font-size: var(--fs-small); font-weight: var(--fw-medium); color: var(--fg-2); }
+.add-word .input, .find-word .input { width: 100%; }
+.add-word .input[aria-invalid] { box-shadow: inset 0 0 0 1px var(--danger); }
+.field-error { color: var(--danger); font-size: var(--fs-small); }
+.find-word { display: grid; gap: var(--sp-2); margin: var(--sp-6) 0 var(--sp-3); max-width: 420px; }
+.word-counts { margin: 0 0 var(--sp-3); }
+.words { list-style: none; margin: 0; padding: 0 0 var(--sp-7); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: var(--sp-2); }
+.words li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4); background: var(--bg-2); border-radius: var(--r-3); box-shadow: var(--shadow-1); min-height: 52px; }
+.words .w { overflow-wrap: anywhere; min-width: 0; }
+@media (max-width: 640px) { .add-word .btn { width: 100%; margin-top: 0; } }
+.words-head { display: flex; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; padding-bottom: var(--sp-2); }
+.add-word ~ .empty-state { margin-top: var(--sp-6); }

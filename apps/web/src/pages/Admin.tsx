@@ -164,6 +164,9 @@ export function Admin() {
       <div className="sub">
         <h2>{t.admin.users}</h2>
         {data && <span className="note-muted">{t.admin.count(data.total)}</span>}
+        <Link className="btn btn-secondary sub-end" to="/admin/words">
+          {t.admin.wordsLink}
+        </Link>
       </div>
 
       {failure && <LoadFailure code={failure} onRetry={retry} />}

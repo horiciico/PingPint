@@ -32,7 +32,7 @@ const submit = (name: string) => within(screen.getByRole('main')).getByRole('but
 const nav = () => within(screen.getByRole('navigation'))
 
 describe('protected routes', () => {
-  it.each(['/host', '/host/quizzes/1', '/host/games/1', '/host/events/1', '/host/other', '/admin', '/admin/other'])(
+  it.each(['/host', '/host/quizzes/1', '/host/games/1', '/host/events/1', '/host/other', '/admin', '/admin/words', '/admin/other'])(
     '%s sends a visitor to the login page',
     async (path) => {
       fakeApi(null)

@@ -1,4 +1,4 @@
-import { BAN_DAYS, REASON_MAX } from '@pingpint/shared'
+import { BAN_DAYS, isValidWord, normalizeWord, REASON_MAX } from '@pingpint/shared'
 import { z } from 'zod'
 
 // The message is an error code; parse.ts adds the English.
@@ -25,4 +25,12 @@ export const banSchema = reasonSchema.extend({
     .number('days_invalid')
     .refine((days) => (BAN_DAYS as readonly number[]).includes(days), 'days_invalid')
     .nullish(),
+})
+
+/** A forbidden word (D-037): normalized, then one run of letters or digits of 2 to 40 characters. */
+export const wordSchema = z.object({
+  word: z
+    .string('word_invalid')
+    .transform(normalizeWord)
+    .refine(isValidWord, 'word_invalid'),
 })

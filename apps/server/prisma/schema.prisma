@@ -98,3 +98,10 @@ model AnswerOption {
 
   @@index([questionId])
 }
+
+/// A word that holds a quiz for review (D-037). Stored normalized: lowercase, no diacritics.
+model ForbiddenWord {
+  id        String   @id @default(uuid()) @db.Uuid
+  word      String   @unique
+  createdAt DateTime @default(now())
+}

@@ -4,6 +4,7 @@ const seconds = (n: number) => `${n} ${n === 1 ? 'second' : 'seconds'}`
 const questions = (n: number) => `${n} ${n === 1 ? 'question' : 'questions'}`
 const users = (n: number) => `${n} ${n === 1 ? 'user' : 'users'}`
 const quizzes = (n: number) => `${n} ${n === 1 ? 'quiz' : 'quizzes'}`
+const words = (n: number) => `${n} ${n === 1 ? 'word' : 'words'}`
 const points = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`
 
 /** Every text the web app shows, in English (D-029). This file sets the shape the others follow. */
@@ -220,6 +221,26 @@ export const en = {
       `This deletes ${name}'s account${n > 0 ? `, email address and ${quizzes(n)}` : ' and email address'} for good, and it cannot be undone. The same email can register again. ${name} will get an email with your reason.`,
     accountReasonPlaceholder: 'Why is this account being deleted?',
     accountDeleted: 'Account deleted.',
+    wordsLink: 'Forbidden words',
+    wordsTitle: 'Forbidden words',
+    wordsCount: words,
+    wordsLead: 'A quiz that contains one of these words is held for review. One list for Romanian and English; capitals and diacritics do not matter.',
+    wordNew: 'New word',
+    wordPlaceholder: 'One word, for example casino',
+    wordAdd: 'Add',
+    wordAdded: 'Word added.',
+    wordRemove: 'Remove',
+    wordRemoveLabel: (word: string) => `Remove ${word}`,
+    wordRemoved: 'Word removed.',
+    wordSearch: 'Search words',
+    wordSearchPlaceholder: 'Type to filter the list',
+    wordsSorted: (n: number) => `${words(n)}, A to Z`,
+    wordsFiltered: (shown: number, total: number) => `${shown} of ${words(total)}`,
+    wordsLoading: 'Loading the words…',
+    wordsEmptyTitle: 'The list is empty.',
+    wordsEmptyText: 'Add the first word above. Until then no quiz is held for review.',
+    wordsNoneTitle: (query: string) => `No word matches “${query}”.`,
+    wordsNoneText: 'Try a shorter search, or add it above.',
     ban: 'Ban',
     banTitle: (name: string) => `Ban ${name}?`,
     banText: (name: string) => `${name} can still log in, but cannot use PingPint until the ban ends. Their quizzes are kept.`,
@@ -349,6 +370,9 @@ export const en = {
     days_invalid: 'Choose 1, 7 or 30 days, or until the ban is lifted.',
     cannot_ban_self: 'You cannot ban yourself.',
     cannot_ban_env_admin: "This admin is set in the server's settings and cannot be banned.",
+    word_invalid: 'Use one word of 2 to 40 letters or digits.',
+    word_exists: 'This word is already in the list.',
+    word_not_found: 'This word does not exist.',
     cannot_delete_self: 'You cannot delete your own account.',
     cannot_delete_env_admin: "This admin is set in the server's settings and cannot be deleted here.",
     reason_invalid: 'Give a reason of 1 to 255 characters.',
