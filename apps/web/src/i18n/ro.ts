@@ -236,6 +236,12 @@ export const ro: Messages = {
     noQuestionText: 'Fără text de întrebare',
     noAnswers: 'Fără răspunsuri.',
     noQuestions: 'Acest quiz nu are încă întrebări.',
+    deleteAccount: 'Șterge contul',
+    deleteAccountTitle: (name) => `Ștergi contul lui ${name}?`,
+    deleteAccountText: (name, n) =>
+      `Asta șterge definitiv contul lui ${name}${n > 0 ? `, adresa de email și ${quizzes(n)}` : ' și adresa de email'}, și nu se poate anula. Aceeași adresă de email se poate înregistra din nou. ${name} va primi un email cu motivul tău.`,
+    accountReasonPlaceholder: 'De ce se șterge acest cont?',
+    accountDeleted: 'Cont șters.',
     deleteQuiz: 'Șterge quiz-ul',
     deleteTitle: (title) => `Ștergi „${title}”?`,
     deleteText: (owner, n) =>
@@ -347,6 +353,8 @@ export const ro: Messages = {
     user_not_confirmed: 'Acest utilizator nu și-a confirmat încă emailul.',
     cannot_change_own_role: 'Nu îți poți schimba propriul rol.',
     cannot_change_env_admin: 'Acest admin este setat în setările serverului și nu poate fi schimbat de aici.',
+    cannot_delete_self: 'Nu îți poți șterge propriul cont.',
+    cannot_delete_env_admin: 'Acest admin este setat în setările serverului și nu poate fi șters de aici.',
     reason_invalid: 'Scrie un motiv de 1 până la 255 de caractere.',
     title_too_long: 'Folosește cel mult 100 de caractere pentru titlu.',
     description_too_long: 'Folosește cel mult 500 de caractere pentru descriere.',

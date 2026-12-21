@@ -123,40 +123,19 @@ export const passwordChangedMail = (to: string, name: string, link: string, lang
 
 interface DeletedWords {
   hi: string
-  body: (title: string) => string
+  body: string
   reasonLabel: string
   note: string
-  untitled: string
-}
-
-const DELETED: Record<Language, DeletedWords> = {
-  ro: {
-    hi: 'Salut,',
-    body: (title) => `Quiz-ul tău „${title}” a fost șters de un administrator PingPint.`,
-    reasonLabel: 'Motivul:',
-    note: 'Quiz-ul și întrebările lui nu mai pot fi recuperate.',
-    untitled: 'Quiz fără titlu',
-  },
-  en: {
-    hi: 'Hi',
-    body: (title) => `Your quiz “${title}” was deleted by a PingPint administrator.`,
-    reasonLabel: 'Reason:',
-    note: 'The quiz and its questions cannot be recovered.',
-    untitled: 'Untitled quiz',
-  },
 }
 
 /**
- * Tells a host that an admin deleted their quiz, and why (D-034). The host is not on the site at
- * that moment and their language is unknown, so it is Romanian first and English second (D-035).
+ * Tells someone that an admin deleted something of theirs, and why (D-034). They are not on the
+ * site at that moment and their language is unknown, so it is Romanian first and English second
+ * (D-035).
  */
-export function quizDeletedMail(to: string, name: string, title: string, reason: string, appUrl: string): Mail {
+function deletedMail(to: string, name: string, subject: string, reason: string, appUrl: string, words: Record<Language, DeletedWords>): Mail {
   const languages: Language[] = ['ro', 'en']
-  const blocks = languages.map((language) => {
-    const words = DELETED[language]
-    const shown = title || words.untitled
-    return { language, hi: `${words.hi} ${name},`, body: words.body(shown), reasonLabel: words.reasonLabel, note: words.note }
-  })
+  const blocks = languages.map((language) => ({ language, ...words[language], hi: `${words[language].hi} ${name},` }))
   const text = blocks.map((b) => [b.hi, '', b.body, `${b.reasonLabel} ${reason}`, '', b.note].join('\n')).join('\n\n---\n\n')
   const logo = escape(`${appUrl.replace(/\/$/, '')}/apple-touch-icon.png`)
   const section = (b: (typeof blocks)[number]) => `<div lang="${b.language}">
@@ -171,5 +150,42 @@ export function quizDeletedMail(to: string, name: string, title: string, reason:
 <p><img src="${logo}" alt="" width="48" height="48" style="vertical-align:middle;margin-right:10px"><span style="vertical-align:middle;font-size:20px;font-weight:600">PingPint</span></p>
 ${blocks.map(section).join('\n<hr style="border:0;border-top:1px solid #d6d3d1;margin:20px 0">\n')}
 </div>`
-  return { to, subject: 'Quiz-ul tău a fost șters · Your quiz was deleted', text, html }
+  return { to, subject, text, html }
+}
+
+/** Tells a host that an admin deleted their quiz, and why. */
+export function quizDeletedMail(to: string, name: string, title: string, reason: string, appUrl: string): Mail {
+  const body = (shown: (untitled: string) => string): Record<Language, DeletedWords> => ({
+    ro: {
+      hi: 'Salut,',
+      body: `Quiz-ul tău „${shown('Quiz fără titlu')}” a fost șters de un administrator PingPint.`,
+      reasonLabel: 'Motivul:',
+      note: 'Quiz-ul și întrebările lui nu mai pot fi recuperate.',
+    },
+    en: {
+      hi: 'Hi',
+      body: `Your quiz “${shown('Untitled quiz')}” was deleted by a PingPint administrator.`,
+      reasonLabel: 'Reason:',
+      note: 'The quiz and its questions cannot be recovered.',
+    },
+  })
+  return deletedMail(to, name, 'Quiz-ul tău a fost șters · Your quiz was deleted', reason, appUrl, body((untitled) => title || untitled))
+}
+
+/** Tells a user that an admin deleted their account, with its quizzes, and why. */
+export function accountDeletedMail(to: string, name: string, reason: string, appUrl: string): Mail {
+  return deletedMail(to, name, 'Contul tău PingPint a fost șters · Your PingPint account was deleted', reason, appUrl, {
+    ro: {
+      hi: 'Salut,',
+      body: 'Contul tău PingPint și quiz-urile lui au fost șterse de un administrator PingPint.',
+      reasonLabel: 'Motivul:',
+      note: 'Nu mai putem recupera contul sau quiz-urile. Te poți înregistra din nou cu aceeași adresă de email.',
+    },
+    en: {
+      hi: 'Hi',
+      body: 'Your PingPint account and its quizzes were deleted by a PingPint administrator.',
+      reasonLabel: 'Reason:',
+      note: 'The account and its quizzes cannot be recovered. You can register again with the same email address.',
+    },
+  })
 }

@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { problem } from '../auth/errors.js'
 import { requireAdmin, requireAuth } from '../auth/guards.js'
-import { quizDeletedMail, type Mailer } from '../auth/mail.js'
+import { accountDeletedMail, quizDeletedMail, type Mailer } from '../auth/mail.js'
 import { getDb } from '../db.js'
 import { parse } from '../parse.js'
 import { FULL, INFO } from '../quizzes/select.js'
@@ -110,6 +110,27 @@ export async function adminRoutes(app: FastifyInstance, { adminEmail, mailer, ap
     // Not waited for: a failed send is logged, and the quiz stays deleted.
     mailer(quizDeletedMail(found.owner.email, found.owner.name, found.title, input.reason, appUrl)).catch((error: unknown) => {
       app.log.error({ err: error }, 'Could not send the email about a deleted quiz')
+    })
+    return reply.code(204).send()
+  })
+
+  // One action that erases an account and all it holds: its quizzes and email tokens go with it (D-034).
+  app.delete('/users/:id', async (request, reply) => {
+    const id = idOf(request)
+    const db = getDb()
+    const target = id ? await db.user.findUnique({ where: { id }, select: { id: true, name: true, email: true } }) : null
+    if (!target) return reply.code(404).send(problem('user_not_found'))
+    const input = parse(reasonSchema, request.body, reply)
+    if (!input) return reply
+    // The server decides; the page only hides what is not allowed (D-031).
+    if (target.id === request.user.id) return reply.code(409).send(problem('cannot_delete_self'))
+    if (target.email === adminEmail) return reply.code(409).send(problem('cannot_delete_env_admin'))
+    // Everything of the account goes with the row. Two admins at once: the second one finds nothing.
+    const { count } = await db.user.deleteMany({ where: { id: target.id } })
+    if (count === 0) return reply.code(404).send(problem('user_not_found'))
+    // The address is only held here, to send this one email; not waited for, and a failed send is logged.
+    mailer(accountDeletedMail(target.email, target.name, input.reason, appUrl)).catch((error: unknown) => {
+      app.log.error({ err: error }, 'Could not send the email about a deleted account')
     })
     return reply.code(204).send()
   })
