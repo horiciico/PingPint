@@ -4,6 +4,9 @@ import type { Quiz, QuizSummary } from './quiz.js'
 /** How many users the admin's list shows on a page (C-010). */
 export const ADMIN_PAGE_SIZE = 10
 
+/** The longest reason an admin gives when deleting a quiz (C-011). */
+export const REASON_MAX = 255
+
 /** One row of the admin's user list. Never the password hash. */
 export interface AdminUser {
   id: string

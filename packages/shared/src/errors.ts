@@ -38,6 +38,7 @@ export type ErrorCode =
   | 'user_not_confirmed'
   | 'cannot_change_own_role'
   | 'cannot_change_env_admin'
+  | 'reason_invalid'
   | 'title_too_long'
   | 'description_too_long'
   | 'question_text_too_long'

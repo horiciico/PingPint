@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 const nodemailer = vi.hoisted(() => ({ sendMail: vi.fn(), createTransport: vi.fn() }))
 vi.mock('nodemailer', () => ({ default: { createTransport: nodemailer.createTransport } }))
 
-const { noMailer, passwordChangedMail, resetMail, smtpMailer, verificationMail } = await import('./mail.js')
+const { noMailer, passwordChangedMail, quizDeletedMail, resetMail, smtpMailer, verificationMail } = await import('./mail.js')
 
 /** What only the other language would say, per mail. */
 const cases = [
@@ -92,5 +92,41 @@ describe('smtpMailer', () => {
 describe('noMailer', () => {
   it('fails, so a missing mail setup is logged', async () => {
     await expect(noMailer(verificationMail('a@b.c', 'A', 'l', 'en'))).rejects.toThrow('Mail is not configured')
+  })
+})
+
+describe('quizDeletedMail (D-035)', () => {
+  const mail = quizDeletedMail('ana@example.com', 'Ana', 'Pub night', 'Insults other players.', 'https://pp.test')
+
+  it('is written in Romanian first and English second, in one message', () => {
+    expect(mail.to).toBe('ana@example.com')
+    expect(mail.subject).toBe('Quiz-ul tău a fost șters · Your quiz was deleted')
+    for (const part of [mail.text, mail.html]) {
+      expect(part.indexOf('Salut, Ana')).toBeGreaterThanOrEqual(0)
+      expect(part.indexOf('Salut, Ana')).toBeLessThan(part.indexOf('Hi Ana'))
+      expect(part.indexOf('Motiv')).toBeLessThan(part.indexOf('Reason'))
+      expect(part).toContain('Pub night')
+      expect(part).toContain('Insults other players.')
+    }
+    // Each block names its language for screen readers.
+    expect(mail.html.indexOf('lang="ro"')).toBeLessThan(mail.html.indexOf('lang="en"'))
+    // The logo comes from the site itself.
+    expect(mail.html).toContain('src="https://pp.test/apple-touch-icon.png"')
+  })
+
+  it('names a quiz without a title in both languages', () => {
+    const blank = quizDeletedMail('ana@example.com', 'Ana', '', 'Spam', 'https://pp.test')
+    expect(blank.text).toContain('Quiz fără titlu')
+    expect(blank.text).toContain('Untitled quiz')
+  })
+
+  it('escapes what the admin and the owner typed in the HTML part', () => {
+    const risky = quizDeletedMail('ana@example.com', '<b>Ana</b>', '<i>Quiz</i>', '<script>alert("x")</script>', 'https://pp.test')
+    expect(risky.html).not.toContain('<script>')
+    expect(risky.html).not.toContain('<b>Ana</b>')
+    expect(risky.html).not.toContain('<i>Quiz</i>')
+    expect(risky.html).toContain('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;')
+    // The text part is plain text: nothing to escape there.
+    expect(risky.text).toContain('<script>alert("x")</script>')
   })
 })

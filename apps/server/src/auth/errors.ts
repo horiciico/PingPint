@@ -32,6 +32,7 @@ const ENGLISH = {
   user_not_confirmed: 'This user has not confirmed their email yet.',
   cannot_change_own_role: 'You cannot change your own role.',
   cannot_change_env_admin: "This admin is set in the server's settings and cannot be changed here.",
+  reason_invalid: 'Give a reason of 1 to 255 characters.',
   title_too_long: 'Use at most 100 characters for the title.',
   description_too_long: 'Use at most 500 characters for the description.',
   question_text_too_long: 'Use at most 300 characters for a question.',

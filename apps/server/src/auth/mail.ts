@@ -120,3 +120,56 @@ export const passwordChangedMail = (to: string, name: string, link: string, lang
       note: 'Dacă nu ai fost tu, resetează parola acum cu linkul de mai sus.',
     },
   }[language])
+
+interface DeletedWords {
+  hi: string
+  body: (title: string) => string
+  reasonLabel: string
+  note: string
+  untitled: string
+}
+
+const DELETED: Record<Language, DeletedWords> = {
+  ro: {
+    hi: 'Salut,',
+    body: (title) => `Quiz-ul tău „${title}” a fost șters de un administrator PingPint.`,
+    reasonLabel: 'Motivul:',
+    note: 'Quiz-ul și întrebările lui nu mai pot fi recuperate.',
+    untitled: 'Quiz fără titlu',
+  },
+  en: {
+    hi: 'Hi',
+    body: (title) => `Your quiz “${title}” was deleted by a PingPint administrator.`,
+    reasonLabel: 'Reason:',
+    note: 'The quiz and its questions cannot be recovered.',
+    untitled: 'Untitled quiz',
+  },
+}
+
+/**
+ * Tells a host that an admin deleted their quiz, and why (D-034). The host is not on the site at
+ * that moment and their language is unknown, so it is Romanian first and English second (D-035).
+ */
+export function quizDeletedMail(to: string, name: string, title: string, reason: string, appUrl: string): Mail {
+  const languages: Language[] = ['ro', 'en']
+  const blocks = languages.map((language) => {
+    const words = DELETED[language]
+    const shown = title || words.untitled
+    return { language, hi: `${words.hi} ${name},`, body: words.body(shown), reasonLabel: words.reasonLabel, note: words.note }
+  })
+  const text = blocks.map((b) => [b.hi, '', b.body, `${b.reasonLabel} ${reason}`, '', b.note].join('\n')).join('\n\n---\n\n')
+  const logo = escape(`${appUrl.replace(/\/$/, '')}/apple-touch-icon.png`)
+  const section = (b: (typeof blocks)[number]) => `<div lang="${b.language}">
+<p>${escape(b.hi)}</p>
+<p>${escape(b.body)}</p>
+<p style="margin-bottom:4px;color:#57534e;font-size:13px">${escape(b.reasonLabel)}</p>
+<blockquote style="margin:0;padding:8px 14px;border-left:3px solid #f5a524;white-space:pre-wrap;overflow-wrap:anywhere">${escape(reason)}</blockquote>
+<p style="color:#57534e;font-size:13px">${escape(b.note)}</p>
+</div>`
+  // lang on each block tells screen readers which voice to use.
+  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#1c1917;max-width:520px">
+<p><img src="${logo}" alt="" width="48" height="48" style="vertical-align:middle;margin-right:10px"><span style="vertical-align:middle;font-size:20px;font-weight:600">PingPint</span></p>
+${blocks.map(section).join('\n<hr style="border:0;border-top:1px solid #d6d3d1;margin:20px 0">\n')}
+</div>`
+  return { to, subject: 'Quiz-ul tău a fost șters · Your quiz was deleted', text, html }
+}

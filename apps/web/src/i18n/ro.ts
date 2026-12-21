@@ -236,6 +236,15 @@ export const ro: Messages = {
     noQuestionText: 'Fără text de întrebare',
     noAnswers: 'Fără răspunsuri.',
     noQuestions: 'Acest quiz nu are încă întrebări.',
+    deleteQuiz: 'Șterge quiz-ul',
+    deleteTitle: (title) => `Ștergi „${title}”?`,
+    deleteText: (owner, n) =>
+      `Asta șterge definitiv quiz-ul, cu tot cu întrebările lui (${n}). Nu se poate anula. ${owner} va primi un email cu motivul tău.`,
+    reasonLabel: 'Motiv',
+    reasonPlaceholder: 'De ce se șterge acest quiz?',
+    reasonCount: (n, max) => `${n} / ${max}`,
+    deleting: 'Se șterge…',
+    quizDeleted: 'Quiz șters.',
   },
   dashboard: {
     loading: 'Se încarcă quiz-urile tale…',
@@ -338,6 +347,7 @@ export const ro: Messages = {
     user_not_confirmed: 'Acest utilizator nu și-a confirmat încă emailul.',
     cannot_change_own_role: 'Nu îți poți schimba propriul rol.',
     cannot_change_env_admin: 'Acest admin este setat în setările serverului și nu poate fi schimbat de aici.',
+    reason_invalid: 'Scrie un motiv de 1 până la 255 de caractere.',
     title_too_long: 'Folosește cel mult 100 de caractere pentru titlu.',
     description_too_long: 'Folosește cel mult 500 de caractere pentru descriere.',
     question_text_too_long: 'Folosește cel mult 300 de caractere pentru o întrebare.',

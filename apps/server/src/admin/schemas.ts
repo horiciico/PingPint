@@ -1,3 +1,4 @@
+import { REASON_MAX } from '@pingpint/shared'
 import { z } from 'zod'
 
 // The message is an error code; parse.ts adds the English.
@@ -12,3 +13,8 @@ export const usersQuerySchema = z.object({
 
 /** The roles an admin can give (D-031). */
 export const roleSchema = z.object({ role: z.enum(['ADMIN', 'HOST'], 'role_invalid') })
+
+/** Why an admin deletes a quiz (D-034): free text, which the owner is emailed. */
+export const reasonSchema = z.object({
+  reason: z.string('reason_invalid').trim().min(1, 'reason_invalid').max(REASON_MAX, 'reason_invalid'),
+})
