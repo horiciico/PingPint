@@ -86,3 +86,4 @@
 - **Rejected:** an email to the banned user; a daily job that ends bans; blocking the login itself (the user could not see why)
 - **Evidence:** user's answers and approval of the mocks (DS-018, DS-019) in the chat, 2026-12-21
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-21

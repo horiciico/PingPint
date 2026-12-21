@@ -175,6 +175,7 @@
 - **Errors:** `{ code, message, errors?: { field: message }, errorCodes?: { field: code } }`. The codes are `ErrorCode` in `packages/shared/src/errors.ts`; the web app shows its own text for them and never `message`, which is English for logs and other callers. `429` also sends `retry-after` (seconds).
 - **Cookie:** `pp_session`, see D-032.
 - **Evidence:** plan and mocks (DS-018, DS-019) approved in the chat, 2026-12-21; earlier: plan approved in the chat, 2026-12-20
+- **Confirmed:** 2026-12-21
 
 ## C-008 · Admin HTTP API
 - **Status:** superseded-by C-009
@@ -264,6 +265,7 @@ None yet.
 - **User row:** `{ id, name, email, role: "HOST" | "ADMIN", createdAt, emailConfirmed, isActive, quizCount, isEnvAdmin, ban }`, where `ban` is `{ reason, until: ISO date | null } | null`: the ban in force, `null` for none or one that has ended. Never the password hash.
 - **Errors:** as in C-007; the new codes are in `packages/shared/src/errors.ts`.
 - **Evidence:** plan and mock (DS-018) approved in the chat, 2026-12-21; account deletion: plan and mock (DS-017), 2026-12-21; the quiz route: plan and mock (DS-016), 2026-12-21; earlier routes: plan and mocks (DS-014, DS-015), 2026-12-20
+- **Confirmed:** 2026-12-21
 
 ## Consumed
 
