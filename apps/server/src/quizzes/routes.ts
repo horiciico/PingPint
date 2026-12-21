@@ -6,24 +6,7 @@ import { requireAuth } from '../auth/guards.js'
 import { getDb } from '../db.js'
 import { parse } from '../parse.js'
 import { newQuizSchema, quizSchema } from './schemas.js'
-
-const INFO = { id: true, title: true, description: true, createdAt: true, updatedAt: true } as const
-
-/** A whole quiz as the API answers it: everything in order, without the keys that link the rows. */
-const FULL = {
-  ...INFO,
-  questions: {
-    orderBy: { position: 'asc' },
-    select: {
-      id: true,
-      position: true,
-      text: true,
-      timeLimitSec: true,
-      points: true,
-      options: { orderBy: { position: 'asc' }, select: { id: true, position: true, text: true, isCorrect: true } },
-    },
-  },
-} as const
+import { FULL, INFO } from './select.js'
 
 /** Someone else's quiz is answered like a missing one, so ids reveal nothing. */
 const notFound = (reply: FastifyReply) => reply.code(404).send(problem('quiz_not_found'))

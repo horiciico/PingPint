@@ -1,6 +1,7 @@
 import type { Role } from './auth.js'
+import type { Quiz, QuizSummary } from './quiz.js'
 
-/** How many users the admin's list shows on a page (C-009). */
+/** How many users the admin's list shows on a page (C-010). */
 export const ADMIN_PAGE_SIZE = 10
 
 /** One row of the admin's user list. Never the password hash. */
@@ -25,4 +26,28 @@ export interface AdminUsersPage {
   page: number
   pages: number
   total: number
+}
+
+/** Whose quizzes a page of the admin's list shows (C-010). */
+export interface AdminQuizOwner {
+  id: string
+  name: string
+  email: string
+}
+
+/** One page of a user's quizzes, the last changed first. Ten to a page, like the users (ADMIN_PAGE_SIZE). */
+export interface AdminQuizzesPage {
+  user: AdminQuizOwner
+  quizzes: QuizSummary[]
+  /** The page shown, from 1: the one asked for, or the last one when that is past the end. */
+  page: number
+  /** At least 1, also when the user has no quizzes. */
+  pages: number
+  total: number
+}
+
+/** A whole quiz for the admin to read, and whose it is. */
+export interface AdminQuizView {
+  quiz: Quiz
+  owner: { id: string; name: string }
 }

@@ -16,6 +16,20 @@ function users(n: number) {
   return form === 'few' ? `${n} utilizatori` : `${n} de utilizatori`
 }
 
+/** "1 quiz", "2 quiz-uri", "20 de quiz-uri". */
+function quizzes(n: number) {
+  const form = plural.select(n)
+  if (form === 'one') return `${n} quiz`
+  return form === 'few' ? `${n} quiz-uri` : `${n} de quiz-uri`
+}
+
+/** "1 punct", "2 puncte", "20 de puncte". */
+function points(n: number) {
+  const form = plural.select(n)
+  if (form === 'one') return `${n} punct`
+  return form === 'few' ? `${n} puncte` : `${n} de puncte`
+}
+
 /** "1 întrebare", "2 întrebări", "20 de întrebări". */
 function questions(n: number) {
   const form = plural.select(n)
@@ -208,6 +222,20 @@ export const ro: Messages = {
     makeHostTitle: (name) => `Faci din ${name} o gazdă?`,
     makeHostText: 'Își pierde accesul la pagina de administrare. Quiz-urile rămân.',
     count: users,
+    backToUsers: 'Utilizatori',
+    quizCount: quizzes,
+    loadingQuizzes: 'Se încarcă quiz-urile…',
+    noQuizzes: 'Acest utilizator nu are încă quiz-uri.',
+    loadingQuiz: 'Se încarcă quiz-ul…',
+    by: (name) => `De ${name}`,
+    created: (date) => `Creat la ${date}`,
+    readOnly: 'Vezi acest quiz ca admin. Nu poate fi modificat de aici.',
+    questionOf: (n, total) => `Întrebarea ${n} din ${total}`,
+    points,
+    correct: 'Corect',
+    noQuestionText: 'Fără text de întrebare',
+    noAnswers: 'Fără răspunsuri.',
+    noQuestions: 'Acest quiz nu are încă întrebări.',
   },
   dashboard: {
     loading: 'Se încarcă quiz-urile tale…',

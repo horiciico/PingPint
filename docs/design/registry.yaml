@@ -97,6 +97,22 @@ designs:
     source: apps/web/src/pages/Admin.tsx
     screens: screens/DS-013.dark.png, screens/DS-013.light.png, screens/DS-013.dark.small.png, screens/DS-013.ro.dark.png, screens/DS-013.promote.dark.png, screens/DS-013.promote.light.png
     notes: Approved 2026-12-20, with ten users to a page and Previous/Next buttons. A table on wide screens, one card per user on phones. States - loading, error with Try again, list. Action column approved 2026-12-20 (D-031): Make admin / Make host with a confirmation (red button), or a short reason (that is you, set in the server settings, email not confirmed).
+  - id: DS-014
+    kind: screen
+    name: Admin - a user's quizzes (paged list)
+    status: implemented
+    mock: mocks/DS-014.admin-user-quizzes.html
+    source: apps/web/src/pages/AdminUserQuizzes.tsx
+    screens: screens/DS-014.dark.png, screens/DS-014.light.png, screens/DS-014.dark.small.png, screens/DS-014.ro.dark.png
+    notes: Approved 2026-12-20 (D-034, read-only). Opened from the quiz count in DS-013. Ten quizzes to a page with Previous/Next, the page kept in the address. States - loading, error with Try again, empty, list. Cards use card-raised, as on DS-011.
+  - id: DS-015
+    kind: screen
+    name: Admin - a quiz, read-only
+    status: implemented
+    mock: mocks/DS-015.admin-quiz.html
+    source: apps/web/src/pages/AdminQuiz.tsx
+    screens: screens/DS-015.dark.png, screens/DS-015.light.png, screens/DS-015.dark.small.png, screens/DS-015.ro.dark.png
+    notes: Approved 2026-12-20 (D-034, read-only). Questions with time and points, answers with the correct one marked by a check and the word Correct. States - loading, error with Try again, no questions, empty question text, no answers.
   - id: DS-012
     kind: screen
     name: Quiz editor

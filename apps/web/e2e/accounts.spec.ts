@@ -160,6 +160,17 @@ test('an admin can log in with the username and open the admin page', async ({ p
   await extra.getByRole('button', { name: 'Make host' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Make host' }).click()
   await expect(extra.getByRole('button', { name: 'Make admin' })).toBeVisible()
+
+  // Reading a user's quiz: the count links to the user's quizzes, a title opens the quiz, nothing can be changed (D-034).
+  await page.getByRole('row').filter({ hasText: 'extra3@e2e.invalid' }).getByRole('link', { name: '1' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Extra Host 3' })).toBeVisible()
+  await page.getByRole('link', { name: 'Seeded pub quiz' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Seeded pub quiz' })).toBeVisible()
+  await expect(page.getByText('Which river flows through Cluj-Napoca?')).toBeVisible()
+  await expect(page.locator('.answer-list li.correct')).toHaveText(/Someș\s*Correct/)
+  await expect(page.getByRole('main').getByRole('button')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Extra Host 3' }).click()
+  await expect(page.getByRole('link', { name: 'Seeded pub quiz' })).toBeVisible()
 })
 
 test('the email is in the language chosen with the toggle', async ({ page, request }) => {

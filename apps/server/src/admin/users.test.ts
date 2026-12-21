@@ -7,7 +7,7 @@ const DOMAIN = '@adminusers.test.invalid'
 // Far in the future, so these accounts come first in the list (newest first) whatever else the database holds.
 const FUTURE = Date.UTC(2999, 0, 1)
 
-describe.skipIf(!process.env.DATABASE_URL)('admin user list (C-009)', () => {
+describe.skipIf(!process.env.DATABASE_URL)('admin user list (C-010)', () => {
   let app: ReturnType<typeof buildApp>['app']
   let admin: string
   let host: string
@@ -95,9 +95,9 @@ describe.skipIf(!process.env.DATABASE_URL)('admin user list (C-009)', () => {
   })
 
   it('answers the last page for a page past the end', async () => {
-    const { pages } = (await users('/api/admin/users', admin)).json()
     const res = (await users('/api/admin/users?page=999999', admin)).json()
-    expect(res.page).toBe(pages)
+    // One answer says both, so users added by other tests meanwhile cannot make it fail.
+    expect(res.page).toBe(res.pages)
     expect(res.users.length).toBeGreaterThan(0)
   })
 

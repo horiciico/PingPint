@@ -51,6 +51,12 @@ const PATHS = {
   trash: <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" />,
   up: <path d="M8 13V3M4 7l4-4 4 4" />,
   down: <path d="M8 3v10M4 9l4 4 4-4" />,
+  eye: (
+    <>
+      <circle cx="8" cy="8" r="2.5" />
+      <path d="M1.5 8s2.3-4.5 6.5-4.5S14.5 8 14.5 8s-2.3 4.5-6.5 4.5S1.5 8 1.5 8Z" />
+    </>
+  ),
   back: <path d="M13 8H3M7 4 3 8l4 4" />,
 } as const
 

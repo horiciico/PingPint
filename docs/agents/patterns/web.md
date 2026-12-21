@@ -8,6 +8,8 @@
 - **Why:** An error already on screen changes language with the toggle, and a missing translation cannot ship.
 - **Evidence:** `apps/web/src/auth/AuthForm.tsx`, `apps/web/src/i18n/`
 - **Source:** agent · confidence medium
+- **Confirmed:** 2026-12-20
+
 
 ## PATTERN-004 · A page with unsaved changes tells the layout, and the router asks before leaving
 - **Status:** candidate
