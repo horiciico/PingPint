@@ -1,4 +1,4 @@
-import type { AdminUser, ErrorCode, Role } from '@pingpint/shared'
+import { REASON_MAX, type AdminUser, type ErrorCode, type Role } from '@pingpint/shared'
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { adminApi } from '../admin/api'
@@ -9,8 +9,10 @@ import { ConfirmDialog } from '../components/ConfirmDialog'
 import { LoadFailure } from '../components/LoadFailure'
 import { Pager } from '../components/Pager'
 import { useI18n } from '../i18n/context'
+import { Icon } from '../Icon'
 
 // Design DS-013 (the Action column and its dialogs, 2026-12-20; the count links to DS-014): docs/design/mocks/DS-013.admin-users.html
+// and DS-017 (Delete account, with a reason): docs/design/mocks/DS-017.admin-delete-account.html
 export function Admin() {
   const { t } = useI18n()
   const { user: me } = useAuth()
@@ -22,10 +24,40 @@ export function Admin() {
   const [asking, setAsking] = useState<{ user: AdminUser; role: Role } | null>(null)
   const [savingId, setSavingId] = useState<string | null>(null)
   const [changeFailure, setChangeFailure] = useState<ErrorCode | null>(null)
+  /** The account the admin is deleting: the reason typed so far, the call running, what went wrong, and the note once done. */
+  const [deleting, setDeleting] = useState<AdminUser | null>(null)
+  const [reason, setReason] = useState('')
+  const [deleteBusy, setDeleteBusy] = useState(false)
+  const [deleteFailure, setDeleteFailure] = useState<ErrorCode | null>(null)
+  const [deleted, setDeleted] = useState(false)
 
   function ask(user: AdminUser, role: Role) {
     setChangeFailure(null)
+    setDeleted(false)
     setAsking({ user, role })
+  }
+
+  function askDelete(user: AdminUser) {
+    setChangeFailure(null)
+    setDeleted(false)
+    setDeleteFailure(null)
+    setReason('')
+    setDeleting(user)
+  }
+
+  async function remove(user: AdminUser) {
+    setDeleteBusy(true)
+    setDeleteFailure(null)
+    try {
+      await adminApi.deleteUser(user.id, reason.trim())
+      setDeleting(null)
+      setDeleted(true)
+      // The list as it is now; a page that is past the end comes back as the last one.
+      retry()
+    } catch (error) {
+      setDeleteFailure((error as ApiError).code)
+    }
+    setDeleteBusy(false)
   }
 
   async function change({ user, role }: { user: AdminUser; role: Role }) {
@@ -40,20 +72,29 @@ export function Admin() {
     setSavingId(null)
   }
 
-  /** The button that fits the row, or the reason there is none. The server checks every change itself. */
+  /** The buttons that fit the row, or the reason there are none. The server checks every change itself. */
   function action(user: AdminUser) {
     if (user.id === me?.id) return <span className="why">{t.admin.you}</span>
     if (user.isEnvAdmin) return <span className="why">{t.admin.serverAdmin}</span>
-    if (user.role === 'ADMIN') return button(user, 'HOST', t.admin.makeHost)
-    if (!user.emailConfirmed) return <span className="why">{t.admin.needsConfirm}</span>
-    return button(user, 'ADMIN', t.admin.makeAdmin)
+    return (
+      <span className="act">
+        {user.role === 'ADMIN' ? (
+          button(user, 'HOST', t.admin.makeHost)
+        ) : user.emailConfirmed ? (
+          button(user, 'ADMIN', t.admin.makeAdmin)
+        ) : (
+          <span className="why">{t.admin.needsConfirm}</span>
+        )}
+        <button type="button" className="btn btn-secondary btn-delete" disabled={savingId === user.id} onClick={() => askDelete(user)}>
+          {t.admin.deleteAccount}
+        </button>
+      </span>
+    )
   }
   const button = (user: AdminUser, role: Role, label: string) => (
-    <span className="act">
-      <button type="button" className="btn btn-secondary" disabled={savingId === user.id} onClick={() => ask(user, role)}>
-        {label}
-      </button>
-    </span>
+    <button type="button" className="btn btn-secondary" disabled={savingId === user.id} onClick={() => ask(user, role)}>
+      {label}
+    </button>
   )
 
   const date = (iso: string) =>
@@ -70,6 +111,15 @@ export function Admin() {
       </div>
 
       {failure && <LoadFailure code={failure} onRetry={retry} />}
+
+      {deleted && (
+        <div className="alert alert-ok banner-top" role="status">
+          <span className="mark" aria-hidden="true">
+            <Icon name="check" />
+          </span>
+          <p>{t.admin.accountDeleted}</p>
+        </div>
+      )}
 
       {changeFailure && (
         <div className="alert banner-top" role="alert">
@@ -137,6 +187,27 @@ export function Admin() {
           confirm={asking.role === 'ADMIN' ? t.admin.makeAdmin : t.admin.makeHost}
           onCancel={() => setAsking(null)}
           onConfirm={() => change(asking)}
+        />
+      )}
+
+      {deleting && (
+        <ConfirmDialog
+          title={t.admin.deleteAccountTitle(deleting.name)}
+          text={t.admin.deleteAccountText(deleting.name, deleting.quizCount)}
+          cancel={t.admin.cancel}
+          confirm={t.admin.deleteAccount}
+          busy={deleteBusy ? t.admin.deleting : undefined}
+          error={deleteFailure ? t.errors[deleteFailure] : undefined}
+          field={{
+            label: t.admin.reasonLabel,
+            placeholder: t.admin.accountReasonPlaceholder,
+            max: REASON_MAX,
+            value: reason,
+            counter: t.admin.reasonCount(reason.length, REASON_MAX),
+            onChange: setReason,
+          }}
+          onCancel={() => setDeleting(null)}
+          onConfirm={() => remove(deleting)}
         />
       )}
     </>

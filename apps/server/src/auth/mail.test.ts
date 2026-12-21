@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 const nodemailer = vi.hoisted(() => ({ sendMail: vi.fn(), createTransport: vi.fn() }))
 vi.mock('nodemailer', () => ({ default: { createTransport: nodemailer.createTransport } }))
 
-const { noMailer, passwordChangedMail, quizDeletedMail, resetMail, smtpMailer, verificationMail } = await import('./mail.js')
+const { accountDeletedMail, noMailer, passwordChangedMail, quizDeletedMail, resetMail, smtpMailer, verificationMail } = await import('./mail.js')
 
 /** What only the other language would say, per mail. */
 const cases = [
@@ -127,6 +127,33 @@ describe('quizDeletedMail (D-035)', () => {
     expect(risky.html).not.toContain('<i>Quiz</i>')
     expect(risky.html).toContain('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;')
     // The text part is plain text: nothing to escape there.
+    expect(risky.text).toContain('<script>alert("x")</script>')
+  })
+})
+
+describe('accountDeletedMail (D-035)', () => {
+  const mail = accountDeletedMail('ana@example.com', 'Ana', 'Posted only advertising.', 'https://pp.test')
+
+  it('is written in Romanian first and English second, in one message, with the reason', () => {
+    expect(mail.to).toBe('ana@example.com')
+    expect(mail.subject).toBe('Contul tău PingPint a fost șters · Your PingPint account was deleted')
+    for (const part of [mail.text, mail.html]) {
+      expect(part.indexOf('Salut, Ana')).toBeGreaterThanOrEqual(0)
+      expect(part.indexOf('Salut, Ana')).toBeLessThan(part.indexOf('Hi Ana'))
+      expect(part.indexOf('Motiv')).toBeLessThan(part.indexOf('Reason'))
+      expect(part).toContain('Posted only advertising.')
+    }
+    expect(mail.text).toContain('Contul tău PingPint')
+    expect(mail.text).toContain('Your PingPint account')
+    expect(mail.html.indexOf('lang="ro"')).toBeLessThan(mail.html.indexOf('lang="en"'))
+    expect(mail.html).toContain('src="https://pp.test/apple-touch-icon.png"')
+  })
+
+  it('escapes what the admin and the user typed in the HTML part', () => {
+    const risky = accountDeletedMail('ana@example.com', '<b>Ana</b>', '<script>alert("x")</script>', 'https://pp.test')
+    expect(risky.html).not.toContain('<script>')
+    expect(risky.html).not.toContain('<b>Ana</b>')
+    expect(risky.html).toContain('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;')
     expect(risky.text).toContain('<script>alert("x")</script>')
   })
 })
