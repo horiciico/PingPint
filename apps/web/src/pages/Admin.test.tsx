@@ -47,10 +47,18 @@ describe('admin: users (DS-013)', () => {
   })
 
   it('shows a status while the users load, under the page title', async () => {
-    fakeApi(admin, { [route(1)]: reply(200, first) })
+    const api = fakeApi(admin, { [route(1)]: reply(200, first) })
+    // Hold the users back until the status was seen, so a fast runner cannot skip the loading state.
+    let release = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
+      if (path === '/api/admin/users?page=1') await held
+      return api(path, init)
+    })
     renderAdmin()
     expect(await screen.findByRole('heading', { level: 1, name: 'Admin' })).toBeTruthy()
     expect((await main().findByRole('status')).textContent).toBe('Loading the users…')
+    release()
     await main().findByRole('table')
     expect(main().queryByRole('status')).toBeNull()
   })

@@ -96,3 +96,4 @@
 - **Rejected:** several words in one add; phrases; a list per language; a confirmation before removing
 - **Evidence:** user's answers and approval of the mock (DS-020) in the chat, 2026-12-21
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-21
