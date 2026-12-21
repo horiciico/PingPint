@@ -1,4 +1,4 @@
-import { REASON_MAX } from '@pingpint/shared'
+import { BAN_DAYS, REASON_MAX } from '@pingpint/shared'
 import { z } from 'zod'
 
 // The message is an error code; parse.ts adds the English.
@@ -17,4 +17,12 @@ export const roleSchema = z.object({ role: z.enum(['ADMIN', 'HOST'], 'role_inval
 /** Why an admin deletes a quiz (D-034): free text, which the owner is emailed. */
 export const reasonSchema = z.object({
   reason: z.string('reason_invalid').trim().min(1, 'reason_invalid').max(REASON_MAX, 'reason_invalid'),
+})
+
+/** A ban (D-036): a reason, and 1, 7 or 30 days; no days means until an admin lifts it. */
+export const banSchema = reasonSchema.extend({
+  days: z
+    .number('days_invalid')
+    .refine((days) => (BAN_DAYS as readonly number[]).includes(days), 'days_invalid')
+    .nullish(),
 })

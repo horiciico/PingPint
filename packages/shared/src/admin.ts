@@ -1,4 +1,4 @@
-import type { Role } from './auth.js'
+import type { Role, UserBan } from './auth.js'
 import type { Quiz, QuizSummary } from './quiz.js'
 
 /** How many users the admin's list shows on a page (C-010). */
@@ -21,6 +21,8 @@ export interface AdminUser {
   quizCount: number
   /** The admin set in the server's settings (D-031): its role cannot be changed. */
   isEnvAdmin: boolean
+  /** The ban in force, if any (C-013). */
+  ban: UserBan | null
 }
 
 export interface AdminUsersPage {

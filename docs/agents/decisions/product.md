@@ -77,3 +77,12 @@
 - **Evidence:** user's answers and plan approval in the chat, 2026-12-21
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-21
+
+## D-036 · A banned user can log in and see why, and nothing else
+- **Status:** approved
+- **Date:** 2026-12-21
+- **Rule:** An admin can ban any user except themself and the admin from the server's settings, for 1, 7 or 30 days or until an admin lifts it, with a required reason. A banned user can still log in, ask who they are and log out; every other route of the server answers `403 banned`, also for a session from before the ban, and the web app shows only the banned screen (reason and end date, and Log out) at every address. A ban with an end stops by itself (it is judged per request, no job). Quizzes are kept; the user is not emailed.
+- **Why:** The user's answers in the chat: a banned user sees why when logging in and can do nothing but leave; a deleted account is a different, final action (D-034).
+- **Rejected:** an email to the banned user; a daily job that ends bans; blocking the login itself (the user could not see why)
+- **Evidence:** user's answers and approval of the mocks (DS-018, DS-019) in the chat, 2026-12-21
+- **Source:** user · confidence high

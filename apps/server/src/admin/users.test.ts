@@ -65,6 +65,7 @@ describe.skipIf(!process.env.DATABASE_URL)('admin user list (C-010)', () => {
       isActive: true,
       quizCount: 2,
       isEnvAdmin: false,
+      ban: null,
     })
     expect(JSON.stringify(first)).not.toContain('secret-hash')
     expect(first.total).toBeGreaterThanOrEqual(14)

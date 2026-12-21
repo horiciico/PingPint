@@ -16,6 +16,7 @@ const person = (n: number, extra: Partial<AdminUser> = {}): AdminUser => ({
   isActive: true,
   quizCount: n,
   isEnvAdmin: false,
+  ban: null,
   ...extra,
 })
 
@@ -68,7 +69,7 @@ describe('admin: users (DS-013)', () => {
       'Confirmed',
       '14 Dec 2026',
       '0',
-      'Make hostDelete account',
+      'Make hostBanDelete account',
     ])
     expect(within(unconfirmed).getAllByRole('cell')[2].textContent).toBe('Host')
     expect(within(unconfirmed).getAllByRole('cell')[3].textContent).toBe('Not confirmed')
@@ -226,7 +227,7 @@ describe('admin: users (DS-013)', () => {
       expect(row('Person 5').getByText('Email not confirmed')).toBeTruthy()
       // Your own row and the server admin have no button at all; an unconfirmed user can only be deleted (DS-017).
       for (const locked of ['Radu', 'Person 2']) expect(row(locked).queryByRole('button')).toBeNull()
-      expect(row('Person 5').getAllByRole('button').map((b) => b.textContent)).toEqual(['Delete account'])
+      expect(row('Person 5').getAllByRole('button').map((b) => b.textContent)).toEqual(['Ban', 'Delete account'])
       expect(row('Person 3').getByRole('button', { name: 'Make host' })).toBeTruthy()
       expect(row('Person 4').getByRole('button', { name: 'Make admin' })).toBeTruthy()
       expect(row('Person 6').getByRole('button', { name: 'Make admin' })).toBeTruthy() // switched off, but confirmed
@@ -304,6 +305,175 @@ describe('admin: users (DS-013)', () => {
     })
   })
 
+  describe('ban a user (DS-018)', () => {
+    const ME = admin.id
+    const BAN = (id: string) => `PUT /api/admin/users/${id}/ban`
+    const LIFT = (id: string) => `DELETE /api/admin/users/${id}/ban`
+    const bannedUntil = { reason: 'Spam', until: '2026-12-28T10:00:00.000Z' }
+    const everyone = page([
+      person(1, { id: ME, role: 'ADMIN', name: 'Radu' }),
+      person(2, { role: 'ADMIN', isEnvAdmin: true }),
+      person(3, { ban: bannedUntil }),
+      person(4),
+      person(5, { ban: { reason: 'Spam', until: null } }),
+      person(6, { emailConfirmed: false }),
+    ])
+    const row = (name: string) => within(main().getByText(name).closest('tr') as HTMLElement)
+    const dialog = () => within(screen.getByRole('dialog'))
+    const reasonBox = () => screen.getByRole('textbox', { name: 'Reason' })
+    const confirm = () => dialog().getByRole('button', { name: 'Ban' }) as HTMLButtonElement
+    const noCall = (fetch: ReturnType<typeof fakeApi>) => fetch.mock.calls.every(([, init]) => init?.method !== 'PUT' && init?.method !== 'DELETE')
+    const sent = (fetch: ReturnType<typeof fakeApi>) => JSON.parse(fetch.mock.calls.find(([, i]) => i?.method === 'PUT')![1]!.body as string)
+
+    async function open(routes: Parameters<typeof fakeApi>[1] = {}) {
+      const fetch = fakeApi(admin, { [route(1)]: reply(200, everyone), ...routes })
+      renderAdmin()
+      await main().findByRole('table')
+      return fetch
+    }
+
+    it('has Ban on a user who is not banned, Lift ban on one who is, and nothing on your own row or the server admin', async () => {
+      await open()
+      for (const locked of ['Radu', 'Person 2']) {
+        expect(row(locked).queryByRole('button', { name: 'Ban' })).toBeNull()
+        expect(row(locked).queryByRole('button', { name: 'Lift ban' })).toBeNull()
+      }
+      for (const free of ['Person 4', 'Person 6']) expect(row(free).getByRole('button', { name: 'Ban' })).toBeTruthy()
+      for (const held of ['Person 3', 'Person 5']) {
+        expect(row(held).getByRole('button', { name: 'Lift ban' })).toBeTruthy()
+        expect(row(held).queryByRole('button', { name: 'Ban' })).toBeNull()
+      }
+    })
+
+    it('says in the status that a user is banned, and until when', async () => {
+      await open()
+      expect(row('Person 3').getByText('Banned until 28 Dec 2026')).toBeTruthy()
+      expect(row('Person 5').getByText('Banned until lifted')).toBeTruthy()
+      expect(row('Person 4').queryByText(/Banned/)).toBeNull()
+    })
+
+    it('asks first: who, for how long (7 days to start with), and why; Ban is off until there is a reason', async () => {
+      const fetch = await open()
+      fireEvent.click(row('Person 4').getByRole('button', { name: 'Ban' }))
+      expect(dialog().getByRole('heading', { name: 'Ban Person 4?' })).toBeTruthy()
+      expect(dialog().getByText('Person 4 can still log in, but cannot use PingPint until the ban ends. Their quizzes are kept.')).toBeTruthy()
+      expect(dialog().getAllByRole('radio').map((r) => [r.parentElement!.textContent, (r as HTMLInputElement).checked])).toEqual([
+        ['1 day', false],
+        ['7 days', true],
+        ['30 days', false],
+        ['Until I lift it', false],
+      ])
+      expect(dialog().getByRole('textbox', { name: 'Reason' }).getAttribute('placeholder')).toBe('Why is this account being banned?')
+      expect(confirm().disabled).toBe(true)
+      expect(noCall(fetch)).toBe(true)
+    })
+
+    it('closes on Cancel and bans nobody, and the next time starts with 7 days and no reason', async () => {
+      const fetch = await open()
+      fireEvent.click(row('Person 4').getByRole('button', { name: 'Ban' }))
+      fireEvent.click(dialog().getByRole('radio', { name: '30 days' }))
+      fireEvent.change(reasonBox(), { target: { value: 'Spam' } })
+      fireEvent.click(dialog().getByRole('button', { name: 'Cancel' }))
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(noCall(fetch)).toBe(true)
+      fireEvent.click(row('Person 4').getByRole('button', { name: 'Ban' }))
+      expect((reasonBox() as HTMLTextAreaElement).value).toBe('')
+      expect((dialog().getByRole('radio', { name: '7 days' }) as HTMLInputElement).checked).toBe(true)
+    })
+
+    it.each([
+      ['1 day', 1],
+      ['7 days', 7],
+      ['30 days', 30],
+      ['Until I lift it', null],
+    ])('bans for %s: sends the trimmed reason and the days, and shows the row as it now is', async (label, days) => {
+      const done = person(4, { ban: { reason: 'Insults', until: days ? '2026-12-28T10:00:00.000Z' : null } })
+      const fetch = await open({ [BAN('u4')]: reply(200, { user: done }) })
+      fireEvent.click(row('Person 4').getByRole('button', { name: 'Ban' }))
+      fireEvent.click(dialog().getByRole('radio', { name: label }))
+      fireEvent.change(reasonBox(), { target: { value: '  Insults  ' } })
+      fireEvent.click(confirm())
+      await row('Person 4').findByRole('button', { name: 'Lift ban' })
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(sent(fetch)).toEqual({ reason: 'Insults', days })
+      expect(row('Person 4').getByText(days ? 'Banned until 28 Dec 2026' : 'Banned until lifted')).toBeTruthy()
+      expect((await main().findByRole('status')).textContent).toContain('User banned.')
+    })
+
+    it('locks the dialog while the ban is saved', async () => {
+      let settle!: (res: Response) => void
+      const fetch = await open()
+      const real = fetch.getMockImplementation()!
+      fetch.mockImplementation(async (path: string, init?: RequestInit) =>
+        init?.method === 'PUT' ? new Promise<Response>((resolve) => (settle = resolve)) : real(path, init),
+      )
+      fireEvent.click(row('Person 4').getByRole('button', { name: 'Ban' }))
+      fireEvent.change(reasonBox(), { target: { value: 'Spam' } })
+      fireEvent.click(confirm())
+      await waitFor(() => expect(dialog().getByRole('button', { name: 'Banning…' })).toBeTruthy())
+      for (const radio of dialog().getAllByRole('radio')) expect((radio as HTMLInputElement).disabled).toBe(true)
+      settle(new Response(JSON.stringify({ user: person(4, { ban: bannedUntil }) })))
+      await row('Person 4').findByRole('button', { name: 'Lift ban' })
+    })
+
+    it('shows what the server refused, keeps the choices, and forgets it on the next ask', async () => {
+      await open({ [BAN('u4')]: reply(409, { code: 'cannot_ban_env_admin' }) })
+      fireEvent.click(row('Person 4').getByRole('button', { name: 'Ban' }))
+      fireEvent.click(dialog().getByRole('radio', { name: '1 day' }))
+      fireEvent.change(reasonBox(), { target: { value: 'Spam' } })
+      fireEvent.click(confirm())
+      expect((await dialog().findByRole('alert')).textContent).toContain('cannot be banned')
+      expect((reasonBox() as HTMLTextAreaElement).value).toBe('Spam')
+      expect((dialog().getByRole('radio', { name: '1 day' }) as HTMLInputElement).checked).toBe(true)
+      expect(confirm().disabled).toBe(false)
+      fireEvent.click(dialog().getByRole('button', { name: 'Cancel' }))
+      fireEvent.click(row('Person 4').getByRole('button', { name: 'Ban' }))
+      expect(screen.queryByRole('alert')).toBeNull()
+    })
+
+    it('lifts a ban at once, with no question, and says so', async () => {
+      const fetch = await open({ [LIFT('u3')]: reply(200, { user: person(3) }) })
+      fireEvent.click(row('Person 3').getByRole('button', { name: 'Lift ban' }))
+      await row('Person 3').findByRole('button', { name: 'Ban' })
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(row('Person 3').queryByText(/Banned/)).toBeNull()
+      expect((await main().findByRole('status')).textContent).toContain('Ban lifted.')
+      const [url, init] = fetch.mock.calls.at(-1)!
+      expect([url, init!.method]).toEqual(['/api/admin/users/u3/ban', 'DELETE'])
+    })
+
+    it('keeps the buttons of a row off while its ban is lifted, and says what went wrong', async () => {
+      await open({ [LIFT('u3')]: reply(404, { code: 'user_not_found' }) })
+      fireEvent.click(row('Person 3').getByRole('button', { name: 'Lift ban' }))
+      expect((await main().findByRole('alert')).textContent).toContain('This user does not exist.')
+      expect(row('Person 3').getByRole('button', { name: 'Lift ban' })).toBeTruthy()
+      expect(main().queryByRole('status')).toBeNull()
+    })
+
+    it('forgets the note when another action starts', async () => {
+      await open({ [LIFT('u3')]: reply(200, { user: person(3) }) })
+      fireEvent.click(row('Person 3').getByRole('button', { name: 'Lift ban' }))
+      await main().findByRole('status')
+      fireEvent.click(row('Person 4').getByRole('button', { name: 'Ban' }))
+      expect(main().queryByRole('status')).toBeNull()
+    })
+
+    it('asks and answers in Romanian', async () => {
+      localStorage.setItem('pp-lang', 'ro')
+      await open({ [BAN('u4')]: reply(200, { user: person(4, { ban: { reason: 'Spam', until: '2026-12-28T10:00:00.000Z' } }) }) })
+      expect(row('Person 3').getByText('Suspendat până la 28 dec. 2026')).toBeTruthy()
+      expect(row('Person 5').getByText('Suspendat până e ridicată')).toBeTruthy()
+      fireEvent.click(row('Person 4').getByRole('button', { name: 'Suspendă' }))
+      expect(screen.getByRole('heading', { name: 'Suspenzi contul lui Person 4?' })).toBeTruthy()
+      expect(screen.getAllByRole('radio').map((r) => r.parentElement!.textContent)).toEqual(['1 zi', '7 zile', '30 de zile', 'Până o ridic eu'])
+      expect(screen.getByRole('textbox', { name: 'Motiv' }).getAttribute('placeholder')).toBe('De ce se suspendă acest cont?')
+      fireEvent.change(screen.getByRole('textbox', { name: 'Motiv' }), { target: { value: 'Spam' } })
+      fireEvent.click(screen.getByRole('dialog').querySelector('.btn-danger') as HTMLElement)
+      expect((await main().findByRole('status')).textContent).toContain('Utilizator suspendat.')
+      expect(row('Person 3').getByRole('button', { name: 'Ridică suspendarea' })).toBeTruthy()
+    })
+  })
+
   describe('delete an account (DS-017)', () => {
     const ME = admin.id
     const REMOVE = (id: string) => `DELETE /api/admin/users/${id}`
@@ -332,9 +502,9 @@ describe('admin: users (DS-013)', () => {
     it('has a button on every row that allows it, next to the role button, and none on your own row or the server admin', async () => {
       await open()
       for (const locked of ['Radu', 'Person 2']) expect(row(locked).queryByRole('button', { name: 'Delete account' })).toBeNull()
-      expect(row('Person 3').getAllByRole('button').map((b) => b.textContent)).toEqual(['Make host', 'Delete account'])
-      expect(row('Person 4').getAllByRole('button').map((b) => b.textContent)).toEqual(['Make admin', 'Delete account'])
-      expect(row('Person 6').getAllByRole('button').map((b) => b.textContent)).toEqual(['Make admin', 'Delete account'])
+      expect(row('Person 3').getAllByRole('button').map((b) => b.textContent)).toEqual(['Make host', 'Ban', 'Delete account'])
+      expect(row('Person 4').getAllByRole('button').map((b) => b.textContent)).toEqual(['Make admin', 'Ban', 'Delete account'])
+      expect(row('Person 6').getAllByRole('button').map((b) => b.textContent)).toEqual(['Make admin', 'Ban', 'Delete account'])
     })
 
     it('asks first: names the account and what goes with it, says an email follows, and needs a reason', async () => {

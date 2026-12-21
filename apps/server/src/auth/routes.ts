@@ -4,6 +4,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import { getDb } from '../db.js'
 import { parse } from '../parse.js'
 import { fieldProblems, problem } from './errors.js'
+import type { BanFields } from './ban.js'
 import { passwordStamp, requireAuth, toPublicUser } from './guards.js'
 import { bodyEmail, limit, perAddress } from './limits.js'
 import { passwordChangedMail, resetMail, verificationMail, type Mail, type Mailer } from './mail.js'
@@ -44,7 +45,7 @@ export async function authRoutes(app: FastifyInstance, { mailer, appUrl, adminEm
     sendLink(user, language).catch((error: unknown) => app.log.error({ err: error }, 'Could not prepare the confirmation email'))
   }
 
-  async function signIn(reply: FastifyReply, user: PublicUser & { passwordChangedAt: Date | null }) {
+  async function signIn(reply: FastifyReply, user: Omit<PublicUser, 'ban'> & BanFields & { passwordChangedAt: Date | null }) {
     const token = app.jwt.sign(
       { userId: user.id, role: user.role, pwd: passwordStamp(user) },
       { expiresIn: SESSION_SECONDS },

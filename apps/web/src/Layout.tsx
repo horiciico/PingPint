@@ -5,6 +5,7 @@ import { ConfirmDialog } from './components/ConfirmDialog'
 import { useI18n } from './i18n/context'
 import { Icon } from './Icon'
 import { navLinks } from './navLinks'
+import { Banned } from './pages/Banned'
 import { useTheme } from './theme'
 import { UnsavedContext } from './unsaved'
 
@@ -94,6 +95,27 @@ export function Layout() {
       <Icon name="sun" />
     </button>
   )
+
+  // A banned user sees the top bar's preferences and the banned screen at every address: no menu, no links (D-036).
+  if (user?.ban) {
+    return (
+      <div>
+        <header className="topbar">
+          <span className="brand">
+            <img className="brand-mark" src="/favicon.png" alt="" width="26" height="26" />
+            <span className="brand-name">PingPint</span>
+          </span>
+          <div className="topbar-end">
+            <LanguageToggle />
+            {themeButton}
+          </div>
+        </header>
+        <main className="page banned-page">
+          <Banned />
+        </main>
+      </div>
+    )
+  }
 
   return (
     <div className={user ? (open ? 'has-nav nav-open' : 'has-nav') : undefined}>

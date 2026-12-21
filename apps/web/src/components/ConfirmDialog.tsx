@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
 
 /** A required reason, typed in the dialog (DS-016). */
 interface Field {
@@ -20,6 +20,8 @@ interface Props {
   onConfirm: () => void
   /** Asks for a reason: the confirm button stays off until there is one. */
   field?: Field
+  /** Choices shown above the reason (a group of radio buttons). */
+  children?: ReactNode
   /** What went wrong the last time, shown in the dialog. */
   error?: string
   /** The confirm label while the work runs: the buttons lock and Escape does nothing. */
@@ -30,7 +32,7 @@ interface Props {
  * Asks before something that cannot be undone (DESIGN.md). It starts on the safe button (or the
  * reason box), keeps the focus inside, closes on Escape and gives the focus back to where it was.
  */
-export function ConfirmDialog({ title, text, cancel, confirm, onCancel, onConfirm, field, error, busy }: Props) {
+export function ConfirmDialog({ title, text, cancel, confirm, onCancel, onConfirm, field, error, busy, children }: Props) {
   const id = useId()
   const box = useRef<HTMLDivElement>(null)
 
@@ -43,7 +45,7 @@ export function ConfirmDialog({ title, text, cancel, confirm, onCancel, onConfir
   function onKeyDown(event: KeyboardEvent) {
     if (event.key === 'Escape') return busy ? undefined : onCancel()
     if (event.key !== 'Tab') return
-    const items = box.current!.querySelectorAll<HTMLElement>('textarea, button:not(:disabled)')
+    const items = box.current!.querySelectorAll<HTMLElement>('textarea, button:not(:disabled), input[type=radio]:checked:not(:disabled)')
     const [first, last] = [items[0], items[items.length - 1]]
     if (event.shiftKey && document.activeElement === first) {
       event.preventDefault()
@@ -59,6 +61,7 @@ export function ConfirmDialog({ title, text, cancel, confirm, onCancel, onConfir
       <div ref={box} className="card card-raised dialog" role="dialog" aria-modal="true" aria-labelledby={id}>
         <h2 id={id}>{title}</h2>
         <p>{text}</p>
+        {children}
         {field && (
           <div className="field">
             <label htmlFor={`${id}-reason`}>{field.label}</label>
