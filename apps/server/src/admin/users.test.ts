@@ -6,6 +6,9 @@ import { getDb } from '../db.js'
 const DOMAIN = '@adminusers.test.invalid'
 // Far in the future, so these accounts come first in the list (newest first) whatever else the database holds.
 const FUTURE = Date.UTC(2999, 0, 1)
+// The signed-in admin and host sit just after the accounts the tests add, but before the rest of the database,
+// so other test files adding accounts at the same moment cannot push them off the first page.
+const SIGNED_IN_AT = new Date(FUTURE - 3_600_000)
 
 describe.skipIf(!process.env.DATABASE_URL)('admin user list (C-010)', () => {
   let app: ReturnType<typeof buildApp>['app']
@@ -20,7 +23,7 @@ describe.skipIf(!process.env.DATABASE_URL)('admin user list (C-010)', () => {
     })
   }
   const signedIn = async (name: string, role: Role = 'HOST') => {
-    const user = await account(name, role)
+    const user = await account(name, role, { createdAt: SIGNED_IN_AT })
     return app.jwt.sign({ userId: user.id, role })
   }
   const users = (url: string, token?: string) =>
