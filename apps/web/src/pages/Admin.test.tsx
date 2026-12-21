@@ -39,6 +39,13 @@ beforeEach(() => localStorage.clear())
 afterEach(cleanup)
 
 describe('admin: users (DS-013)', () => {
+  it('has a link to the forbidden words (DS-020)', async () => {
+    fakeApi(admin, { [route(1)]: reply(200, first), 'GET /api/admin/words': reply(200, { words: [] }) })
+    const router = renderAdmin()
+    fireEvent.click(await main().findByRole('link', { name: 'Forbidden words' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/words'))
+  })
+
   it('shows a status while the users load, under the page title', async () => {
     fakeApi(admin, { [route(1)]: reply(200, first) })
     renderAdmin()

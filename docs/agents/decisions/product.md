@@ -87,3 +87,12 @@
 - **Evidence:** user's answers and approval of the mocks (DS-018, DS-019) in the chat, 2026-12-21
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-21
+
+## D-037 · One forbidden-word list, single words, stored without capitals or diacritics
+- **Status:** approved
+- **Date:** 2026-12-21
+- **Rule:** The forbidden words are one list for Romanian and English, edited by any admin. A word is one run of letters or digits, 2 to 40 characters. It is stored lowercased and without diacritics (`normalizeWord` in `packages/shared/src/words.ts`), so "Țigară" and "tigara" are one word, and matching a quiz (step 11) normalizes text the same way. The list is not paged: one page sorted A to Z, with a search box. Removing a word asks nothing.
+- **Why:** The user's answers in the chat (one list, single words, no diacritics, one at a time, any admin, no paging, search box). One shared function keeps the list and the matcher from disagreeing.
+- **Rejected:** several words in one add; phrases; a list per language; a confirmation before removing
+- **Evidence:** user's answers and approval of the mock (DS-020) in the chat, 2026-12-21
+- **Source:** user · confidence high

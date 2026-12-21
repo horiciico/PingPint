@@ -247,6 +247,25 @@ test('an admin can log in with the username and open the admin page', async ({ p
   await banned.goto('/host')
   await expect(banned.getByRole('heading', { level: 1, name: 'Host dashboard' })).toBeVisible()
   await other.close()
+
+  // The forbidden words: add one in capitals and with diacritics, find it, see it refused twice, remove it.
+  await page.getByRole('link', { name: 'Forbidden words' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Forbidden words' })).toBeVisible()
+  await page.getByLabel('New word').fill('Țigară')
+  await page.getByRole('button', { name: 'Add' }).click()
+  await expect(page.getByRole('status')).toContainText('Word added.')
+  await expect(page.getByRole('listitem').filter({ hasText: /^tigara/ })).toHaveCount(1)
+  await page.getByLabel('New word').fill('TIGARA')
+  await page.getByRole('button', { name: 'Add' }).click()
+  await expect(page.getByRole('alert')).toContainText('This word is already in the list.')
+  await page.getByLabel('New word').fill('two words')
+  await page.getByRole('button', { name: 'Add' }).click()
+  await expect(page.getByRole('alert')).toContainText('Use one word of 2 to 40 letters or digits.')
+  await page.getByLabel('Search words').fill('ţig')
+  await expect(page.getByText('1 of 1 word')).toBeVisible()
+  await page.getByRole('button', { name: 'Remove tigara' }).click()
+  await expect(page.getByRole('status')).toContainText('Word removed.')
+  await expect(page.getByText('The list is empty.')).toBeVisible()
 })
 
 test('the email is in the language chosen with the toggle', async ({ page, request }) => {

@@ -8,7 +8,7 @@ import { accountDeletedMail, quizDeletedMail, type Mailer } from '../auth/mail.j
 import { getDb } from '../db.js'
 import { parse } from '../parse.js'
 import { FULL, INFO } from '../quizzes/select.js'
-import { banSchema, reasonSchema, roleSchema, usersQuerySchema } from './schemas.js'
+import { banSchema, reasonSchema, roleSchema, usersQuerySchema, wordSchema } from './schemas.js'
 
 export interface AdminOptions {
   /** The admin from the environment, lowercase (D-031): its role cannot be changed. */
@@ -185,5 +185,28 @@ export async function adminRoutes(app: FastifyInstance, { adminEmail, mailer, ap
     if (input.role === 'ADMIN' && !target.emailVerifiedAt) return reply.code(409).send(problem('user_not_confirmed'))
     const user = await getDb().user.update({ where: { id: target.id }, data: { role: input.role }, select: ROW })
     return { user: toRow(user) }
+  })
+
+  // The forbidden words (D-037), one list for Romanian and English.
+  app.get('/words', async () => ({
+    words: await getDb().forbiddenWord.findMany({ select: { id: true, word: true }, orderBy: { word: 'asc' } }),
+  }))
+
+  app.post('/words', async (request, reply) => {
+    const input = parse(wordSchema, request.body, reply)
+    if (!input) return reply
+    const db = getDb()
+    // One statement that skips a word that is there, so two admins adding it together cannot both succeed.
+    const { count } = await db.forbiddenWord.createMany({ data: { word: input.word }, skipDuplicates: true })
+    if (count === 0) return reply.code(409).send(problem('word_exists'))
+    const word = await db.forbiddenWord.findUniqueOrThrow({ where: { word: input.word }, select: { id: true, word: true } })
+    return reply.code(201).send({ word })
+  })
+
+  app.delete('/words/:id', async (request, reply) => {
+    const id = idOf(request)
+    const { count } = id ? await getDb().forbiddenWord.deleteMany({ where: { id } }) : { count: 0 }
+    if (count === 0) return reply.code(404).send(problem('word_not_found'))
+    return reply.code(204).send()
   })
 }
