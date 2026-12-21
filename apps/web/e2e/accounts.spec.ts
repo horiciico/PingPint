@@ -133,7 +133,7 @@ test('a host is not allowed on the admin page', async ({ page }) => {
 
 // With the username: the suite has no login to spare for a second admin login (10 a minute).
 // Logging in with the admin's email is covered by the server tests.
-test('an admin can log in with the username and open the admin page', async ({ page }) => {
+test('an admin can log in with the username and open the admin page', async ({ page, request }) => {
   await page.goto('/login')
   await fillLogin(page, ADMIN_USERNAME)
   await expect(page).toHaveURL('/admin')
@@ -168,9 +168,31 @@ test('an admin can log in with the username and open the admin page', async ({ p
   await expect(page.getByRole('heading', { level: 1, name: 'Seeded pub quiz' })).toBeVisible()
   await expect(page.getByText('Which river flows through Cluj-Napoca?')).toBeVisible()
   await expect(page.locator('.answer-list li.correct')).toHaveText(/Someș\s*Correct/)
-  await expect(page.getByRole('main').getByRole('button')).toHaveCount(0)
+  // The only button is the one that deletes it, with a reason (D-034, DS-016).
+  await expect(page.getByRole('main').getByRole('button')).toHaveText(['Delete quiz'])
   await page.getByRole('link', { name: 'Extra Host 3' }).click()
   await expect(page.getByRole('link', { name: 'Seeded pub quiz' })).toBeVisible()
+
+  // Deleting: the reason is required, then the quiz is gone and the host gets one email, in both languages.
+  await page.getByRole('link', { name: 'Seeded pub quiz' }).click()
+  await page.getByRole('button', { name: 'Delete quiz' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('button', { name: 'Delete quiz' })).toBeDisabled()
+  await dialog.getByLabel('Reason').fill('Insults other players.')
+  await dialog.getByRole('button', { name: 'Delete quiz' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Extra Host 3' })).toBeVisible()
+  await expect(page.getByRole('status')).toContainText('Quiz deleted.')
+  await expect(page.getByText('This user has no quizzes yet.')).toBeVisible()
+  await expect
+    .poll(async () => {
+      const search = await request.get('http://mailpit:8025/api/v1/search', { params: { query: 'to:"extra3@e2e.invalid"' } })
+      const { messages } = (await search.json()) as { messages: { ID: string; Subject: string }[] }
+      if (!messages.length) return ''
+      const message = await request.get(`http://mailpit:8025/api/v1/message/${messages[0].ID}`)
+      const { Text } = (await message.json()) as { Text: string }
+      return `${messages[0].Subject} | ${/Salut[\s\S]*Seeded pub quiz[\s\S]*Insults other players\.[\s\S]*Hi Extra[\s\S]*Insults other players\./.test(Text)}`
+    })
+    .toBe('Quiz-ul tău a fost șters · Your quiz was deleted | true')
 })
 
 test('the email is in the language chosen with the toggle', async ({ page, request }) => {

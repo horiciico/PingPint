@@ -67,3 +67,13 @@
 - **Evidence:** user's answers and plan approval in the chat, 2026-12-20
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-20
+
+## D-035 · An email caused by an admin's action to someone not on the site is bilingual
+- **Status:** approved
+- **Date:** 2026-12-21
+- **Rule:** An email sent because of an admin's action, to a user who is not on the site at that moment, is written in Romanian first and English second, in one message, and its request carries no `language`. The first case is the email about a deleted quiz. Every other email keeps D-029: it is sent in the language on the screen of the person who asked for it.
+- **Why:** The user table has no language, and the admin's screen language says nothing about the recipient's. This is the only case for now.
+- **Rejected:** the admin's screen language; a language stored per user
+- **Evidence:** user's answers and plan approval in the chat, 2026-12-21
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-21

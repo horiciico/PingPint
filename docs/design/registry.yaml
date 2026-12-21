@@ -112,7 +112,15 @@ designs:
     mock: mocks/DS-015.admin-quiz.html
     source: apps/web/src/pages/AdminQuiz.tsx
     screens: screens/DS-015.dark.png, screens/DS-015.light.png, screens/DS-015.dark.small.png, screens/DS-015.ro.dark.png
-    notes: Approved 2026-12-20 (D-034, read-only). Questions with time and points, answers with the correct one marked by a check and the word Correct. States - loading, error with Try again, no questions, empty question text, no answers.
+    notes: Approved 2026-12-20 (D-034, read-only). Delete quiz button added 2026-12-21 (DS-016). Questions with time and points, answers with the correct one marked by a check and the word Correct. States - loading, error with Try again, no questions, empty question text, no answers.
+  - id: DS-016
+    kind: screen
+    name: Admin - delete a quiz with a reason
+    status: implemented
+    mock: mocks/DS-016.admin-delete-quiz.html
+    source: apps/web/src/pages/AdminQuiz.tsx
+    screens: screens/DS-016.dark.png, screens/DS-016.light.png, screens/DS-016.dark.small.png, screens/DS-016.ro.dark.png, screens/DS-016.error.dark.png, screens/DS-016.done.dark.png
+    notes: Approved 2026-12-21 (D-034, D-035). The Delete quiz button on DS-015 opens the shared ConfirmDialog with a required reason (1 to 255 characters, counter). States - reason empty (confirm off), typed, at the limit, deleting (buttons locked), error with the reason kept. After deleting the admin returns to DS-014 with the note Quiz deleted. The owner gets one bilingual email (Romanian first).
   - id: DS-012
     kind: screen
     name: Quiz editor

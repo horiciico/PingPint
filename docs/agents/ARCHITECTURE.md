@@ -35,7 +35,7 @@ Placeholder pages: a heading and a line on what the page is for. They carry no d
 | `/host/events/:id` | Event results | results, history, statistics |
 | `/admin` | Admin | paged list of all users, and making an admin or a host (DS-013); more later |
 | `/admin/users/:id` | AdminUserQuizzes | a user's quizzes, paged (DS-014) |
-| `/admin/quizzes/:id` | AdminQuiz | a quiz with its questions and answers, read-only (DS-015) |
+| `/admin/quizzes/:id` | AdminQuiz | a quiz with its questions and answers; the admin can delete it with a reason (DS-015, DS-016) |
 | anything else | Page not found | |
 
 **Access (D-032):** `/`, `/play/:code`, `/display/:code`, `/login` and `/register` are public. `/host/*` needs a logged-in host or admin; `/admin/*` needs an admin. The web routes only decide what is shown; the server checks each protected request (`requireAuth`, `requireAdmin`).

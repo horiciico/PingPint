@@ -3,14 +3,19 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { problem } from '../auth/errors.js'
 import { requireAdmin, requireAuth } from '../auth/guards.js'
+import { quizDeletedMail, type Mailer } from '../auth/mail.js'
 import { getDb } from '../db.js'
 import { parse } from '../parse.js'
 import { FULL, INFO } from '../quizzes/select.js'
-import { roleSchema, usersQuerySchema } from './schemas.js'
+import { reasonSchema, roleSchema, usersQuerySchema } from './schemas.js'
 
 export interface AdminOptions {
   /** The admin from the environment, lowercase (D-031): its role cannot be changed. */
   adminEmail: string
+  /** Tells an owner that a quiz of theirs was deleted. */
+  mailer: Mailer
+  /** The site's own address, for the logo in emails. */
+  appUrl: string
 }
 
 // Named one by one, so the password hash can never be sent.
@@ -25,7 +30,7 @@ const ROW = {
   _count: { select: { quizzes: true } },
 } as const
 
-export async function adminRoutes(app: FastifyInstance, { adminEmail }: AdminOptions) {
+export async function adminRoutes(app: FastifyInstance, { adminEmail, mailer, appUrl }: AdminOptions) {
   app.addHook('onRequest', requireAuth)
   app.addHook('onRequest', requireAdmin)
 
@@ -89,6 +94,24 @@ export async function adminRoutes(app: FastifyInstance, { adminEmail }: AdminOpt
     if (!found) return reply.code(404).send(problem('quiz_not_found'))
     const { owner, createdAt, updatedAt, ...quiz } = found
     return { quiz: { ...quiz, createdAt: createdAt.toISOString(), updatedAt: updatedAt.toISOString() }, owner }
+  })
+
+  // The only change an admin makes to a quiz: deleting it for good, with a reason (D-034).
+  app.delete('/quizzes/:id', async (request, reply) => {
+    const id = idOf(request)
+    const db = getDb()
+    const found = id ? await db.quiz.findUnique({ where: { id }, select: { title: true, owner: { select: { name: true, email: true } } } }) : null
+    if (!found) return reply.code(404).send(problem('quiz_not_found'))
+    const input = parse(reasonSchema, request.body, reply)
+    if (!input) return reply
+    // Questions and answers go with it. Two admins at once: the second one finds nothing.
+    const { count } = await db.quiz.deleteMany({ where: { id } })
+    if (count === 0) return reply.code(404).send(problem('quiz_not_found'))
+    // Not waited for: a failed send is logged, and the quiz stays deleted.
+    mailer(quizDeletedMail(found.owner.email, found.owner.name, found.title, input.reason, appUrl)).catch((error: unknown) => {
+      app.log.error({ err: error }, 'Could not send the email about a deleted quiz')
+    })
+    return reply.code(204).send()
   })
 
   app.put('/users/:id/role', async (request, reply) => {
