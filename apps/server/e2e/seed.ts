@@ -22,7 +22,7 @@ await db.user.createMany({
     { name: 'Forgetful Host', email: 'forgetful@e2e.invalid', passwordHash, emailVerifiedAt },
     // Enough accounts to fill more than one page of the admin's user list. Dated far ahead, so they are
     // always first in the list (newest first) and a test can count on finding them on the first page.
-    ...Array.from({ length: 8 }, (_, n) => ({
+    ...Array.from({ length: 7 }, (_, n) => ({
       name: `Extra Host ${n + 1}`,
       email: `extra${n + 1}@e2e.invalid`,
       passwordHash,
@@ -47,6 +47,17 @@ await db.quiz.create({
         },
       ],
     },
+  },
+})
+// An account with a quiz for the admin to delete. Dated just after the 7 extras, so the first page still holds eight of the seeded accounts.
+await db.user.create({
+  data: {
+    name: 'Delete Me',
+    email: 'deleteme@e2e.invalid',
+    passwordHash,
+    emailVerifiedAt,
+    createdAt: new Date(Date.UTC(2999, 0, 1) - 7 * 1000),
+    quizzes: { create: { title: 'Quiz that goes with the account' } },
   },
 })
 await db.$disconnect()

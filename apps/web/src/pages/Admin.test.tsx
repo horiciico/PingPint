@@ -68,7 +68,7 @@ describe('admin: users (DS-013)', () => {
       'Confirmed',
       '14 Dec 2026',
       '0',
-      'Make host',
+      'Make hostDelete account',
     ])
     expect(within(unconfirmed).getAllByRole('cell')[2].textContent).toBe('Host')
     expect(within(unconfirmed).getAllByRole('cell')[3].textContent).toBe('Not confirmed')
@@ -224,7 +224,9 @@ describe('admin: users (DS-013)', () => {
       expect(row('Radu').getByText("That's you")).toBeTruthy()
       expect(row('Person 2').getByText('Set in the server settings')).toBeTruthy()
       expect(row('Person 5').getByText('Email not confirmed')).toBeTruthy()
-      for (const locked of ['Radu', 'Person 2', 'Person 5']) expect(row(locked).queryByRole('button')).toBeNull()
+      // Your own row and the server admin have no button at all; an unconfirmed user can only be deleted (DS-017).
+      for (const locked of ['Radu', 'Person 2']) expect(row(locked).queryByRole('button')).toBeNull()
+      expect(row('Person 5').getAllByRole('button').map((b) => b.textContent)).toEqual(['Delete account'])
       expect(row('Person 3').getByRole('button', { name: 'Make host' })).toBeTruthy()
       expect(row('Person 4').getByRole('button', { name: 'Make admin' })).toBeTruthy()
       expect(row('Person 6').getByRole('button', { name: 'Make admin' })).toBeTruthy() // switched off, but confirmed
@@ -299,6 +301,136 @@ describe('admin: users (DS-013)', () => {
       fireEvent.click(dialog().getByRole('button', { name: 'Anulează' }))
       fireEvent.click(row('Person 3').getByRole('button', { name: 'Fă gazdă' }))
       expect(screen.getByRole('heading', { name: 'Faci din Person 3 o gazdă?' })).toBeTruthy()
+    })
+  })
+
+  describe('delete an account (DS-017)', () => {
+    const ME = admin.id
+    const REMOVE = (id: string) => `DELETE /api/admin/users/${id}`
+    const everyone = page([
+      person(1, { id: ME, role: 'ADMIN', name: 'Radu' }),
+      person(2, { role: 'ADMIN', isEnvAdmin: true }),
+      person(3, { role: 'ADMIN', quizCount: 5 }),
+      person(4, { quizCount: 12 }),
+      person(5, { emailConfirmed: false, quizCount: 0 }),
+      person(6, { quizCount: 1 }),
+    ])
+    const afterwards = page(everyone.users.filter((u) => u.id !== 'u4'), 1, 1, 5)
+    const row = (name: string) => within(main().getByText(name).closest('tr') as HTMLElement)
+    const dialog = () => within(screen.getByRole('dialog'))
+    const reasonBox = () => screen.getByRole('textbox', { name: 'Reason' })
+    const confirm = () => dialog().getByRole('button', { name: 'Delete account' }) as HTMLButtonElement
+    const noDelete = (fetch: ReturnType<typeof fakeApi>) => fetch.mock.calls.every(([, init]) => init?.method !== 'DELETE')
+
+    async function open(routes: Parameters<typeof fakeApi>[1] = {}) {
+      const fetch = fakeApi(admin, { [route(1)]: reply(200, everyone), ...routes })
+      renderAdmin()
+      await main().findByRole('table')
+      return fetch
+    }
+
+    it('has a button on every row that allows it, next to the role button, and none on your own row or the server admin', async () => {
+      await open()
+      for (const locked of ['Radu', 'Person 2']) expect(row(locked).queryByRole('button', { name: 'Delete account' })).toBeNull()
+      expect(row('Person 3').getAllByRole('button').map((b) => b.textContent)).toEqual(['Make host', 'Delete account'])
+      expect(row('Person 4').getAllByRole('button').map((b) => b.textContent)).toEqual(['Make admin', 'Delete account'])
+      expect(row('Person 6').getAllByRole('button').map((b) => b.textContent)).toEqual(['Make admin', 'Delete account'])
+    })
+
+    it('asks first: names the account and what goes with it, says an email follows, and needs a reason', async () => {
+      const fetch = await open()
+      fireEvent.click(row('Person 4').getByRole('button', { name: 'Delete account' }))
+      expect(dialog().getByRole('heading', { name: "Delete Person 4's account?" })).toBeTruthy()
+      expect(
+        dialog().getByText(
+          "This deletes Person 4's account, email address and 12 quizzes for good, and it cannot be undone. The same email can register again. Person 4 will get an email with your reason.",
+        ),
+      ).toBeTruthy()
+      expect(confirm().disabled).toBe(true)
+      expect(noDelete(fetch)).toBe(true)
+    })
+
+    it('says the quiz in the singular, and leaves quizzes out for an account with none', async () => {
+      await open()
+      fireEvent.click(row('Person 6').getByRole('button', { name: 'Delete account' }))
+      expect(screen.getByRole('dialog').textContent).toContain("account, email address and 1 quiz for good")
+      fireEvent.click(dialog().getByRole('button', { name: 'Cancel' }))
+      fireEvent.click(row('Person 5').getByRole('button', { name: 'Delete account' }))
+      expect(screen.getByRole('dialog').textContent).toContain("Person 5's account and email address for good")
+      expect(screen.getByRole('dialog').textContent).not.toContain('quizzes')
+    })
+
+    it('closes on Cancel and deletes nothing, and the next time starts with an empty reason', async () => {
+      const fetch = await open()
+      fireEvent.click(row('Person 4').getByRole('button', { name: 'Delete account' }))
+      fireEvent.change(reasonBox(), { target: { value: 'Spam' } })
+      fireEvent.click(dialog().getByRole('button', { name: 'Cancel' }))
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(noDelete(fetch)).toBe(true)
+      fireEvent.click(row('Person 4').getByRole('button', { name: 'Delete account' }))
+      expect((reasonBox() as HTMLTextAreaElement).value).toBe('')
+    })
+
+    it('sends the trimmed reason, then shows the list without the account and says it is done', async () => {
+      const fetch = await open({ [REMOVE('u4')]: reply(204) })
+      fireEvent.click(row('Person 4').getByRole('button', { name: 'Delete account' }))
+      fireEvent.change(reasonBox(), { target: { value: '  Posted only advertising.  ' } })
+      expect(screen.getByText('28 / 255')).toBeTruthy()
+      fakeApi(admin, { [route(1)]: reply(200, afterwards), [REMOVE('u4')]: reply(204) })
+      fireEvent.click(confirm())
+      expect((await main().findByRole('status')).textContent).toContain('Account deleted.')
+      await waitFor(() => expect(main().queryByText('Person 4')).toBeNull())
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(main().getByText('5 users')).toBeTruthy()
+      expect(noDelete(fetch)).toBe(true) // the first stub saw no delete: it went to the second one
+    })
+
+    it('sends the reason to the account’s own address', async () => {
+      const fetch = await open({ [REMOVE('u4')]: reply(204), })
+      fireEvent.click(row('Person 4').getByRole('button', { name: 'Delete account' }))
+      fireEvent.change(reasonBox(), { target: { value: '  Spam  ' } })
+      fireEvent.click(confirm())
+      await main().findByRole('status')
+      const [url, init] = fetch.mock.calls.find(([, i]) => i?.method === 'DELETE')!
+      expect([url, JSON.parse(init!.body as string)]).toEqual(['/api/admin/users/u4', { reason: 'Spam' }])
+    })
+
+    it('shows what the server refused, keeps the reason and the row, and forgets the note on the next ask', async () => {
+      await open({ [REMOVE('u3')]: reply(409, { code: 'cannot_delete_env_admin' }) })
+      fireEvent.click(row('Person 3').getByRole('button', { name: 'Delete account' }))
+      fireEvent.change(reasonBox(), { target: { value: 'Spam' } })
+      fireEvent.click(confirm())
+      expect((await dialog().findByRole('alert')).textContent).toContain('cannot be deleted here')
+      expect((reasonBox() as HTMLTextAreaElement).value).toBe('Spam')
+      expect(confirm().disabled).toBe(false)
+      fireEvent.click(dialog().getByRole('button', { name: 'Cancel' }))
+      expect(row('Person 3').getByRole('button', { name: 'Delete account' })).toBeTruthy()
+      fireEvent.click(row('Person 3').getByRole('button', { name: 'Delete account' }))
+      expect(screen.queryByRole('alert')).toBeNull()
+    })
+
+    it('forgets the note about a deleted account when another action starts', async () => {
+      await open({ [REMOVE('u4')]: reply(204) })
+      fireEvent.click(row('Person 4').getByRole('button', { name: 'Delete account' }))
+      fireEvent.change(reasonBox(), { target: { value: 'Spam' } })
+      fakeApi(admin, { [route(1)]: reply(200, afterwards), [REMOVE('u4')]: reply(204) })
+      fireEvent.click(confirm())
+      await main().findByRole('status')
+      fireEvent.click(row('Person 3').getByRole('button', { name: 'Delete account' }))
+      expect(main().queryByRole('status')).toBeNull()
+    })
+
+    it('asks and answers in Romanian', async () => {
+      localStorage.setItem('pp-lang', 'ro')
+      await open({ [REMOVE('u4')]: reply(204) })
+      fireEvent.click(row('Person 4').getByRole('button', { name: 'Șterge contul' }))
+      expect(screen.getByRole('heading', { name: 'Ștergi contul lui Person 4?' })).toBeTruthy()
+      expect(screen.getByRole('dialog').textContent).toContain('Asta șterge definitiv contul lui Person 4, adresa de email și 12 quiz-uri')
+      expect(screen.getByRole('textbox', { name: 'Motiv' }).getAttribute('placeholder')).toBe('De ce se șterge acest cont?')
+      fireEvent.change(screen.getByRole('textbox', { name: 'Motiv' }), { target: { value: 'Spam' } })
+      fakeApi(admin, { [route(1)]: reply(200, afterwards), [REMOVE('u4')]: reply(204) })
+      fireEvent.click(screen.getByRole('dialog').querySelector('.btn-danger') as HTMLElement)
+      expect((await main().findByRole('status')).textContent).toContain('Cont șters.')
     })
   })
 

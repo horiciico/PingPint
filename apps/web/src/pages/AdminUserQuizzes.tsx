@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { adminApi } from '../admin/api'
 import { useLoaded } from '../admin/useLoaded'
 import { LoadFailure } from '../components/LoadFailure'
@@ -12,6 +12,8 @@ export function AdminUserQuizzes() {
   const { t } = useI18n()
   const { id } = useParams() as { id: string }
   const [params, setParams] = useSearchParams()
+  /** Set by the quiz page after an admin deleted a quiz there (DS-016). */
+  const deleted = (useLocation().state as { deleted?: boolean } | null)?.deleted === true
   // The page lives in the address, so Back from a quiz comes to the same page. Anything else is page 1.
   const asked = params.get('page') ?? ''
   const page = /^[1-9]\d{0,8}$/.test(asked) ? Number(asked) : 1
@@ -27,6 +29,14 @@ export function AdminUserQuizzes() {
         <Icon name="back" />
         {t.admin.backToUsers}
       </Link>
+      {deleted && (
+        <div className="alert alert-ok banner-top" role="status">
+          <span className="mark" aria-hidden="true">
+            <Icon name="check" />
+          </span>
+          <p>{t.admin.quizDeleted}</p>
+        </div>
+      )}
       {data && (
         <div className="page-head">
           <h1>{data.user.name}</h1>

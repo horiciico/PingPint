@@ -29,6 +29,7 @@
 - D-018 · A game holds at most 100 players
 - D-029 · All frontend text goes through i18n, in Romanian and English
 - D-034 · A quiz holds questions directly, is changed only by its creator and can be saved unfinished
+- D-035 · An email caused by an admin's action to someone not on the site is bilingual
 
 ### [Stack and tooling](decisions/stack-and-tooling.md)
 - D-012 · TypeScript on frontend and backend

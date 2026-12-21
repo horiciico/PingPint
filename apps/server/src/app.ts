@@ -32,7 +32,7 @@ export function buildApp({
   const envAdmin = adminEmail.trim().toLowerCase()
   app.register(authRoutes, { prefix: '/api/auth', mailer, appUrl, adminEmail: envAdmin })
   app.register(quizRoutes, { prefix: '/api/quizzes' })
-  app.register(adminRoutes, { prefix: '/api/admin', adminEmail: envAdmin })
+  app.register(adminRoutes, { prefix: '/api/admin', adminEmail: envAdmin, mailer, appUrl })
 
   app.get('/health', async () => ({ status: 'ok' }))
 

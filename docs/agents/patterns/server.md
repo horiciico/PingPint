@@ -8,6 +8,7 @@
 - **Why:** Tests need no SMTP server and can read what would have been sent; a missing setup fails at the edge, not deep inside a route.
 - **Evidence:** `apps/server/src/app.ts` (`mailer`, like `jwtSecret`), `apps/server/src/auth/mail.ts`, `apps/server/src/auth/auth.test.ts`
 - **Source:** agent · confidence medium
+- **Confirmed:** 2026-12-21
 
 ## PATTERN-003 · Every query on a user's data is limited to that user
 - **Status:** candidate

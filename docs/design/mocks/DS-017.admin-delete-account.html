@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PingPint — Admin: delete an account</title>
+<!-- DS-017 — Mock approved 2026-12-21. DS-013 with a Delete account button on every row that allows it, and its dialog (required reason, 1 to 255 characters). States: ?state=ask | typed | limit | sending | error-delete | done | loading | error. Tokens: tokens.css only. -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+.page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--sp-5); }
+.lang { display: inline-flex; padding: 2px; border-radius: var(--r-3); box-shadow: inset 0 0 0 1px var(--line-2); }
+.lang button { min-width: 36px; min-height: 36px; border: 0; border-radius: var(--r-2); background: transparent; color: var(--fg-2); font: var(--fw-medium) var(--fs-mini) / 1 var(--font-sans); }
+.lang button[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent-text); font-weight: var(--fw-semibold); }
+h1 { font-size: var(--fs-title1); font-weight: var(--fw-semibold); letter-spacing: var(--ls-display); line-height: 1.15; }
+h2 { font-size: var(--fs-large); font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--fg-3); font-size: var(--fs-small); }
+.card { background: var(--bg-2); border-radius: var(--r-4); box-shadow: var(--shadow-1); padding: var(--sp-4); }
+.btn-danger { background: var(--danger); color: var(--bg-0); }
+@media (max-width: 640px) {
+  .topbar { gap: var(--sp-2); }
+  .topbar .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .topbar-end { gap: var(--sp-1); }
+  .topbar-end .btn:not(.btn-icon) { display: none; }
+  .page { padding: 0 var(--sp-4); }
+}
+.head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-4); flex-wrap: wrap; padding: var(--sp-7) 0 var(--sp-5); }
+.grid { list-style: none; margin: 0; padding: 0 0 var(--sp-7); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: var(--sp-4); }
+.quiz { display: grid; gap: var(--sp-4); align-content: space-between; padding: var(--sp-5); }
+.quiz h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quiz > div { min-width: 0; }
+.untitled { color: var(--fg-3); }
+.row { display: flex; gap: var(--sp-1); flex-wrap: wrap; }
+.row .btn { padding: 0 var(--sp-3); }
+.live { opacity: 0.55; cursor: not-allowed; margin-left: auto; }
+.soon { font-size: var(--fs-micro); padding: 2px var(--sp-2); border-radius: var(--r-pill); background: var(--accent-tint); color: var(--accent-text); }
+.empty { display: none; justify-items: center; text-align: center; gap: var(--sp-3); padding: var(--sp-8) var(--sp-4); border-radius: var(--r-4); border: 1px dashed var(--line-2); }
+.empty p { color: var(--fg-2); max-width: 380px; }
+.is-empty .empty { display: grid; }
+.is-empty .grid { display: none; }
+.scrim { display: none; position: fixed; inset: 0; background: var(--scrim); place-items: center; padding: var(--sp-4); }
+.is-delete .scrim { display: grid; }
+.dialog { width: min(420px, 100%); display: grid; gap: var(--sp-3); padding: var(--sp-5); box-shadow: var(--shadow-2); }
+.dialog p { color: var(--fg-2); }
+.dialog div { display: flex; justify-content: flex-end; gap: var(--sp-2); margin-top: var(--sp-2); }
+
+.sub { padding-bottom: var(--sp-4); display: flex; gap: var(--sp-3); align-items: baseline; }
+.users { width: 100%; border-collapse: collapse; background: var(--bg-2); border-radius: var(--r-4); box-shadow: var(--shadow-1); overflow: hidden; margin-bottom: var(--sp-7); }
+.users th, .users td { text-align: left; padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--line-1); vertical-align: middle; overflow-wrap: anywhere; }
+.users th { font-size: var(--fs-mini); font-weight: var(--fw-medium); color: var(--fg-3); }
+.users tr:last-child td { border-bottom: 0; }
+.users .num { text-align: right; }
+.users th, .users td:nth-child(n+3), .users td::before { white-space: nowrap; overflow-wrap: normal; }
+.users td:last-child { text-align: right; }
+.pager { display: flex; justify-content: center; align-items: center; gap: var(--sp-4); padding: var(--sp-5) 0 var(--sp-7); }
+.is-loading .pager, .is-error .pager { display: none; }
+.skeleton { display: none; height: 320px; border-radius: var(--r-4); background: var(--bg-2); }
+.fail { display: none; gap: var(--sp-3); align-items: center; padding: var(--sp-3); border-radius: var(--r-3); box-shadow: inset 0 0 0 1px var(--danger); }
+.is-loading .skeleton { display: block; }
+.is-error .fail { display: flex; }
+.is-loading .users, .is-error .users, .is-loading .count, .is-error .count { display: none; }
+@media (max-width: 720px) {
+  .users, .users tbody, .users tr, .users td { display: block; }
+  .users { background: none; box-shadow: none; }
+  .users thead { display: none; }
+  .users tr { background: var(--bg-2); border-radius: var(--r-4); box-shadow: var(--shadow-1); padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-3); }
+  .users td { display: flex; justify-content: space-between; gap: var(--sp-4); border: 0; padding: var(--sp-1) 0; text-align: right; }
+  .users td::before { content: attr(data-label); color: var(--fg-3); font-size: var(--fs-small); }
+}
+
+.act { display: flex; justify-content: flex-end; }
+.act .btn { padding: 0 var(--sp-3); }
+.why { font-size: var(--fs-small); color: var(--fg-3); }
+.scrim { display: none; position: fixed; inset: 0; background: var(--scrim); place-items: center; padding: var(--sp-4); }
+.is-promote .scrim.promote, .is-demote .scrim.demote { display: grid; }
+.dialog { width: min(420px, 100%); display: grid; gap: var(--sp-3); padding: var(--sp-5); box-shadow: var(--shadow-2); }
+.dialog p { color: var(--fg-2); }
+.dialog .actions { display: flex; justify-content: flex-end; gap: var(--sp-2); margin-top: var(--sp-2); }
+
+.act { display: flex; justify-content: flex-end; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+@media (min-width: 721px) { .act { flex-wrap: nowrap; } .act .btn { white-space: nowrap; } }
+.btn-del { color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+.scrim.del { display: none; }
+.is-ask .scrim.del, .is-typed .scrim.del, .is-limit .scrim.del, .is-sending .scrim.del, .is-error-delete .scrim.del { display: grid; grid-template-columns: minmax(0, 1fr); }
+.dialog.wide { width: min(480px, 100%); max-height: 100%; overflow: auto; }
+.dialog > * { min-width: 0; }
+.dialog p { overflow-wrap: anywhere; }
+.dialog textarea.input { min-height: 112px; padding: var(--sp-3); line-height: 1.4; resize: vertical; font-size: var(--fs-body); overflow-wrap: anywhere; }
+.dialog div.reason-field { display: grid; justify-content: stretch; gap: var(--sp-2); margin-top: 0; }
+.dialog div.count-r { display: block; margin-top: 0; }
+.dialog div.dlg-fail { margin-top: 0; }
+.reason-field > label { font-size: var(--fs-small); font-weight: var(--fw-medium); color: var(--fg-2); }
+.count-r { text-align: right; color: var(--fg-3); font-size: var(--fs-mini); }
+.count-r.max { color: var(--danger); }
+.dialog .dlg-fail { display: none; margin: 0; }
+.is-error-delete .dialog .dlg-fail { display: flex; }
+.done-note { display: none; gap: var(--sp-3); align-items: center; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-3); box-shadow: inset 0 0 0 1px var(--success); margin: var(--sp-4) 0; }
+.done-note .ico { color: var(--success); flex: none; }
+.is-done .done-note { display: flex; }
+.is-done tr.ana { display: none; }
+</style>
+<script>
+  var q = new URLSearchParams(location.search);
+  document.documentElement.dataset.theme = q.get('theme') || 'dark';
+</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="btn btn-ghost btn-icon" aria-label="Open menu"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10"/></svg></button>
+  <a class="brand" href="#"><img class="brand-mark" src="../../../apps/web/public/favicon.png" alt="" width="26" height="26"><span class="brand-name">PingPint</span></a>
+  <div class="topbar-end">
+    <div class="lang" role="group" aria-label="Language"><button aria-pressed="false">RO</button><button aria-pressed="true">EN</button></div>
+    <button class="btn btn-ghost btn-icon" aria-label="Switch theme"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg></button>
+    <span class="badge">Admin</span>
+    <button class="btn btn-secondary">Log out</button>
+  </div>
+</header>
+<main class="page">
+<div class="head"><h1>Admin</h1></div>
+<div class="sub"><h2>Users</h2><span class="muted count">24 users</span></div>
+<div class="done-note" role="status"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg><span>Account deleted.</span></div>
+<div class="fail" role="alert"><span aria-hidden="true">!</span><span>Can't reach the server. Check your connection and try again.</span><button class="btn btn-secondary">Try again</button></div>
+<div class="skeleton" aria-hidden="true"></div>
+<table class="users">
+  <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Email status</th><th scope="col">Signed up</th><th scope="col" class="num">Quizzes</th><th scope="col">Action</th></tr></thead>
+  <tbody>
+  <tr><td data-label="Name"><span>Admin</span></td><td data-label="Email"><span>admin@example.com</span></td><td data-label="Role"><span class="badge badge-accent">Admin</span></td><td data-label="Email status"><span>Confirmed</span></td><td data-label="Signed up"><span>20 Dec 2026</span></td><td data-label="Quizzes" class="num"><span>0</span></td><td data-label="Action"><span class="why">That's you</span></td></tr>
+  <tr><td data-label="Name"><span>Server admin</span></td><td data-label="Email"><span>boss@example.com</span></td><td data-label="Role"><span class="badge badge-accent">Admin</span></td><td data-label="Email status"><span>Confirmed</span></td><td data-label="Signed up"><span>01 Dec 2026</span></td><td data-label="Quizzes" class="num"><span>0</span></td><td data-label="Action"><span class="why">Set in the server settings</span></td></tr>
+  <tr><td data-label="Name"><span>Mihai Ionescu</span></td><td data-label="Email"><span>mihai@example.com</span></td><td data-label="Role"><span class="badge badge-accent">Admin</span></td><td data-label="Email status"><span>Confirmed</span></td><td data-label="Signed up"><span>12 Dec 2026</span></td><td data-label="Quizzes" class="num"><span>5</span></td><td data-label="Action"><span class="act"><button class="btn btn-secondary" data-ask="demote">Make host</button><button class="btn btn-secondary btn-del" data-del>Delete account</button></span></td></tr>
+  <tr class="ana"><td data-label="Name"><span>Ana Popescu</span></td><td data-label="Email"><span>ana.popescu@example.com</span></td><td data-label="Role"><span class="badge">Host</span></td><td data-label="Email status"><span>Confirmed</span></td><td data-label="Signed up"><span>14 Dec 2026</span></td><td data-label="Quizzes" class="num"><span>12</span></td><td data-label="Action"><span class="act"><button class="btn btn-secondary" data-ask="promote">Make admin</button><button class="btn btn-secondary btn-del" data-del>Delete account</button></span></td></tr>
+  <tr><td data-label="Name"><span>Bartholomew Alexander Constantinescu</span></td><td data-label="Email"><span>bartholomew.alexander.constantinescu@very-long-domain.example.com</span></td><td data-label="Role"><span class="badge">Host</span></td><td data-label="Email status"><span>Confirmed</span></td><td data-label="Signed up"><span>10 Dec 2026</span></td><td data-label="Quizzes" class="num"><span>3</span></td><td data-label="Action"><span class="act"><button class="btn btn-secondary" data-ask="promote">Make admin</button><button class="btn btn-secondary btn-del" data-del>Delete account</button></span></td></tr>
+  <tr><td data-label="Name"><span>Radu</span></td><td data-label="Email"><span>radu@example.com</span></td><td data-label="Role"><span class="badge">Host</span></td><td data-label="Email status"><span>Not confirmed</span></td><td data-label="Signed up"><span>19 Dec 2026</span></td><td data-label="Quizzes" class="num"><span>0</span></td><td data-label="Action"><span class="act"><span class="why">Email not confirmed</span><button class="btn btn-secondary btn-del" data-del>Delete account</button></span></td></tr>
+  </tbody>
+</table>
+<nav class="pager" aria-label="Pages">
+  <button class="btn btn-secondary" disabled><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg>Previous</button>
+  <span class="muted">Page 1 of 3</span>
+  <button class="btn btn-secondary">Next<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+</nav>
+</main>
+
+<div class="scrim promote"><div class="card card-raised dialog" role="dialog" aria-modal="true" aria-labelledby="dp">
+  <h2 id="dp">Make Ana Popescu an admin?</h2>
+  <p>An admin can read and delete every user's quizzes and manage accounts. Only do this for someone you trust.</p>
+  <div class="actions"><button class="btn btn-secondary" data-close>Cancel</button><button class="btn btn-danger">Make admin</button></div>
+</div></div>
+<div class="scrim demote"><div class="card card-raised dialog" role="dialog" aria-modal="true" aria-labelledby="dd">
+  <h2 id="dd">Make Mihai Ionescu a host?</h2>
+  <p>They lose access to the admin page. Their quizzes stay.</p>
+  <div class="actions"><button class="btn btn-secondary" data-close>Cancel</button><button class="btn btn-danger">Make host</button></div>
+</div></div>
+<script>
+document.querySelectorAll('[data-ask]').forEach(function (b) { b.onclick = function () { document.body.className = 'is-' + b.dataset.ask } });
+document.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = function () { document.body.className = '' } });
+</script>
+
+<div class="scrim del"><form class="card card-raised dialog wide" role="dialog" aria-modal="true" aria-labelledby="dd2" aria-describedby="ddt">
+  <h2 id="dd2">Delete Ana Popescu's account?</h2>
+  <p id="ddt">This deletes Ana Popescu's account, email address and 12 quizzes for good, and it cannot be undone. The same email can register again. Ana Popescu will get an email with your reason.</p>
+  <div class="reason-field"><label for="reason">Reason</label>
+  <textarea class="input" id="reason" maxlength="255" required placeholder="Why is this account being deleted?"></textarea>
+  <div class="count-r" id="cnt" aria-live="polite">0 / 255</div></div>
+  <div class="fail dlg-fail" role="alert"><span aria-hidden="true">!</span><span>Could not delete the account. Check your connection and try again.</span></div>
+  <div class="actions"><button type="button" class="btn btn-secondary" data-close>Cancel</button><button class="btn btn-danger" id="go" disabled>Delete account</button></div>
+</form></div>
+<script>
+var st = q.get('state') || '';
+if (st === 'done') document.querySelector('.count').textContent = '23 users';
+var area = document.getElementById('reason'), cnt = document.getElementById('cnt'), go = document.getElementById('go');
+var texts = { typed: 'Spam: the account only posted advertising quizzes.', limit: 'x'.repeat(255), sending: 'Spam: the account only posted advertising quizzes.', 'error-delete': 'Spam: the account only posted advertising quizzes.' };
+if (texts[st]) area.value = texts[st];
+function sync() { cnt.textContent = area.value.length + ' / 255'; cnt.classList.toggle('max', area.value.length >= 255); go.disabled = !area.value.trim() || st === 'sending'; if (st === 'sending') { go.textContent = 'Deleting…'; area.readOnly = true; } }
+area.addEventListener('input', sync); sync();
+document.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { document.body.className = 'is-ask'; area.focus() } });
+document.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = function () { document.body.className = '' } });
+</script>
+<script>if (q.get('state')) document.body.classList.add('is-' + q.get('state'))</script>
+</body>
+</html>

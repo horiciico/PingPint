@@ -112,7 +112,23 @@ designs:
     mock: mocks/DS-015.admin-quiz.html
     source: apps/web/src/pages/AdminQuiz.tsx
     screens: screens/DS-015.dark.png, screens/DS-015.light.png, screens/DS-015.dark.small.png, screens/DS-015.ro.dark.png
-    notes: Approved 2026-12-20 (D-034, read-only). Questions with time and points, answers with the correct one marked by a check and the word Correct. States - loading, error with Try again, no questions, empty question text, no answers.
+    notes: Approved 2026-12-20 (D-034, read-only). Delete quiz button added 2026-12-21 (DS-016). Questions with time and points, answers with the correct one marked by a check and the word Correct. States - loading, error with Try again, no questions, empty question text, no answers.
+  - id: DS-016
+    kind: screen
+    name: Admin - delete a quiz with a reason
+    status: implemented
+    mock: mocks/DS-016.admin-delete-quiz.html
+    source: apps/web/src/pages/AdminQuiz.tsx
+    screens: screens/DS-016.dark.png, screens/DS-016.light.png, screens/DS-016.dark.small.png, screens/DS-016.ro.dark.png, screens/DS-016.error.dark.png, screens/DS-016.done.dark.png
+    notes: Approved 2026-12-21 (D-034, D-035). The Delete quiz button on DS-015 opens the shared ConfirmDialog with a required reason (1 to 255 characters, counter). States - reason empty (confirm off), typed, at the limit, deleting (buttons locked), error with the reason kept. After deleting the admin returns to DS-014 with the note Quiz deleted. The owner gets one bilingual email (Romanian first).
+  - id: DS-017
+    kind: screen
+    name: Admin - delete an account with a reason
+    status: implemented
+    mock: mocks/DS-017.admin-delete-account.html
+    source: apps/web/src/pages/Admin.tsx
+    screens: screens/DS-017.dark.png, screens/DS-017.light.png, screens/DS-017.dark.small.png, screens/DS-017.ro.dark.png, screens/DS-017.ask.dark.png, screens/DS-017.typed.light.png, screens/DS-017.limit.dark.small.png, screens/DS-017.ro.dialog.dark.png, screens/DS-017.error.dark.png, screens/DS-017.done.dark.png
+    notes: Approved 2026-12-21 (D-034, D-035). DS-013 with a Delete account button beside the role button on every row that allows it (not your own row, not the server admin; an unconfirmed user can only be deleted). The shared ConfirmDialog asks for a reason (1 to 255 characters). States - reason empty (confirm off), typed, at the limit, deleting (buttons locked), error with the reason kept, and the note Account deleted. after the list reloads. The user gets one bilingual email with the reason (Romanian first).
   - id: DS-012
     kind: screen
     name: Quiz editor

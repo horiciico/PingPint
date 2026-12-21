@@ -120,3 +120,72 @@ export const passwordChangedMail = (to: string, name: string, link: string, lang
       note: 'Dacă nu ai fost tu, resetează parola acum cu linkul de mai sus.',
     },
   }[language])
+
+interface DeletedWords {
+  hi: string
+  body: string
+  reasonLabel: string
+  note: string
+}
+
+/**
+ * Tells someone that an admin deleted something of theirs, and why (D-034). They are not on the
+ * site at that moment and their language is unknown, so it is Romanian first and English second
+ * (D-035).
+ */
+function deletedMail(to: string, name: string, subject: string, reason: string, appUrl: string, words: Record<Language, DeletedWords>): Mail {
+  const languages: Language[] = ['ro', 'en']
+  const blocks = languages.map((language) => ({ language, ...words[language], hi: `${words[language].hi} ${name},` }))
+  const text = blocks.map((b) => [b.hi, '', b.body, `${b.reasonLabel} ${reason}`, '', b.note].join('\n')).join('\n\n---\n\n')
+  const logo = escape(`${appUrl.replace(/\/$/, '')}/apple-touch-icon.png`)
+  const section = (b: (typeof blocks)[number]) => `<div lang="${b.language}">
+<p>${escape(b.hi)}</p>
+<p>${escape(b.body)}</p>
+<p style="margin-bottom:4px;color:#57534e;font-size:13px">${escape(b.reasonLabel)}</p>
+<blockquote style="margin:0;padding:8px 14px;border-left:3px solid #f5a524;white-space:pre-wrap;overflow-wrap:anywhere">${escape(reason)}</blockquote>
+<p style="color:#57534e;font-size:13px">${escape(b.note)}</p>
+</div>`
+  // lang on each block tells screen readers which voice to use.
+  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#1c1917;max-width:520px">
+<p><img src="${logo}" alt="" width="48" height="48" style="vertical-align:middle;margin-right:10px"><span style="vertical-align:middle;font-size:20px;font-weight:600">PingPint</span></p>
+${blocks.map(section).join('\n<hr style="border:0;border-top:1px solid #d6d3d1;margin:20px 0">\n')}
+</div>`
+  return { to, subject, text, html }
+}
+
+/** Tells a host that an admin deleted their quiz, and why. */
+export function quizDeletedMail(to: string, name: string, title: string, reason: string, appUrl: string): Mail {
+  const body = (shown: (untitled: string) => string): Record<Language, DeletedWords> => ({
+    ro: {
+      hi: 'Salut,',
+      body: `Quiz-ul tău „${shown('Quiz fără titlu')}” a fost șters de un administrator PingPint.`,
+      reasonLabel: 'Motivul:',
+      note: 'Quiz-ul și întrebările lui nu mai pot fi recuperate.',
+    },
+    en: {
+      hi: 'Hi',
+      body: `Your quiz “${shown('Untitled quiz')}” was deleted by a PingPint administrator.`,
+      reasonLabel: 'Reason:',
+      note: 'The quiz and its questions cannot be recovered.',
+    },
+  })
+  return deletedMail(to, name, 'Quiz-ul tău a fost șters · Your quiz was deleted', reason, appUrl, body((untitled) => title || untitled))
+}
+
+/** Tells a user that an admin deleted their account, with its quizzes, and why. */
+export function accountDeletedMail(to: string, name: string, reason: string, appUrl: string): Mail {
+  return deletedMail(to, name, 'Contul tău PingPint a fost șters · Your PingPint account was deleted', reason, appUrl, {
+    ro: {
+      hi: 'Salut,',
+      body: 'Contul tău PingPint și quiz-urile lui au fost șterse de un administrator PingPint.',
+      reasonLabel: 'Motivul:',
+      note: 'Nu mai putem recupera contul sau quiz-urile. Te poți înregistra din nou cu aceeași adresă de email.',
+    },
+    en: {
+      hi: 'Hi',
+      body: 'Your PingPint account and its quizzes were deleted by a PingPint administrator.',
+      reasonLabel: 'Reason:',
+      note: 'The account and its quizzes cannot be recovered. You can register again with the same email address.',
+    },
+  })
+}

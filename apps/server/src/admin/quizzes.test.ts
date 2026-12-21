@@ -171,12 +171,11 @@ describe.skipIf(!process.env.DATABASE_URL)("admin: a user's quizzes (C-010)", ()
       expect([res.statusCode, res.json().code]).toEqual([404, 'quiz_not_found'])
     })
 
-    it('cannot change or delete a quiz: no such routes, and the quiz stays as it was (D-034)', async () => {
+    // Deleting, with a reason, is the one change an admin makes (delete.test.ts).
+    it('cannot change a quiz: no such route, and the quiz stays as it was (D-034)', async () => {
       const quiz = await fullQuiz()
-      for (const method of ['PUT', 'DELETE'] as const) {
-        const res = await app.inject({ method, url: `/api/admin/quizzes/${quiz.id}`, payload: {}, cookies: { pp_session: admin } })
-        expect(res.statusCode).toBe(404)
-      }
+      const res = await app.inject({ method: 'PUT', url: `/api/admin/quizzes/${quiz.id}`, payload: {}, cookies: { pp_session: admin } })
+      expect(res.statusCode).toBe(404)
       expect(await getDb().quiz.count({ where: { id: quiz.id } })).toBe(1)
     })
 
