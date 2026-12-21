@@ -19,6 +19,12 @@ export class ApiError extends Error {
 /** A code this app has no text for (a newer server, or a framework error) gets the general one. */
 const known = (code = ''): ErrorCode => (Object.hasOwn(en.errors, code) ? (code as ErrorCode) : 'server_error')
 
+let onBanned: (() => void) | undefined
+/** Called when the server says the signed-in user is banned (C-014), so the app can show the banned screen. */
+export const whenBanned = (handler: (() => void) | undefined) => {
+  onBanned = handler
+}
+
 /** Calls the API; anything but a success becomes an ApiError. */
 export async function request(url: string, method: 'GET' | 'POST' | 'PUT' | 'DELETE', body?: object): Promise<Response> {
   let res: Response
@@ -37,6 +43,7 @@ export async function request(url: string, method: 'GET' | 'POST' | 'PUT' | 'DEL
     errorCodes?: Record<string, string>
     reason?: string
   }
+  if (data.code === 'banned') onBanned?.()
   const errors = Object.fromEntries(Object.entries(data.errorCodes ?? {}).map(([field, code]) => [field, known(code)]))
   throw new ApiError(known(data.code), res.status, errors, Number(res.headers.get('retry-after') ?? 0), data.reason)
 }

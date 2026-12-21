@@ -1,4 +1,4 @@
-import { REASON_MAX, type AdminUser, type ErrorCode, type Role } from '@pingpint/shared'
+import { BAN_DAYS, REASON_MAX, type AdminUser, type ErrorCode, type Role } from '@pingpint/shared'
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { adminApi } from '../admin/api'
@@ -12,7 +12,8 @@ import { useI18n } from '../i18n/context'
 import { Icon } from '../Icon'
 
 // Design DS-013 (the Action column and its dialogs, 2026-12-20; the count links to DS-014): docs/design/mocks/DS-013.admin-users.html
-// and DS-017 (Delete account, with a reason): docs/design/mocks/DS-017.admin-delete-account.html
+// DS-017 (Delete account, with a reason): docs/design/mocks/DS-017.admin-delete-account.html
+// and DS-018 (Ban and lift a ban): docs/design/mocks/DS-018.admin-ban.html
 export function Admin() {
   const { t } = useI18n()
   const { user: me } = useAuth()
@@ -29,20 +30,66 @@ export function Admin() {
   const [reason, setReason] = useState('')
   const [deleteBusy, setDeleteBusy] = useState(false)
   const [deleteFailure, setDeleteFailure] = useState<ErrorCode | null>(null)
-  const [deleted, setDeleted] = useState(false)
+  /** The note after a change that went through. */
+  const [note, setNote] = useState<'accountDeleted' | 'userBanned' | 'banLifted' | null>(null)
+  /** The user being banned: the period (0 is until lifted), the reason, the call running and what went wrong. */
+  const [banning, setBanning] = useState<AdminUser | null>(null)
+  const [days, setDays] = useState<number>(7)
+  const [banReason, setBanReason] = useState('')
+  const [banBusy, setBanBusy] = useState(false)
+  const [banFailure, setBanFailure] = useState<ErrorCode | null>(null)
 
   function ask(user: AdminUser, role: Role) {
     setChangeFailure(null)
-    setDeleted(false)
+    setNote(null)
     setAsking({ user, role })
   }
 
   function askDelete(user: AdminUser) {
     setChangeFailure(null)
-    setDeleted(false)
+    setNote(null)
     setDeleteFailure(null)
     setReason('')
     setDeleting(user)
+  }
+
+  function askBan(user: AdminUser) {
+    setChangeFailure(null)
+    setNote(null)
+    setBanFailure(null)
+    setBanReason('')
+    setDays(7)
+    setBanning(user)
+  }
+
+  /** Puts the row the server sent in place of the one on screen. */
+  const replace = (changed: AdminUser) =>
+    setData((current) => current && { ...current, users: current.users.map((u) => (u.id === changed.id ? changed : u)) })
+
+  async function ban(user: AdminUser) {
+    setBanBusy(true)
+    setBanFailure(null)
+    try {
+      replace(await adminApi.ban(user.id, banReason.trim(), days || null))
+      setBanning(null)
+      setNote('userBanned')
+    } catch (error) {
+      setBanFailure((error as ApiError).code)
+    }
+    setBanBusy(false)
+  }
+
+  async function lift(user: AdminUser) {
+    setChangeFailure(null)
+    setNote(null)
+    setSavingId(user.id)
+    try {
+      replace(await adminApi.liftBan(user.id))
+      setNote('banLifted')
+    } catch (error) {
+      setChangeFailure((error as ApiError).code)
+    }
+    setSavingId(null)
   }
 
   async function remove(user: AdminUser) {
@@ -51,7 +98,7 @@ export function Admin() {
     try {
       await adminApi.deleteUser(user.id, reason.trim())
       setDeleting(null)
-      setDeleted(true)
+      setNote('accountDeleted')
       // The list as it is now; a page that is past the end comes back as the last one.
       retry()
     } catch (error) {
@@ -85,6 +132,15 @@ export function Admin() {
         ) : (
           <span className="why">{t.admin.needsConfirm}</span>
         )}
+        {user.ban ? (
+          <button type="button" className="btn btn-secondary" disabled={savingId === user.id} onClick={() => lift(user)}>
+            {t.admin.liftBan}
+          </button>
+        ) : (
+          <button type="button" className="btn btn-secondary btn-delete" disabled={savingId === user.id} onClick={() => askBan(user)}>
+            {t.admin.ban}
+          </button>
+        )}
         <button type="button" className="btn btn-secondary btn-delete" disabled={savingId === user.id} onClick={() => askDelete(user)}>
           {t.admin.deleteAccount}
         </button>
@@ -112,12 +168,12 @@ export function Admin() {
 
       {failure && <LoadFailure code={failure} onRetry={retry} />}
 
-      {deleted && (
+      {note && (
         <div className="alert alert-ok banner-top" role="status">
           <span className="mark" aria-hidden="true">
             <Icon name="check" />
           </span>
-          <p>{t.admin.accountDeleted}</p>
+          <p>{t.admin[note]}</p>
         </div>
       )}
 
@@ -164,7 +220,14 @@ export function Admin() {
                     <span className={user.role === 'ADMIN' ? 'badge badge-accent' : 'badge'}>{t.admin.roles[user.role]}</span>
                   </td>
                   <td data-label={t.admin.emailStatus}>
-                    {!user.isActive ? t.admin.disabled : user.emailConfirmed ? t.admin.confirmed : t.admin.notConfirmed}
+                    <span>
+                      {!user.isActive ? t.admin.disabled : user.emailConfirmed ? t.admin.confirmed : t.admin.notConfirmed}
+                      {user.ban && (
+                        <span className="st-ban">
+                          {user.ban.until ? t.admin.bannedUntil(date(user.ban.until)) : t.admin.bannedUntilLifted}
+                        </span>
+                      )}
+                    </span>
                   </td>
                   <td data-label={t.admin.signedUp}>{date(user.createdAt)}</td>
                   <td data-label={t.admin.quizzes} className="num">
@@ -188,6 +251,37 @@ export function Admin() {
           onCancel={() => setAsking(null)}
           onConfirm={() => change(asking)}
         />
+      )}
+
+      {banning && (
+        <ConfirmDialog
+          title={t.admin.banTitle(banning.name)}
+          text={t.admin.banText(banning.name)}
+          cancel={t.admin.cancel}
+          confirm={t.admin.ban}
+          busy={banBusy ? t.admin.banning : undefined}
+          error={banFailure ? t.errors[banFailure] : undefined}
+          field={{
+            label: t.admin.reasonLabel,
+            placeholder: t.admin.banReasonPlaceholder,
+            max: REASON_MAX,
+            value: banReason,
+            counter: t.admin.reasonCount(banReason.length, REASON_MAX),
+            onChange: setBanReason,
+          }}
+          onCancel={() => setBanning(null)}
+          onConfirm={() => ban(banning)}
+        >
+          <fieldset className="period">
+            <legend>{t.admin.banHow}</legend>
+            {[...BAN_DAYS, 0].map((n) => (
+              <label key={n}>
+                <input type="radio" name="ban-period" checked={days === n} disabled={banBusy} onChange={() => setDays(n)} />
+                {t.admin.banPeriods[n as 0 | 1 | 7 | 30]}
+              </label>
+            ))}
+          </fieldset>
+        </ConfirmDialog>
       )}
 
       {deleting && (

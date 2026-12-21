@@ -6,7 +6,7 @@
 <!-- graffino-agentic:end -->
 
 ## Overview
-Accounts (`apps/server/src/auth`), the admin API (`apps/server/src/admin`, C-012) and the quiz API (`apps/server/src/quizzes`, C-006) exist; the host dashboard and the quiz editor (`apps/web/src/pages/Dashboard.tsx`, `QuizEditor.tsx`) use that API. No game logic yet. Decisions: D-001, D-003, D-012 to D-015, D-019, D-021.
+Accounts (`apps/server/src/auth`), the admin API (`apps/server/src/admin`, C-013) and the quiz API (`apps/server/src/quizzes`, C-006) exist; the host dashboard and the quiz editor (`apps/web/src/pages/Dashboard.tsx`, `QuizEditor.tsx`) use that API. No game logic yet. Decisions: D-001, D-003, D-012 to D-015, D-019, D-021.
 
 ```text
 browser: React + Vite app  <-- WebSocket (Socket.IO) -->  cloud: Node.js server (Fastify)  -->  PostgreSQL (via Prisma)
@@ -33,10 +33,11 @@ Placeholder pages: a heading and a line on what the page is for. They carry no d
 | `/host/games/:id` | Host game control | code and QR, running the questions |
 | `/display/:code` | Projection screen | live leaderboard for the projector |
 | `/host/events/:id` | Event results | results, history, statistics |
-| `/admin` | Admin | paged list of all users; making an admin or a host (DS-013); deleting an account with a reason (DS-017); more later |
+| `/admin` | Admin | paged list of all users; making an admin or a host (DS-013); deleting an account with a reason (DS-017); banning and lifting a ban (DS-018); more later |
 | `/admin/users/:id` | AdminUserQuizzes | a user's quizzes, paged (DS-014) |
 | `/admin/quizzes/:id` | AdminQuiz | a quiz with its questions and answers; the admin can delete it with a reason (DS-015, DS-016) |
 | anything else | Page not found | |
+| every address, for a banned user | Banned | only the banned screen, no menu and no links (DS-019, D-036) |
 
 **Access (D-032):** `/`, `/play/:code`, `/display/:code`, `/login` and `/register` are public. `/host/*` needs a logged-in host or admin; `/admin/*` needs an admin. The web routes only decide what is shown; the server checks each protected request (`requireAuth`, `requireAdmin`).
 

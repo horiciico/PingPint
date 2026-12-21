@@ -1,4 +1,10 @@
 const PATHS = {
+  ban: (
+    <>
+      <circle cx="8" cy="8" r="6" />
+      <path d="m3.8 3.8 8.4 8.4" />
+    </>
+  ),
   menu: <path d="M3 5h10M3 8h10M3 11h10" />,
   x: <path d="M4 4l8 8M12 4l-8 8" />,
   sun: (

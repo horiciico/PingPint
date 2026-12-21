@@ -24,6 +24,10 @@ model User {
   passwordHash String
   role         Role     @default(HOST)
   isActive     Boolean  @default(true)
+  /// A ban (D-036): the user can log in and see why, and nothing else. It lasts until `bannedUntil`, or until an admin lifts it when that is empty.
+  bannedAt     DateTime?
+  bannedUntil  DateTime?
+  banReason    String?
   /// When the email was confirmed (D-027); empty until then. The account cannot log in before.
   emailVerifiedAt DateTime?
   /// When the password was last reset (D-028); sessions issued before then are refused.

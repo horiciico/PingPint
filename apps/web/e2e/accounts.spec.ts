@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { ADMIN_USERNAME, DISABLED, FORGETFUL, fillLogin, HOST, linkFromEmail, logIn, PASSWORD, UNCONFIRMED } from './accounts'
+import { ADMIN_USERNAME, DISABLED, FORGETFUL, fillLogin, HOST, linkFromEmail, logIn, PASSWORD, resumeSession, UNCONFIRMED } from './accounts'
 
 test('a new host registers, confirms the email, logs in, stays signed in after a reload and logs out', async ({
   page,
@@ -133,7 +133,7 @@ test('a host is not allowed on the admin page', async ({ page }) => {
 
 // With the username: the suite has no login to spare for a second admin login (10 a minute).
 // Logging in with the admin's email is covered by the server tests.
-test('an admin can log in with the username and open the admin page', async ({ page, request }) => {
+test('an admin can log in with the username and open the admin page', async ({ page, request, browser }) => {
   await page.goto('/login')
   await fillLogin(page, ADMIN_USERNAME)
   await expect(page).toHaveURL('/admin')
@@ -217,6 +217,36 @@ test('an admin can log in with the username and open the admin page', async ({ p
       return `${messages[0].Subject} | ${/Salut[\s\S]*Posted only advertising\.[\s\S]*Hi Delete Me[\s\S]*Posted only advertising\./.test(Text)}`
     })
     .toBe('Contul tău PingPint a fost șters · Your PingPint account was deleted | true')
+
+  // Banning: the user, who is already signed in, sees only the banned screen, and is let back in when the ban is lifted.
+  // The seed host is already signed in from an earlier test (the suite has no login to spare), and is further down the list.
+  const other = await browser.newContext()
+  const banned = await other.newPage()
+  await resumeSession(banned, HOST)
+  const target = page.getByRole('row').filter({ has: page.getByRole('cell', { name: HOST, exact: true }) })
+  while ((await target.count()) === 0) {
+    await page.getByRole('button', { name: 'Next' }).click()
+    await expect(page.getByRole('table')).toHaveAttribute('aria-busy', 'false')
+  }
+  await target.getByRole('button', { name: 'Ban' }).click()
+  const ask = page.getByRole('dialog')
+  await expect(ask.getByRole('button', { name: 'Ban', exact: true })).toBeDisabled()
+  await ask.getByRole('radio', { name: '30 days' }).check()
+  await ask.getByLabel('Reason').fill('Insults other players.')
+  await ask.getByRole('button', { name: 'Ban', exact: true }).click()
+  await expect(page.getByRole('status')).toContainText('User banned.')
+  await expect(target.getByText(/^Banned until /)).toBeVisible()
+  await banned.reload()
+  await expect(banned.getByRole('heading', { level: 1, name: 'Your account is banned' })).toBeVisible()
+  await expect(banned.getByText('Insults other players.')).toBeVisible()
+  await expect(banned.getByRole('navigation')).toHaveCount(0)
+  await banned.goto('/host/quizzes/anything')
+  await expect(banned.getByRole('heading', { level: 1, name: 'Your account is banned' })).toBeVisible()
+  await target.getByRole('button', { name: 'Lift ban' }).click()
+  await expect(page.getByRole('status')).toContainText('Ban lifted.')
+  await banned.goto('/host')
+  await expect(banned.getByRole('heading', { level: 1, name: 'Host dashboard' })).toBeVisible()
+  await other.close()
 })
 
 test('the email is in the language chosen with the toggle', async ({ page, request }) => {

@@ -2,12 +2,13 @@ import { ADMIN_PAGE_SIZE, type AdminQuizView, type AdminQuizzesPage, type AdminU
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { problem } from '../auth/errors.js'
-import { requireAdmin, requireAuth } from '../auth/guards.js'
+import { activeBan } from '../auth/ban.js'
+import { requireAdmin, requireAuth, requireNotBanned } from '../auth/guards.js'
 import { accountDeletedMail, quizDeletedMail, type Mailer } from '../auth/mail.js'
 import { getDb } from '../db.js'
 import { parse } from '../parse.js'
 import { FULL, INFO } from '../quizzes/select.js'
-import { reasonSchema, roleSchema, usersQuerySchema } from './schemas.js'
+import { banSchema, reasonSchema, roleSchema, usersQuerySchema } from './schemas.js'
 
 export interface AdminOptions {
   /** The admin from the environment, lowercase (D-031): its role cannot be changed. */
@@ -27,19 +28,24 @@ const ROW = {
   createdAt: true,
   emailVerifiedAt: true,
   isActive: true,
+  bannedAt: true,
+  bannedUntil: true,
+  banReason: true,
   _count: { select: { quizzes: true } },
 } as const
 
 export async function adminRoutes(app: FastifyInstance, { adminEmail, mailer, appUrl }: AdminOptions) {
   app.addHook('onRequest', requireAuth)
+  app.addHook('onRequest', requireNotBanned)
   app.addHook('onRequest', requireAdmin)
 
-  const toRow = ({ emailVerifiedAt, createdAt, _count, ...user }: NonNullable<Awaited<ReturnType<typeof readRow>>>): AdminUser => ({
+  const toRow = ({ emailVerifiedAt, createdAt, _count, bannedAt, bannedUntil, banReason, ...user }: NonNullable<Awaited<ReturnType<typeof readRow>>>): AdminUser => ({
     ...user,
     createdAt: createdAt.toISOString(),
     emailConfirmed: emailVerifiedAt !== null,
     quizCount: _count.quizzes,
     isEnvAdmin: user.email === adminEmail,
+    ban: activeBan({ bannedAt, bannedUntil, banReason }) ?? null,
   })
   const readRow = (id: string) => getDb().user.findUnique({ where: { id }, select: ROW })
 
@@ -133,6 +139,38 @@ export async function adminRoutes(app: FastifyInstance, { adminEmail, mailer, ap
       app.log.error({ err: error }, 'Could not send the email about a deleted account')
     })
     return reply.code(204).send()
+  })
+
+  // A ban: the user can log in and see why, and nothing else (D-036). Banning again replaces it.
+  app.put('/users/:id/ban', async (request, reply) => {
+    const id = idOf(request)
+    const target = id ? await readRow(id) : null
+    if (!target) return reply.code(404).send(problem('user_not_found'))
+    const input = parse(banSchema, request.body, reply)
+    if (!input) return reply
+    if (target.id === request.user.id) return reply.code(409).send(problem('cannot_ban_self'))
+    if (target.email === adminEmail) return reply.code(409).send(problem('cannot_ban_env_admin'))
+    const now = new Date()
+    const bannedUntil = input.days ? new Date(now.getTime() + input.days * 24 * 60 * 60 * 1000) : null
+    const user = await getDb().user.update({
+      where: { id: target.id },
+      data: { bannedAt: now, bannedUntil, banReason: input.reason },
+      select: ROW,
+    })
+    return { user: toRow(user) }
+  })
+
+  // Lifting a ban that is not there changes nothing.
+  app.delete('/users/:id/ban', async (request, reply) => {
+    const id = idOf(request)
+    const target = id ? await readRow(id) : null
+    if (!target) return reply.code(404).send(problem('user_not_found'))
+    const user = await getDb().user.update({
+      where: { id: target.id },
+      data: { bannedAt: null, bannedUntil: null, banReason: null },
+      select: ROW,
+    })
+    return { user: toRow(user) }
   })
 
   app.put('/users/:id/role', async (request, reply) => {

@@ -129,6 +129,22 @@ designs:
     source: apps/web/src/pages/Admin.tsx
     screens: screens/DS-017.dark.png, screens/DS-017.light.png, screens/DS-017.dark.small.png, screens/DS-017.ro.dark.png, screens/DS-017.ask.dark.png, screens/DS-017.typed.light.png, screens/DS-017.limit.dark.small.png, screens/DS-017.ro.dialog.dark.png, screens/DS-017.error.dark.png, screens/DS-017.done.dark.png
     notes: Approved 2026-12-21 (D-034, D-035). DS-013 with a Delete account button beside the role button on every row that allows it (not your own row, not the server admin; an unconfirmed user can only be deleted). The shared ConfirmDialog asks for a reason (1 to 255 characters). States - reason empty (confirm off), typed, at the limit, deleting (buttons locked), error with the reason kept, and the note Account deleted. after the list reloads. The user gets one bilingual email with the reason (Romanian first).
+  - id: DS-018
+    kind: screen
+    name: Admin - ban and lift a ban
+    status: implemented
+    mock: mocks/DS-018.admin-ban.html
+    source: apps/web/src/pages/Admin.tsx
+    screens: screens/DS-018.dark.png, screens/DS-018.light.png, screens/DS-018.dark.small.png, screens/DS-018.ro.dark.png, screens/DS-018.ask.dark.png, screens/DS-018.typed.light.png, screens/DS-018.ask.dark.small.png, screens/DS-018.error.dark.png, screens/DS-018.done.dark.png
+    notes: Approved 2026-12-21 (D-036). DS-017 with a Ban button on every row that allows it (not your own row, not the server admin), replaced by Lift ban on a banned user, whose status shows Banned until a date or Banned until lifted. The ban dialog asks for the period (1, 7 - the start -, 30 days or until lifted) and a required reason (1 to 255 characters). States - reason empty (confirm off), typed, at the limit, banning (locked), error with the choices kept, notes User banned. and Ban lifted. Lifting has no dialog.
+  - id: DS-019
+    kind: screen
+    name: Banned
+    status: implemented
+    mock: mocks/DS-019.banned.html
+    source: apps/web/src/pages/Banned.tsx
+    screens: screens/DS-019.dark.png, screens/DS-019.light.png, screens/DS-019.dark.small.png, screens/DS-019.ro.dark.png
+    notes: Approved 2026-12-21 (D-036). All a banned user sees, at every address - top bar with the language and theme buttons only (no menu, no links), one card with the reason, the end date or An administrator lifts the ban, and Log out. A long reason wraps.
   - id: DS-012
     kind: screen
     name: Quiz editor

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import { problem } from '../auth/errors.js'
-import { requireAuth } from '../auth/guards.js'
+import { requireAuth, requireNotBanned } from '../auth/guards.js'
 import { getDb } from '../db.js'
 import { parse } from '../parse.js'
 import { newQuizSchema, quizSchema } from './schemas.js'
@@ -19,6 +19,7 @@ function owned(request: FastifyRequest) {
 
 export async function quizRoutes(app: FastifyInstance) {
   app.addHook('onRequest', requireAuth)
+  app.addHook('onRequest', requireNotBanned)
 
   app.get('/', async (request) => ({
     quizzes: await getDb().quiz.findMany({

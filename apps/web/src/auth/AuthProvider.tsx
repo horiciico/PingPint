@@ -1,6 +1,7 @@
 import type { PublicUser } from '@pingpint/shared'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
+import { whenBanned } from '../api'
 import { api } from './api'
 import { AuthContext, type Auth } from './context'
 
@@ -14,6 +15,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .me()
       .then(setUser, () => setUser(null))
       .finally(() => setLoading(false))
+  }, [])
+
+  // A ban that starts while the page is open: ask again who this is, and the answer carries the ban.
+  useEffect(() => {
+    whenBanned(() => void api.me().then(setUser, () => undefined))
+    return () => whenBanned(undefined)
   }, [])
 
   const auth = useMemo<Auth>(

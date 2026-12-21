@@ -102,6 +102,27 @@ describe('ConfirmDialog with a reason (DS-016)', () => {
   })
 })
 
+describe('ConfirmDialog with something above the reason', () => {
+  it('shows it, starts in the reason box, and keeps Tab among the choices, the box and the buttons', () => {
+    render(
+      <ConfirmDialog title="Ban?" text="For how long." cancel="Cancel" confirm="Ban" onCancel={() => {}} onConfirm={() => {}}
+        field={{ label: 'Reason', placeholder: '', max: 255, value: 'Spam', counter: '4 / 255', onChange: () => {} }}>
+        <input type="radio" name="p" aria-label="1 day" />
+        <input type="radio" name="p" aria-label="7 days" defaultChecked />
+        <input type="radio" name="p" aria-label="Until lifted" />
+      </ConfirmDialog>,
+    )
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Reason' }))
+    const dialog = screen.getByRole('dialog')
+    // Only the chosen radio is a Tab stop: Shift+Tab on it goes round to the last button.
+    screen.getByRole('radio', { name: '7 days' }).focus()
+    fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Ban' }))
+    fireEvent.keyDown(dialog, { key: 'Tab' })
+    expect(document.activeElement).toBe(screen.getByRole('radio', { name: '7 days' }))
+  })
+})
+
 describe('ConfirmDialog without a reason', () => {
   it('starts on the safe button and has no box', () => {
     render(<ConfirmDialog title="Sure?" text="Really." cancel="No" confirm="Yes" onCancel={() => {}} onConfirm={() => {}} />)
