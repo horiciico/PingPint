@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, type RefObject } from 'react'
+import { createContext, useContext, useLayoutEffect, type RefObject } from 'react'
 
 /** Whether the open page holds changes that are not saved. The layout asks before logging out. */
 export const UnsavedContext = createContext<RefObject<boolean> | null>(null)
@@ -9,7 +9,8 @@ export const UnsavedContext = createContext<RefObject<boolean> | null>(null)
  */
 export function useUnsaved(dirty: boolean) {
   const unsavedRef = useContext(UnsavedContext)!
-  useEffect(() => {
+  // A layout effect, so the flag changes in the same commit as the screen: a click right after "Saved" appears must not still see the old value.
+  useLayoutEffect(() => {
     unsavedRef.current = dirty
     return () => {
       unsavedRef.current = false
