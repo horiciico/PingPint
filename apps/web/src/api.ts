@@ -1,7 +1,7 @@
 import type { ErrorCode } from '@pingpint/shared'
 import { en } from './i18n/en'
 
-/** A failed call to the server's API (C-005, C-006). Screens translate the codes. */
+/** A failed call to the server's API (C-005, C-016). Screens translate the codes. */
 export class ApiError extends Error {
   constructor(
     readonly code: ErrorCode,

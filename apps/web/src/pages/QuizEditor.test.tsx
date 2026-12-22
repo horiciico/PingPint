@@ -21,6 +21,7 @@ const quiz = (extra: Partial<Quiz> = {}): Quiz => ({
   id: 'qz',
   title: 'Friday pub quiz',
   description: 'Geography',
+  review: 'APPROVED',
   createdAt: at,
   updatedAt: at,
   questions: [question(0, 'Which river flows through Cluj?'), question(1, 'Capital of Australia?', { timeLimitSec: 30, points: 2000 })],
@@ -31,7 +32,7 @@ const GET = 'GET /api/quizzes/qz'
 const PUT = 'PUT /api/quizzes/qz'
 
 function renderEditor(routesFor: Record<string, ReturnType<typeof reply>> = {}, path = '/host/quizzes/qz') {
-  const fetch = fakeApi(host, { [GET]: reply(200, { quiz: quiz() }), [PUT]: reply(200, { quiz: quiz() }), ...routesFor })
+  const fetch = fakeApi(host, { [GET]: reply(200, { quiz: quiz() }), [PUT]: reply(200, { quiz: quiz(), flaggedWords: [] }), ...routesFor })
   const router = createMemoryRouter(routes, { initialEntries: ['/host', path] , initialIndex: 1 })
   render(<RouterProvider router={router} />)
   return { fetch, router }
@@ -276,7 +277,7 @@ describe('quiz editor: unfinished questions are warned about, never blocked', ()
   })
 
   it('writes the problems down only after a save, for the selected question', async () => {
-    const { fetch } = await open({ [GET]: reply(200, { quiz: unfinished() }), [PUT]: reply(200, { quiz: unfinished() }) })
+    const { fetch } = await open({ [GET]: reply(200, { quiz: unfinished() }), [PUT]: reply(200, { quiz: unfinished(), flaggedWords: [] }) })
     expect(main().queryByText('This question is unfinished:')).toBeNull()
     click(/^2/, list())
     expect(main().queryByText('This question is unfinished:')).toBeNull()
@@ -316,7 +317,7 @@ describe('quiz editor: unfinished questions are warned about, never blocked', ()
 describe('quiz editor: saving', () => {
   it('sends the whole quiz, then shows it as saved with the values the server kept', async () => {
     const saved = quiz({ title: 'Trimmed', questions: [question(0, 'Q?')] })
-    const { fetch } = await open({ [PUT]: reply(200, { quiz: saved }) })
+    const { fetch } = await open({ [PUT]: reply(200, { quiz: saved, flaggedWords: [] }) })
     type('Quiz title', '  Trimmed  ')
     type('Description (optional)', '')
     expect(main().getByText('Unsaved changes')).toBeTruthy()
@@ -352,7 +353,7 @@ describe('quiz editor: saving', () => {
     const { fetch } = await open()
     fetch.mockImplementation(async () => {
       await new Promise<void>((resolve) => (finish = resolve))
-      return new Response(JSON.stringify({ quiz: quiz() }))
+      return new Response(JSON.stringify({ quiz: quiz(), flaggedWords: [] }))
     })
     type('Quiz title', 'New name')
     click('Save')
@@ -367,7 +368,7 @@ describe('quiz editor: saving', () => {
     const { fetch } = await open()
     fetch.mockImplementation(async () => {
       await new Promise<void>((resolve) => (finish = resolve))
-      return new Response(JSON.stringify({ quiz: quiz({ title: 'First' }) }))
+      return new Response(JSON.stringify({ quiz: quiz({ title: 'First' }), flaggedWords: [] }))
     })
     type('Quiz title', 'First')
     click('Save')
@@ -385,7 +386,7 @@ describe('quiz editor: saving', () => {
     expect((main().getByLabelText('Quiz title') as HTMLInputElement).value).toBe('Mine')
     expect(main().getByText('Unsaved changes')).toBeTruthy()
 
-    fetch.mockImplementation(async () => new Response(JSON.stringify({ quiz: quiz({ title: 'Mine' }) })))
+    fetch.mockImplementation(async () => new Response(JSON.stringify({ quiz: quiz({ title: 'Mine' }), flaggedWords: [] })))
     click('Save')
     await waitFor(() => expect(main().getByText('Saved')).toBeTruthy())
     expect(main().queryByRole('alert')).toBeNull()
@@ -396,6 +397,53 @@ describe('quiz editor: saving', () => {
     fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Română' }))
     expect(main().getByLabelText('Titlul quiz-ului')).toBeTruthy()
     expect(main().getByRole('button', { name: 'Salvează' })).toBeTruthy()
+  })
+})
+
+describe('quiz editor: review notice (DS-021, D-038)', () => {
+  const flagged = (words: string[]) => reply(200, { quiz: quiz({ review: 'PENDING_REVIEW' }), flaggedWords: words })
+
+  it('names the forbidden words after a save that finds them, and says the quiz waits for an admin', async () => {
+    await open({ [PUT]: flagged(['casino', 'tigara']) })
+    type('Quiz title', 'Casino night')
+    click('Save')
+    const notice = (await main().findByText('Saved, but this quiz needs an admin’s review.')).closest('.alert') as HTMLElement
+    expect(within(notice).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['casino', 'tigara'])
+    expect(notice.textContent).toContain('These words are not allowed:')
+    expect(notice.textContent).toContain('can’t be hosted')
+    expect(notice.textContent).toContain('The admin has been notified.')
+    expect(main().getByText('Saved')).toBeTruthy()
+  })
+
+  it('shows nothing extra after a clean save', async () => {
+    await open()
+    type('Quiz title', 'Changed')
+    click('Save')
+    await waitFor(() => expect(main().getByText('Saved')).toBeTruthy())
+    expect(main().queryByText(/needs an admin/)).toBeNull()
+  })
+
+  it('takes the notice away when the next save is clean', async () => {
+    await open({ [PUT]: flagged(['casino']) })
+    type('Quiz title', 'Casino night')
+    click('Save')
+    await main().findByText(/needs an admin/)
+    fakeApi(host, { [GET]: reply(200, { quiz: quiz() }), [PUT]: reply(200, { quiz: quiz(), flaggedWords: [] }) })
+    type('Quiz title', 'Quiz night')
+    click('Save')
+    await waitFor(() => expect(main().queryByText(/needs an admin/)).toBeNull())
+  })
+
+  it('takes the notice away when the next save fails, and shows the error instead', async () => {
+    await open({ [PUT]: flagged(['casino']) })
+    type('Quiz title', 'Casino night')
+    click('Save')
+    await main().findByText(/needs an admin/)
+    fakeApi(host, { [GET]: reply(200, { quiz: quiz() }), [PUT]: reply(500, { code: 'server_error', message: 'x' }) })
+    type('Quiz title', 'Another')
+    click('Save')
+    await main().findByRole('alert')
+    expect(main().queryByText(/needs an admin/)).toBeNull()
   })
 })
 
@@ -435,7 +483,7 @@ describe('quiz editor: leaving with unsaved changes', () => {
   })
 
   it('does not ask once the changes are saved', async () => {
-    const { router } = await open({ [PUT]: reply(200, { quiz: quiz({ title: 'Changed' }) }) })
+    const { router } = await open({ [PUT]: reply(200, { quiz: quiz({ title: 'Changed' }), flaggedWords: [] }) })
     type('Quiz title', 'Changed')
     click('Save')
     await waitFor(() => expect(main().getByText('Saved')).toBeTruthy())

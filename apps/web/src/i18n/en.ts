@@ -277,6 +277,7 @@ export const en = {
     soon: 'Soon',
     comingSoon: 'Coming soon',
     emptyTitle: 'No quizzes yet',
+    underReview: 'Under review',
     emptyText: 'Your quizzes appear here. Create the first one and add your questions.',
     retry: 'Try again',
     deleteTitle: 'Delete this quiz?',
@@ -293,6 +294,10 @@ export const en = {
     unsaved: 'Unsaved changes',
     saving: 'Saving…',
     saved: 'Saved',
+    reviewTitle: 'Saved, but this quiz needs an admin’s review.',
+    reviewWords: 'These words are not allowed:',
+    reviewWhy:
+      'Change the words and save again to avoid the review. Until an admin approves it, the quiz can’t be hosted. The admin has been notified.',
     save: 'Save',
     questions: 'Questions',
     addQuestion: 'Add question',

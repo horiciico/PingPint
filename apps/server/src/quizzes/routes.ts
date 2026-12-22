@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { findForbidden, quizTexts, type QuizText } from '@pingpint/shared'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import { problem } from '../auth/errors.js'
@@ -17,6 +18,16 @@ function owned(request: FastifyRequest) {
   return id.success ? { id: id.data, ownerId: request.user.id } : undefined
 }
 
+/**
+ * The review state a quiz gets on save (D-038): the whole quiz is checked against the forbidden words,
+ * once, inside the save. Any match holds it for review, also after an earlier approval.
+ */
+async function reviewOf(quiz: QuizText) {
+  const words = new Set((await getDb().forbiddenWord.findMany({ select: { word: true } })).map(({ word }) => word))
+  const flaggedWords = findForbidden(quizTexts(quiz), words)
+  return { flaggedWords, review: flaggedWords.length ? ('PENDING_REVIEW' as const) : ('APPROVED' as const) }
+}
+
 export async function quizRoutes(app: FastifyInstance) {
   app.addHook('onRequest', requireAuth)
   app.addHook('onRequest', requireNotBanned)
@@ -32,8 +43,9 @@ export async function quizRoutes(app: FastifyInstance) {
   app.post('/', async (request, reply) => {
     const input = parse(newQuizSchema, request.body, reply)
     if (!input) return reply
-    const quiz = await getDb().quiz.create({ data: { ...input, ownerId: request.user.id }, select: FULL })
-    return reply.code(201).send({ quiz })
+    const { flaggedWords, review } = await reviewOf({ title: input.title, description: input.description, questions: [] })
+    const quiz = await getDb().quiz.create({ data: { ...input, review, ownerId: request.user.id }, select: FULL })
+    return reply.code(201).send({ quiz, flaggedWords })
   })
 
   app.get('/:id', async (request, reply) => {
@@ -48,13 +60,14 @@ export async function quizRoutes(app: FastifyInstance) {
     const input = parse(quizSchema, request.body, reply)
     if (!input) return reply
     const { questions, ...info } = input
+    const { flaggedWords, review } = await reviewOf(input)
     const rows = questions.map(({ options, ...question }, position) => ({
       question: { ...question, id: randomUUID(), quizId: where.id, position },
       options,
     }))
     const quiz = await getDb().$transaction(async (tx) => {
       // First, so two saves of one quiz wait for each other instead of mixing their questions.
-      const { count } = await tx.quiz.updateMany({ where, data: info })
+      const { count } = await tx.quiz.updateMany({ where, data: { ...info, review } })
       if (!count) return null
       await tx.question.deleteMany({ where: { quizId: where.id } })
       await tx.question.createMany({ data: rows.map((row) => row.question) })
@@ -65,7 +78,7 @@ export async function quizRoutes(app: FastifyInstance) {
       })
       return tx.quiz.findUniqueOrThrow({ where: { id: where.id }, select: FULL })
     })
-    return quiz ? { quiz } : notFound(reply)
+    return quiz ? { quiz, flaggedWords } : notFound(reply)
   })
 
   app.delete('/:id', async (request, reply) => {

@@ -12,6 +12,7 @@ const view: AdminQuizView = {
     id: 'q1',
     title: 'Friday pub quiz',
     description: 'Ten rounds',
+    review: 'APPROVED',
     createdAt: '2026-12-02T10:00:00.000Z',
     updatedAt: '2026-12-18T10:00:00.000Z',
     questions: [

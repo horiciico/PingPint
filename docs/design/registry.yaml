@@ -156,19 +156,19 @@ designs:
   - id: DS-021
     kind: screen
     name: Quiz editor - review notice
-    status: draft
+    status: implemented
     mock: mocks/DS-021.quiz-review-notice.html
     source: apps/web/src/pages/QuizEditor.tsx
-    screens: ''
-    notes: Mock awaiting approval (D-038). After a save that finds forbidden words, a warning notice above the questions names the words as chips, says the quiz cannot be hosted until an admin approves it and that the admin was notified. A clean save shows nothing extra. Based on DS-012.
+    screens: screens/DS-021.dark.png, screens/DS-021.light.png, screens/DS-021.dark.small.png, screens/DS-021.ro.dark.png
+    notes: Approved 2026-12-22 (D-038). After a save that finds forbidden words, a warning notice above the questions names the words as chips, says the quiz cannot be hosted until an admin approves it and that the admin was notified. A clean save shows nothing extra. Based on DS-012.
   - id: DS-022
     kind: screen
     name: Host dashboard - review badge
-    status: draft
+    status: implemented
     mock: mocks/DS-022.quiz-review-badge.html
     source: apps/web/src/pages/Dashboard.tsx
-    screens: ''
-    notes: Mock awaiting approval (D-038). An Under review badge next to the title of a quiz card while the quiz waits for an admin; the card stays editable. Based on DS-011.
+    screens: screens/DS-022.dark.png, screens/DS-022.light.png, screens/DS-022.dark.small.png, screens/DS-022.ro.dark.png
+    notes: Approved 2026-12-22 (D-038). An Under review badge next to the title of a quiz card while the quiz waits for an admin; the card stays editable. Based on DS-011.
   - id: DS-012
     kind: screen
     name: Quiz editor

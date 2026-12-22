@@ -87,6 +87,8 @@ function Editing({ quiz }: { quiz: Quiz }) {
   const [failure, setFailure] = useState<ErrorCode | null>(null)
   /** From the first save on, the problems are written out. They only warn: a quiz is saved as it is (D-030). */
   const [warn, setWarn] = useState(false)
+  /** The forbidden words the last save found (D-038): the quiz waits for an admin until they are gone. */
+  const [flagged, setFlagged] = useState<string[]>([])
 
   const dirty = JSON.stringify(toBody(draft)) !== held
   const unsaved = useUnsaved(dirty)
@@ -102,11 +104,14 @@ function Editing({ quiz }: { quiz: Quiz }) {
   async function save() {
     setStatus('saving')
     setFailure(null)
+    setFlagged([])
     setWarn(true)
     const body = toBody(draft)
     const sent = JSON.stringify(body)
     try {
-      const fresh = fromQuiz(await quizzes.save(quiz.id, body))
+      const saved = await quizzes.save(quiz.id, body)
+      const fresh = fromQuiz(saved.quiz)
+      setFlagged(saved.flaggedWords)
       setHeld(JSON.stringify(toBody(fresh)))
       // What the server kept (trimmed texts) replaces the draft, unless more was typed meanwhile.
       setDraft((current) => (JSON.stringify(toBody(current)) === sent ? fresh : current))
@@ -177,6 +182,26 @@ function Editing({ quiz }: { quiz: Quiz }) {
             !
           </span>
           <p>{t.errors[failure]}</p>
+        </div>
+      )}
+
+      {flagged.length > 0 && (
+        <div className="alert alert-warn review" role="status">
+          <span className="mark" aria-hidden="true">
+            !
+          </span>
+          <div className="alert-body">
+            <b>{e.reviewTitle}</b>
+            <p>{e.reviewWords}</p>
+            <ul className="chips">
+              {flagged.map((word) => (
+                <li key={word} className="chip">
+                  {word}
+                </li>
+              ))}
+            </ul>
+            <p className="why">{e.reviewWhy}</p>
+          </div>
         </div>
       )}
 

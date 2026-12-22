@@ -64,6 +64,7 @@ describe.skipIf(!process.env.DATABASE_URL)("admin: a user's quizzes (C-010)", ()
         id: fresh.id,
         title: 'Fresh',
         description: null,
+        review: 'APPROVED',
         createdAt: fresh.createdAt.toISOString(),
         updatedAt: fresh.updatedAt.toISOString(),
         _count: { questions: 1 },

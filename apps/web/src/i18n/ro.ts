@@ -311,6 +311,7 @@ export const ro: Messages = {
     soon: 'În curând',
     comingSoon: 'În curând',
     emptyTitle: 'Încă nu ai niciun quiz',
+    underReview: 'În verificare',
     emptyText: 'Quiz-urile tale apar aici. Creează-l pe primul și adaugă întrebările.',
     retry: 'Încearcă din nou',
     deleteTitle: 'Ștergi acest quiz?',
@@ -327,6 +328,10 @@ export const ro: Messages = {
     unsaved: 'Modificări nesalvate',
     saving: 'Se salvează…',
     saved: 'Salvat',
+    reviewTitle: 'Salvat, dar acest quiz trebuie verificat de un administrator.',
+    reviewWords: 'Aceste cuvinte nu sunt permise:',
+    reviewWhy:
+      'Schimbă cuvintele și salvează din nou ca să eviți verificarea. Până când un administrator îl aprobă, quiz-ul nu poate fi găzduit. Administratorul a fost anunțat.',
     save: 'Salvează',
     questions: 'Întrebări',
     addQuestion: 'Adaugă întrebare',

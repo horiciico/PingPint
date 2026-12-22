@@ -9,7 +9,7 @@ const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000'
 const option = (text: string, isCorrect = false) => ({ text, isCorrect })
 const question = (text: string, extra: object = {}) => ({ text, options: [option('Yes', true), option('No')], ...extra })
 
-describe.skipIf(!process.env.DATABASE_URL)('quiz API (C-006)', () => {
+describe.skipIf(!process.env.DATABASE_URL)('quiz API (C-016)', () => {
   let app: ReturnType<typeof buildApp>['app']
   let ana: string
   let bob: string
@@ -64,6 +64,7 @@ describe.skipIf(!process.env.DATABASE_URL)('quiz API (C-006)', () => {
         id: expect.any(String),
         title: 'Pub night',
         description: 'Friday',
+        review: 'APPROVED',
         createdAt: expect.any(String),
         updatedAt: expect.any(String),
         questions: [],
@@ -96,6 +97,7 @@ describe.skipIf(!process.env.DATABASE_URL)('quiz API (C-006)', () => {
         id: first.id,
         title: 'First again',
         description: null,
+        review: 'APPROVED',
         createdAt: expect.any(String),
         updatedAt: expect.any(String),
         _count: { questions: 2 },
