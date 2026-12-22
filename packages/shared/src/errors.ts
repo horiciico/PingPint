@@ -1,5 +1,5 @@
 /**
- * What went wrong, as the API says it (C-005, C-006). The web app translates the code;
+ * What went wrong, as the API says it (C-005, C-016). The web app translates the code;
  * the English `message` beside it is for logs and other API users.
  */
 export type ErrorCode =

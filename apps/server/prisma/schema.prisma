@@ -60,10 +60,17 @@ model EmailToken {
 }
 
 /// A host's set of questions (D-030). Only its owner can see or change it. It may be unfinished.
+/// Whether a quiz may be hosted (D-038). A forbidden word sets PENDING_REVIEW on save; an admin's approval comes with the review queue.
+enum QuizReview {
+  APPROVED
+  PENDING_REVIEW
+}
+
 model Quiz {
   id          String     @id @default(uuid()) @db.Uuid
   title       String
   description String?
+  review      QuizReview @default(APPROVED)
   ownerId     String     @db.Uuid
   owner       User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   questions   Question[]

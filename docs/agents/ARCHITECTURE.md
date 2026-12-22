@@ -6,7 +6,7 @@
 <!-- graffino-agentic:end -->
 
 ## Overview
-Accounts (`apps/server/src/auth`), the admin API (`apps/server/src/admin`, C-015) and the quiz API (`apps/server/src/quizzes`, C-006) exist; the host dashboard and the quiz editor (`apps/web/src/pages/Dashboard.tsx`, `QuizEditor.tsx`) use that API. No game logic yet. Decisions: D-001, D-003, D-012 to D-015, D-019, D-021.
+Accounts (`apps/server/src/auth`), the admin API (`apps/server/src/admin`, C-015) and the quiz API (`apps/server/src/quizzes`, C-016) exist; the host dashboard and the quiz editor (`apps/web/src/pages/Dashboard.tsx`, `QuizEditor.tsx`) use that API. No game logic yet. Decisions: D-001, D-003, D-012 to D-015, D-019, D-021.
 
 ```text
 browser: React + Vite app  <-- WebSocket (Socket.IO) -->  cloud: Node.js server (Fastify)  -->  PostgreSQL (via Prisma)

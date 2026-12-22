@@ -104,9 +104,12 @@ export function Dashboard() {
           {list.map((quiz) => (
             <li key={quiz.id} className="card card-raised quiz-card">
               <div>
-                <h2 className={quiz.title ? undefined : 'untitled'} title={quiz.title || undefined}>
-                  {quiz.title || t.dashboard.untitled}
-                </h2>
+                <div className="title-row">
+                  <h2 className={quiz.title ? undefined : 'untitled'} title={quiz.title || undefined}>
+                    {quiz.title || t.dashboard.untitled}
+                  </h2>
+                  {quiz.review === 'PENDING_REVIEW' && <span className="badge badge-accent">{t.dashboard.underReview}</span>}
+                </div>
                 <p className="note-muted">
                   {`${t.dashboard.questions(quiz._count.questions)} · ${t.dashboard.updated(
                     new Date(quiz.updatedAt).toLocaleDateString(t.dashboard.dateLocale, { day: 'numeric', month: 'short', year: 'numeric' }),

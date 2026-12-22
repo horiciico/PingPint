@@ -14,7 +14,8 @@
 - C-003 · Auth HTTP API with email verification and password reset · provided · _superseded-by C-004_
 - C-004 · Auth HTTP API with error codes · provided · _superseded-by C-005_
 - C-005 · Auth HTTP API with the language of the emails · provided · _superseded-by C-007_
-- C-006 · Quiz HTTP API · provided
+- C-006 · Quiz HTTP API · provided · _superseded-by C-016_
+- C-016 · Quiz HTTP API with review · provided
 - C-007 · Auth HTTP API with username login · provided · _superseded-by C-014_
 - C-014 · Auth HTTP API with the ban · provided
 - C-008 · Admin HTTP API · provided · _superseded-by C-009_
@@ -96,7 +97,6 @@
 - **Errors:** `{ code, message, errors?: { field: message }, errorCodes?: { field: code } }`. The codes are `ErrorCode` in `packages/shared/src/errors.ts`; the web app shows its own text for them and never `message`, which is English for logs and other callers. `429` also sends `retry-after` (seconds).
 - **Cookie:** `pp_session`, see D-023.
 - **Evidence:** plan approved in the chat, 2026-12-14
-- **Confirmed:** 2026-12-14
 
 ## C-005 · Auth HTTP API with the language of the emails
 - **Status:** superseded-by C-007
@@ -119,7 +119,7 @@
 - **Evidence:** plan approved in the chat, 2026-12-14 (no default language: the user's correction)
 
 ## C-006 · Quiz HTTP API
-- **Status:** approved
+- **Status:** superseded-by C-016
 - **Date:** 2026-12-14
 - **Provider:** `apps/server/src/quizzes/`. **Consumer:** `apps/web/src/quizzes/api.ts`, used by `pages/Dashboard.tsx` and `pages/QuizEditor.tsx`.
 - **Interface:** the endpoints below (D-023, D-030). Types and limits: `packages/shared/src/quiz.ts`.
@@ -134,6 +134,25 @@
 - **Errors:** as in C-005; a field is named by its path, such as `questions.0.options.1.text`.
 - **Evidence:** plan approved in the chat, 2026-12-14
 - **Confirmed:** 2026-12-14
+
+## C-016 · Quiz HTTP API with review
+- **Status:** approved
+- **Date:** 2026-12-22
+- **Provider:** `apps/server/src/quizzes/`. **Consumer:** `apps/web/src/quizzes/api.ts`, used by `pages/Dashboard.tsx` and `pages/QuizEditor.tsx`.
+- **Interface:** the endpoints below (D-023, D-030, D-038). Types and limits: `packages/shared/src/quiz.ts`.
+- All need a session (`401`), and work only on the signed-in user's own quizzes. Someone else's, unknown or malformed id: `404 { code: "quiz_not_found", message }`.
+- `GET /api/quizzes` → `200 { quizzes: [{ id, title, description, review, createdAt, updatedAt, _count: { questions } }] }`, the last changed first
+- `POST /api/quizzes` `{ title?, description? }` → `201 { quiz, flaggedWords }` · `400`
+- `GET /api/quizzes/:id` → `200 { quiz }` · `404`
+- `PUT /api/quizzes/:id` `{ title?, description?, questions: [{ text?, timeLimitSec?, points?, options?: [{ text?, isCorrect? }] }] }` → `200 { quiz, flaggedWords }` · `400` · `404`. Replaces the whole quiz in one transaction: what is left out takes its default, and questions and options get new ids.
+- `DELETE /api/quizzes/:id` → `204` · `404`
+- **Review (D-038):** every save (`POST`, `PUT`) checks the whole quiz (title, description, questions, answers) against the forbidden-word list (`findForbidden`, `quizTexts` in `packages/shared/src/words.ts`) in the same transaction. `review` is `"APPROVED"` or `"PENDING_REVIEW"`. A match sets `PENDING_REVIEW`, also on a quiz that was approved; no match sets `APPROVED`. `flaggedWords` is the list of listed words found on that save, normalized, each once (an empty list when none); it is not stored. A quiz is saved either way.
+- **Quiz object:** `{ id, title, description, review, createdAt, updatedAt, questions: [{ id, position, text, timeLimitSec, points, options: [{ id, position, text, isCorrect }] }] }`. `position` counts from 0 in the order sent.
+- **Defaults and limits:** texts are trimmed and may be empty (`title` and `text` default to `""`, `description` to `null`). Title 100 characters, description 500, question 300, option 200. At most 100 questions, 4 options each, one marked correct. `timeLimitSec` 5 to 120, default 20; `points` 1 to 10000, default 1000.
+- **Errors:** as in C-005; a field is named by its path, such as `questions.0.options.1.text`.
+- **Evidence:** plan approved in the chat, 2026-12-22; replaces C-006, which has the same routes without `review` and `flaggedWords`. Admin reads (C-015) return the quiz object with `review` too.
+- **Confirmed:** 2026-12-22
+
 
 ## C-007 · Auth HTTP API with username login
 - **Status:** superseded-by C-014

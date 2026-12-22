@@ -6,10 +6,11 @@ import { RouterProvider } from 'react-router/dom'
 import { routes } from '../routes'
 import { fakeApi, host, reply } from '../test/fakeApi'
 
-const summary = (id: string, title: string, count: number, updatedAt = '2026-12-14T10:00:00.000Z'): QuizSummary => ({
+const summary = (id: string, title: string, count: number, updatedAt = '2026-12-14T10:00:00.000Z', review: QuizSummary['review'] = 'APPROVED'): QuizSummary => ({
   id,
   title,
   description: null,
+  review,
   createdAt: updatedAt,
   updatedAt,
   _count: { questions: count },
@@ -54,6 +55,16 @@ describe('host dashboard (DS-011)', () => {
     expect(within(card('Friday pub quiz')).getByText(/^12 questions · Updated .*2026/)).toBeTruthy()
     expect(within(card('Student night')).getByText(/^1 question · /)).toBeTruthy()
     expect(within(card('Untitled quiz')).getByText(/^0 questions · /)).toBeTruthy()
+  })
+
+  it('marks a quiz that waits for an admin with an Under review badge, and no other (DS-022)', async () => {
+    const held = summary('q4', 'Casino night', 3, '2026-12-14T10:00:00.000Z', 'PENDING_REVIEW')
+    fakeApi(host, { [LIST]: reply(200, { quizzes: [held, friday] }) })
+    renderDashboard()
+    await screen.findByRole('heading', { name: 'Casino night' })
+    expect(within(card('Casino night')).getByText('Under review')).toBeTruthy()
+    expect(within(card('Friday pub quiz')).queryByText('Under review')).toBeNull()
+    expect(within(card('Casino night')).getByRole('link', { name: 'Edit' })).toBeTruthy()
   })
 
   it('writes the date in the language of the page', async () => {

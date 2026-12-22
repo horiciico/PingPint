@@ -97,3 +97,14 @@
 - **Evidence:** user's answers and approval of the mock (DS-020) in the chat, 2026-12-21
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-21
+
+## D-038 · A quiz with a forbidden word is saved, flagged for review and named to the host
+- **Status:** approved
+- **Date:** 2026-12-22
+- **Rule:** Every save of a quiz checks the whole quiz (title, description, questions, answers) against the forbidden-word list (D-037). A match saves the quiz anyway and sets its review state to `PENDING_REVIEW`, also when an admin approved it before; a quiz that cannot be hosted until an admin approves it. A save with no match sets `APPROVED`, so removing the word clears it (a quiz an admin rejected stays blocked: that rule comes with the review queue). The check runs once, inside the save: nothing is checked while the host types. The save answers with the words found; the editor then shows a notice naming them, saying the admin was notified and the quiz cannot be hosted until approved. The quiz card on the dashboard shows an "Under review" badge while the state is `PENDING_REVIEW`. The words are not stored: a host who reopens the quiz sees only the badge. The admin is told in the app only (a review queue and counter, a later step), never by email. The block on hosting applies once games exist.
+- **Why:** The user's answers in the chat: the check is made once on save, nothing happens when all is good, the warning appears right after the click and names the words so the host can fix them, and a badge on the card afterwards. A live check would query the server on every word typed.
+- **Rejected:** a check while typing; giving the list to the browser; a warning that does not name the words; storing the found words; an email to the admin
+- **Evidence:** user's answers and approval of the plan in the chat, 2026-12-22
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-22
+

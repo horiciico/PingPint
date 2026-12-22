@@ -58,6 +58,12 @@ main h1 { font-size: var(--fs-title1); font-weight: var(--fw-semibold); letter-s
 .alert-ok { box-shadow: inset 0 0 0 1px var(--success); }
 .alert-ok .mark { color: var(--success); }
 .alert-body { display: grid; gap: var(--sp-2); }
+/* DS-021: the notice after a save that found forbidden words. */
+.review { margin-top: var(--sp-4); }
+.review p { margin: 0; }
+.review .why { color: var(--fg-2); font-size: var(--fs-small); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.chip { padding: 2px var(--sp-3); border-radius: var(--r-pill); background: var(--bg-0); color: var(--fg-1); box-shadow: inset 0 0 0 1px var(--accent); font-weight: var(--fw-medium); overflow-wrap: anywhere; }
 .forgot { font-size: var(--fs-small); color: var(--accent-text); font-weight: var(--fw-medium); justify-self: start; margin-top: calc(-1 * var(--sp-2)); }
 .checking { display: flex; gap: var(--sp-3); align-items: center; }
 .checking h1 { font-size: var(--fs-large); font-weight: var(--fw-medium); letter-spacing: normal; color: var(--fg-2); }
@@ -92,6 +98,10 @@ button.nav-link { background: none; border: 0; font: inherit; font-weight: var(-
 .quiz-card { display: grid; gap: var(--sp-4); align-content: space-between; padding: var(--sp-5); }
 .quiz-card h2 { font-size: var(--fs-large); font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .quiz-card > div { min-width: 0; }
+/* DS-022: the badge keeps its place when a long title is cut. */
+.title-row { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.title-row .badge { flex: none; }
+.title-row h2 { min-width: 0; }
 .untitled { color: var(--fg-3); }
 .note-muted { color: var(--fg-3); font-size: var(--fs-small); }
 .card-actions { display: flex; gap: var(--sp-1); flex-wrap: wrap; }
