@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PingPint — Quiz editor: review notice</title>
-<!-- DS-021 — DRAFT mock, awaiting approval. Quiz editor: the notice after Save when the quiz holds forbidden words (D-038). Based on DS-012. Tokens: tokens.css. Theme: ?theme=dark|light. States: ?state=flagged (one word), ?state=many (a long list), none = a clean save: nothing extra is shown -->
+<!-- DS-021 — DRAFT mock, awaiting approval. Quiz editor: the notice after Save when the quiz holds forbidden words (D-038). Based on DS-012. Tokens: tokens.css. Theme: ?theme=dark|light. States: none or ?state=flagged (two words, the default), ?state=many (a long list), ?state=clean (a clean save: nothing extra is shown) -->
 <link rel="stylesheet" href="tokens.css">
 <style>
 .page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--sp-5); }
@@ -72,7 +72,7 @@ h2 { font-size: var(--fs-large); font-weight: var(--fw-semibold); letter-spacing
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-2) 0; padding: 0; list-style: none; }
 .chip { padding: 2px var(--sp-3); border-radius: var(--r-pill); background: var(--bg-0); color: var(--fg-1); box-shadow: inset 0 0 0 1px var(--accent); font-weight: var(--fw-medium); overflow-wrap: anywhere; }
 .is-flagged .review, .is-many .review { display: flex; }
-.is-flagged .state, .is-many .state { color: var(--success); }
+.is-flagged .state, .is-many .state, .is-clean .state { color: var(--success); }
 .more { display: none; }
 .is-many .more { display: contents; }
 
@@ -174,7 +174,9 @@ h2 { font-size: var(--fs-large); font-weight: var(--fw-semibold); letter-spacing
 </div>
 </main>
 <script>
-if (q.get('state')) { document.body.classList.add('is-' + q.get('state')); document.querySelector('.state').textContent = 'Saved'; }
+var st = q.get('state') || 'flagged'; // the warning shows by default; ?state=clean is a save with no forbidden words
+document.body.classList.add('is-' + st);
+document.querySelector('.state').textContent = 'Saved';
 </script>
 </body>
 </html>
