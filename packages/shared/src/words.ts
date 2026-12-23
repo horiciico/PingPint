@@ -15,7 +15,7 @@ export function isValidWord(word: string): boolean {
   return word.length >= WORD_MIN && word.length <= WORD_MAX && /^[\p{L}\p{N}]+$/u.test(word)
 }
 
-/** A word of the list, as the admin API sends it (C-015). */
+/** A word of the list, as the admin API sends it (C-017). */
 export interface ForbiddenWord {
   id: string
   word: string

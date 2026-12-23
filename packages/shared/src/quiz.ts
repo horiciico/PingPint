@@ -1,4 +1,4 @@
-/** What a quiz may hold at most (C-016). Nothing has a minimum: an unfinished quiz can be saved (D-030). */
+/** What a quiz may hold at most (C-018). Nothing has a minimum: an unfinished quiz can be saved (D-030). */
 export const QUIZ_LIMITS = {
   title: 100,
   description: 500,
@@ -55,7 +55,7 @@ export interface QuizSummary extends QuizInfo {
   _count: { questions: number }
 }
 
-/** What saving a quiz answers (C-016): the quiz, and the forbidden words found in it on this save (D-038). */
+/** What saving a quiz answers (C-018): the quiz, and the forbidden words found in it on this save (D-038). */
 export interface SavedQuiz {
   quiz: Quiz
   flaggedWords: string[]
