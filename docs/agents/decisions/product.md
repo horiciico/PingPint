@@ -127,3 +127,12 @@
 - **Evidence:** user's agreement to the plan and the numbers in the chat, 2026-12-23
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-23
+
+## D-041 · An admin lands on a dashboard, and the menu gets an Admin section
+- **Status:** approved
+- **Date:** 2026-12-23
+- **Rule:** `/admin` is the admin dashboard, the page an admin lands on after logging in (D-031). It shows three cards: the number of quizzes waiting for review (with a link to the queue), the live sessions, and the new users of the last 7 days (a total and a bar for each of 7 rolling 24-hour periods, the last one labelled Today, with a link to the user list). The live-sessions card is a placeholder, `0` with a Coming soon tag, until games exist: when hosting is built it shows the real count and the tag goes. The user list moves to `/admin/users`; `/admin/words` and `/admin/review` stay. For an admin the side menu keeps the Play and Host sections as they are and the group once called Platform is called Admin: Dashboard, Users, Forbidden words, Pending reviews, in that order. A host never sees it.
+- **Why:** The user's request in the chat, 2026-12-23: an Admin section in the menu with the user management tab, the word list and the dashboard; the dashboard is what an admin sees first, with pending reviews, live sessions and an overview of new users in the last 7 days. The user accepted the placeholder for now, asked that it be removed when hosting is implemented, accepted the bars if cheap, and asked that Play and Host stay in the menu.
+- **Rejected:** a count badge in the menu (D-039); a chart library for the bars; days cut at a fixed time zone (the 7 periods are rolling 24 hours, labelled in the browser's time zone)
+- **Evidence:** user's request, answers and approval of the mock (DS-027) in the chat, 2026-12-23
+- **Source:** user · confidence high

@@ -25,6 +25,7 @@
 - C-012 · Admin HTTP API with account deletion · provided · _superseded-by C-013_
 - C-017 · Admin HTTP API with the review queue · provided
 - C-018 · Quiz HTTP API with review decisions · provided
+- C-019 · Admin stats API · provided
 - C-013 · Admin HTTP API with bans · external · _superseded-by C-015_
 - C-015 · Admin HTTP API with forbidden words · external · _superseded-by C-017_
 
@@ -304,6 +305,17 @@
 - **Errors:** as in C-005; a field is named by its path, such as `questions.0.options.1.text`.
 - **Evidence:** plan and mocks (DS-024, DS-025, DS-026) approved in the chat, 2026-12-23; replaces C-016. `reviewReason` is the admin's reason while `REJECTED`, and stays while the quiz waits again after a re-request; an approval clears it; otherwise `null`. Admin reads (C-017) return the quiz object too.
 - **Confirmed:** 2026-12-23
+
+## C-019 · Admin stats API
+- **Status:** approved
+- **Date:** 2026-12-23
+- **Provider:** `apps/server/src/admin/`. **Consumer:** `apps/web/src/admin/api.ts`, used by `pages/AdminDashboard.tsx`. Types: `packages/shared/src/admin.ts`.
+- **Interface:** `GET /api/admin/stats` → `200 { pendingReviews, newUsers: { total, perDay, until } }` (D-041). Needs a session (`401 not_logged_in`), the role admin judged by the database (`403 forbidden`) and no ban (`403 banned`), like the other routes under `/api/admin` (C-017).
+- `pendingReviews`: the number of quizzes in `PENDING_REVIEW`, the same as `total` of `GET /api/admin/review`.
+- `newUsers.perDay`: seven whole numbers, oldest first: the accounts created in each of the last 7 periods of 24 hours, the last period ending at `until`. `total` is their sum. Every account counts, whatever its role or whether its email is confirmed. `until` is the server's time of the request, ISO 8601; the page labels the periods by their end date in the browser's time zone and the last one Today.
+- There is no live-session figure yet: the page shows a placeholder until games exist (D-041).
+- **Errors:** as in C-007.
+- **Evidence:** plan and mock (DS-027) approved in the chat, 2026-12-23
 
 ## Consumed
 

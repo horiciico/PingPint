@@ -35,6 +35,7 @@
 - D-038 · A quiz with a forbidden word is saved, flagged for review and named to the host
 - D-039 · An admin approves or rejects a flagged quiz; a rejection is final until the host asks again
 - D-040 · Adding a forbidden word scans the approved quizzes in the background
+- D-041 · An admin lands on a dashboard, and the menu gets an Admin section
 
 ### [Stack and tooling](decisions/stack-and-tooling.md)
 - D-012 · TypeScript on frontend and backend
