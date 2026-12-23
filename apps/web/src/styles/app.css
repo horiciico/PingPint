@@ -332,3 +332,7 @@ textarea.reason { min-height: 112px; padding: var(--sp-3); line-height: 1.4; res
 .bars .d { color: var(--fg-3); font-size: var(--fs-mini); }
 .bars li.today .d { color: var(--accent-text); font-weight: var(--fw-semibold); }
 @media (max-width: 640px) { .cards { grid-template-columns: minmax(0, 1fr); } .stat .num { font-size: 40px; } .bars { gap: var(--sp-2); } }
+
+/* DS-028: the count marker on Pending reviews in the admin menu (D-042) */
+.nav-link.has-mark { position: relative; padding-right: var(--sp-7); }
+.nav-mark { position: absolute; top: 2px; right: 6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-pill); background: var(--danger); color: var(--bg-0); font-size: var(--fs-micro); font-weight: var(--fw-semibold); line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--bg-1); }

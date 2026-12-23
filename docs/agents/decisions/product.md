@@ -112,8 +112,8 @@
 - **Status:** approved
 - **Date:** 2026-12-23
 - **Rule:** A quiz has three review states: `APPROVED`, `PENDING_REVIEW`, `REJECTED`. An admin decides only on a quiz in `PENDING_REVIEW`. Approve sets `APPROVED`, which holds until a later save matches a forbidden word again (D-038). Reject sets `REJECTED` with a required free-text reason of 1 to 255 characters, which the host sees on the quiz. The quiz is kept but cannot be hosted. A save of a `REJECTED` quiz keeps it `REJECTED` whatever the text says. The host may ask for another review of a `REJECTED` quiz at any time, with no change needed; that sets `PENDING_REVIEW` and puts the quiz back in the queue. The reason stays, and marks the quiz as rejected before: a later save, even one with no forbidden word, leaves it `PENDING_REVIEW`. Only an admin's approval, which clears the reason, unblocks it. Any admin may decide on any quiz, also their own. The queue is its own page, `/admin/review`, a new item under "Admin" in the side menu: oldest first, ten to a page, the found words computed when viewed, and the count of waiting quizzes shown on that page only. There is no email. The block on hosting applies once games exist.
-- **Why:** The user's answers in the chat, 2026-12-23: the reason is free text up to 255 characters; the rejection is final, and the quiz returns to the queue only when the host asks again, with no change required; the count belongs on the Pending reviews page, a page of its own in the nav under "Admin".
-- **Rejected:** an email on a decision; a count badge in the side menu; a rejection that lifts when the host edits; a reason chosen from a fixed list; a confirm dialog on Approve
+- **Why:** The user's answers in the chat, 2026-12-23: the reason is free text up to 255 characters; the rejection is final, and the quiz returns to the queue only when the host asks again, with no change required; the count belongs on the Pending reviews page, a page of its own in the nav under "Admin". The count badge in the side menu that was left out here is added by D-042.
+- **Rejected:** an email on a decision; a rejection that lifts when the host edits; a reason chosen from a fixed list; a confirm dialog on Approve
 - **Evidence:** user's answers and approval of the mocks and proposal in the chat, 2026-12-23
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-23
@@ -133,6 +133,17 @@
 - **Date:** 2026-12-23
 - **Rule:** `/admin` is the admin dashboard, the page an admin lands on after logging in (D-031). It shows three cards: the number of quizzes waiting for review (with a link to the queue), the live sessions, and the new users of the last 7 days (a total and a bar for each of 7 rolling 24-hour periods, the last one labelled Today, with a link to the user list). The live-sessions card is a placeholder, `0` with a Coming soon tag, until games exist: when hosting is built it shows the real count and the tag goes. The user list moves to `/admin/users`; `/admin/words` and `/admin/review` stay. For an admin the side menu keeps the Play and Host sections as they are and the group once called Platform is called Admin: Dashboard, Users, Forbidden words, Pending reviews, in that order. A host never sees it.
 - **Why:** The user's request in the chat, 2026-12-23: an Admin section in the menu with the user management tab, the word list and the dashboard; the dashboard is what an admin sees first, with pending reviews, live sessions and an overview of new users in the last 7 days. The user accepted the placeholder for now, asked that it be removed when hosting is implemented, accepted the bars if cheap, and asked that Play and Host stay in the menu.
-- **Rejected:** a count badge in the menu (D-039); a chart library for the bars; days cut at a fixed time zone (the 7 periods are rolling 24 hours, labelled in the browser's time zone)
+- **Rejected:** a chart library for the bars; days cut at a fixed time zone (the 7 periods are rolling 24 hours, labelled in the browser's time zone)
 - **Evidence:** user's request, answers and approval of the mock (DS-027) in the chat, 2026-12-23
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-23
+
+## D-042 · The Pending reviews entry in the admin menu carries a count marker
+- **Status:** approved
+- **Date:** 2026-12-23
+- **Rule:** In the admin's side menu the Pending reviews entry shows a small red circle in its top right corner with the number of quizzes waiting for a decision, `9+` from ten up, and nothing at 0. A screen reader hears the number after the entry name ("Pending reviews 3 waiting"); the circle itself is hidden from it. The number is `pendingReviews` of `GET /api/admin/stats` (C-019), no new route. It is fetched when an admin opens the app and again after an admin approves or rejects a quiz (including finding that another admin already decided); it is not refreshed on a timer, so a quiz flagged meanwhile shows on the next page load or the next decision. Only admins see it; a host's menu does not change.
+- **Why:** The user's request in the chat, 2026-12-23: a small red circle in the top right corner of the Pending reviews entry with the number, or 9+ above nine. The user approved the mock (DS-028) and the refresh rule, and so reversed the earlier choice against a menu badge (D-039, D-041).
+- **Rejected:** refreshing on a timer or a socket (a request a minute per open admin tab, or a connection, for a small convenience); a new route for the number (C-019 already has it); a badge on the Dashboard entry
+- **Evidence:** user's request, approval of the mock (DS-028) and of the proposal in the chat, 2026-12-23
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-23

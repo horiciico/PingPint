@@ -316,6 +316,8 @@
 - There is no live-session figure yet: the page shows a placeholder until games exist (D-041).
 - **Errors:** as in C-007.
 - **Evidence:** plan and mock (DS-027) approved in the chat, 2026-12-23
+- **Confirmed:** 2026-12-23
+
 
 ## Consumed
 

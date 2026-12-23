@@ -263,6 +263,7 @@ export const en = {
     dashboardLead: 'Where the platform stands right now',
     dashboardLoading: 'Loading the dashboard…',
     waitingQuizzes: (n: number): string => (n === 1 ? 'quiz waits for a decision' : 'quizzes wait for a decision'),
+    pendingWaiting: (n: number) => `${n} waiting`,
     nothingWaiting: 'Nothing is waiting.',
     openQueue: 'Open the queue',
     liveSessions: 'Live sessions',

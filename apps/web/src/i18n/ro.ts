@@ -298,6 +298,7 @@ export const ro: Messages = {
     dashboardLead: 'Cum stă platforma chiar acum',
     dashboardLoading: 'Se încarcă panoul…',
     waitingQuizzes: (n) => (n === 1 ? 'quiz așteaptă o decizie' : 'quiz-uri așteaptă o decizie'),
+    pendingWaiting: (n) => `${n} în așteptare`,
     nothingWaiting: 'Nu așteaptă nimic.',
     openQueue: 'Deschide coada',
     liveSessions: 'Sesiuni live',

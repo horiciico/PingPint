@@ -209,6 +209,14 @@ designs:
     source: apps/web/src/pages/AdminDashboard.tsx
     screens: screens/DS-027.dark.png, screens/DS-027.light.png, screens/DS-027.dark.small.png, screens/DS-027.ro.dark.png, screens/DS-027.menu.dark.png, screens/DS-027.nothing.dark.png
     notes: Approved 2026-12-23 (D-041). The page an admin lands on. Three cards - pending reviews (a count and a link to the queue), live sessions (a placeholder with Coming soon until games exist), and new users in the last 7 days (a count and one bar per day). The side menu keeps Play and Host as they are and adds an Admin section after them - Dashboard, Users, Forbidden words, Pending reviews. States - loading, error, nothing pending and no new users, phone, light and dark. Based on DS-023.
+  - id: DS-028
+    kind: component
+    name: Admin menu - pending reviews marker
+    status: implemented
+    mock: mocks/DS-028.admin-menu-pending-mark.html
+    source: apps/web/src/Layout.tsx
+    screens: screens/DS-028.3.dark.png, screens/DS-028.3.light.png, screens/DS-028.3.ro.png, screens/DS-028.9plus.dark.png
+    notes: Approved 2026-12-23 (D-042). A small red circle in the top right corner of the Pending reviews entry with the number of quizzes waiting, 9+ from ten up, nothing at zero. Admin only. Read when the app opens and after a decision. Based on DS-027.
   - id: DS-012
     kind: screen
     name: Quiz editor

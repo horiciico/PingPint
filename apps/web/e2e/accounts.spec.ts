@@ -315,6 +315,10 @@ test('an admin can log in with the username and open the admin page', async ({ p
   await rejected.getByRole('button', { name: 'Request another review' }).click()
   await expect(hostPage.getByText('Review requested.')).toBeVisible()
   await page.goto('/admin/review')
+  // The menu marks the entry with the number of quizzes that wait (D-042).
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /^Pending reviews/ }).locator('.nav-mark')).toBeVisible()
+  await page.keyboard.press('Escape')
   await page.getByRole('link', { name: 'Quiz night' }).click()
   await page.getByRole('button', { name: 'Approve' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Quiz approved.' })).toBeVisible()
