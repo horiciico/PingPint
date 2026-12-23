@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PingPint — Admin: dashboard</title>
-<!-- DS-027 — DRAFT mock, awaiting approval. Admin: the dashboard (D-041), the page an admin lands on. Three cards: pending reviews, live sessions (a placeholder until games exist) and new users in the last 7 days with a bar per day. The side menu has an Admin section: Dashboard, Users, Forbidden words, Pending reviews. Based on DS-023. Theme: ?theme=dark|light. States: ?state=loading|error|empty (nothing pending, no new users), ?nav=open shows the side menu -->
+<!-- DS-027 — DRAFT mock, awaiting approval. Admin: the dashboard (D-041), the page an admin lands on. Three cards: pending reviews, live sessions (a placeholder until games exist) and new users in the last 7 days with a bar per day. The side menu keeps the Play and Host sections as they are and adds an Admin section after them: Dashboard, Users, Forbidden words, Pending reviews. Based on DS-023. Theme: ?theme=dark|light. States: ?state=loading|error|empty (nothing pending, no new users), ?nav=open shows the side menu -->
 <link rel="stylesheet" href="tokens.css">
 <style>
 .page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--sp-5); }
@@ -74,6 +74,7 @@ h2 { font-size: var(--fs-large); font-weight: var(--fw-semibold); letter-spacing
 .bars .col.zero { background: var(--line-2); }
 .bars .d { color: var(--fg-3); font-size: var(--fs-mini); }
 .bars li.today .d { color: var(--accent-text); font-weight: var(--fw-semibold); }
+.nav-user { padding: var(--sp-1) var(--sp-3); display: grid; gap: 2px; } .nav-user span { color: var(--fg-3); font-size: var(--fs-mini); }
 .stat .empty-note { display: none; }
 .is-empty .num { color: var(--fg-3); }
 .is-empty .bars { display: none; }
@@ -104,13 +105,21 @@ h2 { font-size: var(--fs-large); font-weight: var(--fw-semibold); letter-spacing
     <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg></span>PingPint</a>
     <button class="btn btn-ghost btn-icon" data-nav-close aria-label="Close menu"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
   </div>
+  <div class="nav-label">Play</div>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg>Player game</a>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12v8H2zM6 13.5h4"/></svg>Projection screen</a>
   <div class="nav-label">Host</div>
-  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1.5"/><path d="M6 13.5h4"/></svg>Host dashboard</a>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12v8H2zM6 13.5h4"/></svg>Host dashboard</a>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg>Host game control</a>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg>Event results</a>
   <div class="nav-label">Admin</div>
   <a class="nav-link" href="#" aria-current="page"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z"/></svg>Dashboard</a>
   <a class="nav-link" href="DS-013.admin-users.html"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM3 13.5c.5-2.6 2.5-4 5-4s4.5 1.4 5 4"/></svg>Users</a>
   <a class="nav-link" href="DS-020.admin-words.html"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5V3h5.5l5.5 5.5L8 14zM5.5 5.5h.01"/></svg>Forbidden words</a>
   <a class="nav-link" href="DS-023.admin-review-queue.html"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg>Pending reviews</a>
+  <div class="nav-label">Account</div>
+  <div class="nav-user"><b>Admin</b><span>admin@example.com</span></div>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h3M9 5l3 3-3 3M12 8H6"/></svg>Log out</a>
   <div class="nav-foot"><button class="nav-link" data-theme-toggle style="background:none;border:0;font:inherit;cursor:pointer;text-align:left"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg>Switch theme</button></div>
 </nav>
 <main class="page">

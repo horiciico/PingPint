@@ -208,7 +208,7 @@ designs:
     mock: mocks/DS-027.admin-dashboard.html
     source: apps/web/src/pages/AdminDashboard.tsx
     screens: ''
-    notes: Mock awaiting approval (D-041). The page an admin lands on. Three cards - pending reviews (a count and a link to the queue), live sessions (a placeholder with Coming soon until games exist), and new users in the last 7 days (a count and one bar per day). The side menu gets an Admin section - Dashboard, Users, Forbidden words, Pending reviews. States - loading, error, nothing pending and no new users, phone, light and dark. Based on DS-023.
+    notes: Mock awaiting approval (D-041). The page an admin lands on. Three cards - pending reviews (a count and a link to the queue), live sessions (a placeholder with Coming soon until games exist), and new users in the last 7 days (a count and one bar per day). The side menu keeps Play and Host as they are and adds an Admin section after them - Dashboard, Users, Forbidden words, Pending reviews. States - loading, error, nothing pending and no new users, phone, light and dark. Based on DS-023.
   - id: DS-012
     kind: screen
     name: Quiz editor
