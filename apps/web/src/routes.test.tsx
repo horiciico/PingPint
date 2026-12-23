@@ -31,7 +31,7 @@ describe('pages', () => {
   it('the navigation links to every page an admin can use', async () => {
     renderAt('/')
     const nav = await screen.findByRole('navigation')
-    await within(nav).findByRole('link', { name: 'Admin' })
+    await within(nav).findByRole('link', { name: 'Dashboard' })
     for (const { to, key } of navLinks.filter((l) => !forVisitors.includes(l.to))) {
       const title = en.pages[key]
       expect(within(nav).getByRole('link', { name: title }).getAttribute('href')).toBe(to)
@@ -62,7 +62,7 @@ describe('pages', () => {
 describe('landing page', () => {
   it('is for visitors: an admin is sent to the admin page', async () => {
     const router = renderAt('/')
-    await screen.findByRole('heading', { level: 1, name: 'Admin' })
+    await screen.findByRole('heading', { level: 1, name: 'Dashboard' })
     expect(router.state.location.pathname).toBe('/admin')
   })
 

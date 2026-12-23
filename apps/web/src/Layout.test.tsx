@@ -63,7 +63,7 @@ describe('left navigation drawer', () => {
   it('choosing a page closes it', async () => {
     const router = await renderSignedIn('/')
     fireEvent.click(menuButton())
-    fireEvent.click(await within(screen.getByRole('navigation')).findByRole('link', { name: 'Admin' }))
+    fireEvent.click(await within(screen.getByRole('navigation')).findByRole('link', { name: 'Dashboard' }))
     expect(router.state.location.pathname).toBe('/admin')
     expect(menuButton().getAttribute('aria-expanded')).toBe('false')
   })

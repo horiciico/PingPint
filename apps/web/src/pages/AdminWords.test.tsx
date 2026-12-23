@@ -57,7 +57,7 @@ describe('admin: forbidden words (DS-020)', () => {
     fakeApi(admin, { [LOAD]: reply(200, { words: LIST }), 'GET /api/admin/users?page=1': reply(200, { users: [], page: 1, pages: 1, total: 0 }) })
     const router = renderWords()
     fireEvent.click(await main().findByRole('link', { name: 'Users' }))
-    await waitFor(() => expect(router.state.location.pathname).toBe('/admin'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/users'))
   })
 
   it('says what went wrong when the list cannot be loaded, and tries again', async () => {

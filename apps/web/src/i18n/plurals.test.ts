@@ -60,6 +60,13 @@ describe('counts in the two languages', () => {
     ])
   })
 
+  it('words the dashboard numbers in the singular and the plural', () => {
+    expect([1, 3].map(en.admin.waitingQuizzes)).toEqual(['quiz waits for a decision', 'quizzes wait for a decision'])
+    expect([1, 3].map(ro.admin.waitingQuizzes)).toEqual(['quiz așteaptă o decizie', 'quiz-uri așteaptă o decizie'])
+    expect([1, 3].map(en.admin.newUsersWeek)).toEqual(['new user in the last 7 days', 'new users in the last 7 days'])
+    expect([1, 3].map(ro.admin.newUsersWeek)).toEqual(['utilizator nou în ultimele 7 zile', 'utilizatori noi în ultimele 7 zile'])
+  })
+
   it('counts empty answers', () => {
     expect([en.editor.answersEmpty(1), en.editor.answersEmpty(3)]).toEqual(['One answer is empty.', '3 answers are empty.'])
     expect([ro.editor.answersEmpty(1), ro.editor.answersEmpty(3)]).toEqual(['Un răspuns este gol.', '3 răspunsuri sunt goale.'])

@@ -25,7 +25,7 @@ export function AdminUserQuizzes() {
 
   return (
     <>
-      <Link className="back" to="/admin">
+      <Link className="back" to="/admin/users">
         <Icon name="back" />
         {t.admin.backToUsers}
       </Link>

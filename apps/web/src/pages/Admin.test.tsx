@@ -28,7 +28,7 @@ const last = page([person(21)], 3)
 const route = (n: number) => `GET /api/admin/users?page=${n}`
 
 function renderAdmin() {
-  const router = createMemoryRouter(routes, { initialEntries: ['/admin'] })
+  const router = createMemoryRouter(routes, { initialEntries: ['/admin/users'] })
   render(<RouterProvider router={router} />)
   return router
 }
@@ -56,7 +56,7 @@ describe('admin: users (DS-013)', () => {
       return api(path, init)
     })
     renderAdmin()
-    expect(await screen.findByRole('heading', { level: 1, name: 'Admin' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Users' })).toBeTruthy()
     expect((await main().findByRole('status')).textContent).toBe('Loading the users…')
     release()
     await main().findByRole('table')

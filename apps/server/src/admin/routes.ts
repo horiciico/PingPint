@@ -1,4 +1,4 @@
-import { ADMIN_PAGE_SIZE, findForbidden, quizTexts, type AdminQuizView, type AdminQuizzesPage, type AdminUser, type AdminUsersPage, type ReviewQueuePage } from '@pingpint/shared'
+import { ADMIN_PAGE_SIZE, findForbidden, quizTexts, type AdminQuizView, type AdminQuizzesPage, type AdminStats, type AdminUser, type AdminUsersPage, type ReviewQueuePage } from '@pingpint/shared'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { problem } from '../auth/errors.js'
@@ -70,6 +70,21 @@ export async function adminRoutes(app: FastifyInstance, { adminEmail, mailer, ap
       select: ROW,
     })
     return { users: rows.map(toRow), page, pages, total }
+  })
+
+  // The dashboard (D-041): quizzes waiting, and the accounts created in each of the last 7 periods of 24 hours.
+  app.get('/stats', async (): Promise<AdminStats> => {
+    const db = getDb()
+    const until = Date.now()
+    const day = 24 * 60 * 60 * 1000
+    const [pendingReviews, created] = await Promise.all([
+      db.quiz.count({ where: { review: 'PENDING_REVIEW' } }),
+      db.user.findMany({ where: { createdAt: { gt: new Date(until - 7 * day), lte: new Date(until) } }, select: { createdAt: true } }),
+    ])
+    const perDay = Array.from({ length: 7 }, () => 0)
+    // Period 6 is the last 24 hours, period 0 the oldest.
+    for (const { createdAt } of created) perDay[6 - Math.floor((until - createdAt.getTime()) / day)]++
+    return { pendingReviews, newUsers: { total: created.length, perDay, until: new Date(until).toISOString() } }
   })
 
   /** The forbidden words, for finding them in a quiz (D-037). */

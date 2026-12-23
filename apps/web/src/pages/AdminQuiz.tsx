@@ -100,7 +100,7 @@ export function AdminQuiz() {
 
   return (
     <>
-      <Link className="back" to={data ? `/admin/users/${data.owner.id}` : '/admin'}>
+      <Link className="back" to={data ? `/admin/users/${data.owner.id}` : '/admin/users'}>
         <Icon name="back" />
         {data ? data.owner.name : t.admin.backToUsers}
       </Link>

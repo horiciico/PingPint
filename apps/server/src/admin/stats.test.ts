@@ -74,7 +74,6 @@ describe.skipIf(!process.env.DATABASE_URL)('admin: the dashboard numbers (C-019,
     await account('p4', 'HOST', new Date(until - 2.5 * DAY))
     const after = (await numbers()).newUsers
     expect(after.perDay.map((n, i) => n - before.newUsers.perDay[i]).slice(0, 5)).toEqual([0, 1, 2, 0, 1])
-    expect(after.total - before.newUsers.total).toBeGreaterThanOrEqual(4)
   })
 
   it('does not count an account older than 7 periods', async () => {

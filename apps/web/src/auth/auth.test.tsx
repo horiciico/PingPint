@@ -65,7 +65,7 @@ describe('protected routes', () => {
   it('lets an admin into the admin page', async () => {
     fakeApi(admin)
     renderAt('/admin')
-    await heading('Admin')
+    await heading('Dashboard')
   })
 })
 
@@ -134,7 +134,7 @@ describe('log in', () => {
   })
 
   it.each([
-    ['an admin', admin, '/admin', 'Admin'],
+    ['an admin', admin, '/admin', 'Dashboard'],
     ['a host', host, '/host', 'Host dashboard'],
   ])('takes %s to their own page', async (_who, user, path, title) => {
     fakeApi(null, { 'POST /api/auth/login': reply(200, { user }) })

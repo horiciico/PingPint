@@ -47,7 +47,7 @@ describe("admin: a user's quizzes (DS-014)", () => {
     expect(main().getByText('ana@example.com')).toBeTruthy()
     expect(main().getByRole('heading', { level: 2, name: 'Quizzes' })).toBeTruthy()
     expect(main().getByText('14 quizzes')).toBeTruthy()
-    expect(main().getByRole('link', { name: 'Users' }).getAttribute('href')).toBe('/admin')
+    expect(main().getByRole('link', { name: 'Users' }).getAttribute('href')).toBe('/admin/users')
   })
 
   it('lists each quiz with its questions and when it changed, each title opening the quiz, with nothing to edit', async () => {
@@ -116,7 +116,7 @@ describe("admin: a user's quizzes (DS-014)", () => {
     fakeApi(admin, { [route(1)]: reply(200, page([quiz(1)], 1, 2, 20)) })
     open()
     expect(await main().findByText('20 de quiz-uri')).toBeTruthy()
-    expect(main().getByRole('link', { name: 'Utilizatori' }).getAttribute('href')).toBe('/admin')
+    expect(main().getByRole('link', { name: 'Utilizatori' }).getAttribute('href')).toBe('/admin/users')
     expect(main().getByText('12 întrebări')).toBeTruthy()
     expect(main().getByText('Actualizat 18 dec. 2026')).toBeTruthy()
     expect(main().getByText('Pagina 1 din 2')).toBeTruthy()
