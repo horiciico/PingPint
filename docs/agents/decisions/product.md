@@ -117,3 +117,13 @@
 - **Evidence:** user's answers and approval of the mocks and proposal in the chat, 2026-12-23
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-23
+
+## D-040 · Adding a forbidden word scans the approved quizzes in the background
+- **Status:** approved
+- **Date:** 2026-12-23
+- **Rule:** When an admin adds a word to the list (D-037), the server answers at once and then checks every quiz in `APPROVED` against that one new word, in the background, in batches of 50 with a pause between batches so requests keep being served. A quiz that holds the word becomes `PENDING_REVIEW` and appears in the review queue (D-039); its `updatedAt` is not changed. Quizzes already `PENDING_REVIEW` or `REJECTED` are left alone. A quiz that changed since it was read is skipped, because every save already checks the whole quiz (D-038). One scan runs at a time: words added meanwhile wait and are checked together in one more pass. Nothing is stored about the check and nobody is emailed: a scan cut off by a restart is lost, and the host sees only the Under review badge, and learns the words by pressing Save (D-038). Removing a word scans nothing.
+- **Why:** The user's answers in the chat, 2026-12-23: scan all approved quizzes as soon as a word is added; losing a scan on restart is fine, since keeping state costs more than starting again. At about 5,600 approved quizzes the scan reads a few tens of MB and ends in seconds; the match against one word costs microseconds per quiz.
+- **Rejected:** a jobs table or worker that survives restarts; matching in SQL (it would duplicate the matching rules of D-037); rechecking against the whole list (it would send quizzes an admin already approved back to the queue for words already seen); storing the found words to show them on reopening
+- **Evidence:** user's agreement to the plan and the numbers in the chat, 2026-12-23
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-23
