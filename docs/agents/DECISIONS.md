@@ -33,6 +33,7 @@
 - D-036 · A banned user can log in and see why, and nothing else
 - D-037 · One forbidden-word list, single words, stored without capitals or diacritics
 - D-038 · A quiz with a forbidden word is saved, flagged for review and named to the host
+- D-039 · An admin approves or rejects a flagged quiz; a rejection is final until the host asks again
 
 ### [Stack and tooling](decisions/stack-and-tooling.md)
 - D-012 · TypeScript on frontend and backend

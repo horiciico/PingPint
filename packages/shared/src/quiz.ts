@@ -1,4 +1,4 @@
-/** What a quiz may hold at most (C-016). Nothing has a minimum: an unfinished quiz can be saved (D-030). */
+/** What a quiz may hold at most (C-018). Nothing has a minimum: an unfinished quiz can be saved (D-030). */
 export const QUIZ_LIMITS = {
   title: 100,
   description: 500,
@@ -30,8 +30,8 @@ export interface Question {
   options: AnswerOption[]
 }
 
-/** Whether a quiz may be hosted (D-038): a forbidden word holds it for an admin's review. */
-export const QUIZ_REVIEWS = ['APPROVED', 'PENDING_REVIEW'] as const
+/** Whether a quiz may be hosted (D-038, D-039): a forbidden word holds it for an admin's review, who approves or rejects it. */
+export const QUIZ_REVIEWS = ['APPROVED', 'PENDING_REVIEW', 'REJECTED'] as const
 export type QuizReview = (typeof QUIZ_REVIEWS)[number]
 
 /** A quiz as the API answers it. Times are ISO 8601 text. */
@@ -40,6 +40,8 @@ export interface QuizInfo {
   title: string
   description: string | null
   review: QuizReview
+  /** The admin's reason while the quiz is REJECTED, otherwise null. */
+  reviewReason: string | null
   createdAt: string
   updatedAt: string
 }
@@ -53,7 +55,7 @@ export interface QuizSummary extends QuizInfo {
   _count: { questions: number }
 }
 
-/** What saving a quiz answers (C-016): the quiz, and the forbidden words found in it on this save (D-038). */
+/** What saving a quiz answers (C-018): the quiz, and the forbidden words found in it on this save (D-038). */
 export interface SavedQuiz {
   quiz: Quiz
   flaggedWords: string[]

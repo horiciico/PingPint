@@ -1,4 +1,4 @@
-import { ADMIN_PAGE_SIZE, type AdminQuizView, type AdminQuizzesPage, type AdminUser, type AdminUsersPage } from '@pingpint/shared'
+import { ADMIN_PAGE_SIZE, findForbidden, quizTexts, type AdminQuizView, type AdminQuizzesPage, type AdminUser, type AdminUsersPage, type ReviewQueuePage } from '@pingpint/shared'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { problem } from '../auth/errors.js'
@@ -8,7 +8,7 @@ import { accountDeletedMail, quizDeletedMail, type Mailer } from '../auth/mail.j
 import { getDb } from '../db.js'
 import { parse } from '../parse.js'
 import { FULL, INFO } from '../quizzes/select.js'
-import { banSchema, reasonSchema, roleSchema, usersQuerySchema, wordSchema } from './schemas.js'
+import { banSchema, decisionSchema, reasonSchema, roleSchema, usersQuerySchema, wordSchema } from './schemas.js'
 
 export interface AdminOptions {
   /** The admin from the environment, lowercase (D-031): its role cannot be changed. */
@@ -67,6 +67,9 @@ export async function adminRoutes(app: FastifyInstance, { adminEmail, mailer, ap
     return { users: rows.map(toRow), page, pages, total }
   })
 
+  /** The forbidden words, for finding them in a quiz (D-037). */
+  const listedWords = async () => new Set((await getDb().forbiddenWord.findMany({ select: { word: true } })).map(({ word }) => word))
+
   /** An id from the address, or nothing when it is not one: unknown and malformed are answered alike. */
   const idOf = (request: { params: unknown }) => {
     const id = z.guid().safeParse((request.params as { id: string }).id)
@@ -99,10 +102,62 @@ export async function adminRoutes(app: FastifyInstance, { adminEmail, mailer, ap
     const found = id ? await getDb().quiz.findUnique({ where: { id }, select: { ...FULL, owner: { select: { id: true, name: true } } } }) : null
     if (!found) return reply.code(404).send(problem('quiz_not_found'))
     const { owner, createdAt, updatedAt, ...quiz } = found
-    return { quiz: { ...quiz, createdAt: createdAt.toISOString(), updatedAt: updatedAt.toISOString() }, owner }
+    const words = findForbidden(quizTexts(quiz), await listedWords())
+    return { quiz: { ...quiz, createdAt: createdAt.toISOString(), updatedAt: updatedAt.toISOString() }, owner, words }
   })
 
-  // The only change an admin makes to a quiz: deleting it for good, with a reason (D-034).
+  // The quizzes that wait for a decision (D-039), the oldest first. The words are found now, not stored.
+  app.get('/review', async (request, reply): Promise<ReviewQueuePage | typeof reply> => {
+    const input = parse(usersQuerySchema, request.query, reply)
+    if (!input) return reply
+    const db = getDb()
+    const where = { review: 'PENDING_REVIEW' } as const
+    const total = await db.quiz.count({ where })
+    const pages = Math.max(1, Math.ceil(total / ADMIN_PAGE_SIZE))
+    const page = Math.min(input.page ?? 1, pages)
+    const [rows, words] = await Promise.all([
+      db.quiz.findMany({
+        where,
+        orderBy: [{ updatedAt: 'asc' }, { id: 'asc' }],
+        skip: (page - 1) * ADMIN_PAGE_SIZE,
+        take: ADMIN_PAGE_SIZE,
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          updatedAt: true,
+          owner: { select: { id: true, name: true } },
+          questions: { select: { text: true, options: { select: { text: true } } } },
+        },
+      }),
+      listedWords(),
+    ])
+    const quizzes = rows.map(({ questions, updatedAt, ...quiz }) => ({
+      ...quiz,
+      updatedAt: updatedAt.toISOString(),
+      questionCount: questions.length,
+      words: findForbidden(quizTexts({ ...quiz, questions }), words),
+    }))
+    return { quizzes, page, pages, total }
+  })
+
+  // Approve or reject a flagged quiz (D-039). Only one that waits: two admins at once cannot both decide.
+  app.put('/quizzes/:id/review', async (request, reply) => {
+    const id = idOf(request)
+    const db = getDb()
+    if (!id || !(await db.quiz.findUnique({ where: { id }, select: { id: true } }))) return reply.code(404).send(problem('quiz_not_found'))
+    const input = parse(decisionSchema, request.body, reply)
+    if (!input) return reply
+    const { count } = await db.quiz.updateMany({
+      where: { id, review: 'PENDING_REVIEW' },
+      data: input.decision === 'APPROVED' ? { review: 'APPROVED', reviewReason: null } : { review: 'REJECTED', reviewReason: input.reason },
+    })
+    if (count === 0) return reply.code(409).send(problem('quiz_not_pending'))
+    const { createdAt, updatedAt, ...quiz } = await db.quiz.findUniqueOrThrow({ where: { id }, select: FULL })
+    return { quiz: { ...quiz, createdAt: createdAt.toISOString(), updatedAt: updatedAt.toISOString() } }
+  })
+
+  // The only change an admin makes to a quiz besides deciding on it: deleting it for good, with a reason (D-034).
   app.delete('/quizzes/:id', async (request, reply) => {
     const id = idOf(request)
     const db = getDb()

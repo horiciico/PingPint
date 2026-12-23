@@ -1,5 +1,5 @@
 /**
- * What went wrong, as the API says it (C-005, C-016). The web app translates the code;
+ * What went wrong, as the API says it (C-005, C-018). The web app translates the code;
  * the English `message` beside it is for logs and other API users.
  */
 export type ErrorCode =
@@ -48,6 +48,9 @@ export type ErrorCode =
   | 'cannot_delete_self'
   | 'cannot_delete_env_admin'
   | 'reason_invalid'
+  | 'decision_invalid'
+  | 'quiz_not_pending'
+  | 'quiz_not_rejected'
   | 'title_too_long'
   | 'description_too_long'
   | 'question_text_too_long'

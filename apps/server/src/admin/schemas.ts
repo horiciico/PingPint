@@ -34,3 +34,17 @@ export const wordSchema = z.object({
     .transform(normalizeWord)
     .refine(isValidWord, 'word_invalid'),
 })
+
+/** An admin's decision on a quiz in review (D-039): rejecting needs a reason, approving ignores one. */
+export const decisionSchema = z
+  .object({ decision: z.enum(['APPROVED', 'REJECTED'], 'decision_invalid'), reason: z.unknown().optional() })
+  .superRefine((input, ctx) => {
+    if (input.decision === 'REJECTED' && !reasonSchema.shape.reason.safeParse(input.reason).success) {
+      ctx.addIssue({ code: 'custom', path: ['reason'], message: 'reason_invalid' })
+    }
+  })
+  .transform((input) =>
+    input.decision === 'APPROVED'
+      ? { decision: 'APPROVED' as const }
+      : { decision: 'REJECTED' as const, reason: reasonSchema.shape.reason.parse(input.reason) },
+  )

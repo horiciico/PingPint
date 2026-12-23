@@ -21,7 +21,7 @@ export interface Draft {
   questions: DraftQuestion[]
 }
 
-/** What the server takes in a save (C-016). */
+/** What the server takes in a save (C-018). */
 export interface QuizBody {
   title: string
   description: string

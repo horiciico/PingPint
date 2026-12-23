@@ -7,6 +7,7 @@ import { CheckEmail } from './pages/CheckEmail'
 import { ForgotPassword } from './pages/ForgotPassword'
 import { Admin } from './pages/Admin'
 import { AdminQuiz } from './pages/AdminQuiz'
+import { AdminReview } from './pages/AdminReview'
 import { AdminWords } from './pages/AdminWords'
 import { AdminUserQuizzes } from './pages/AdminUserQuizzes'
 import { Dashboard } from './pages/Dashboard'
@@ -64,6 +65,7 @@ export const routes: RouteObject[] = [
           { path: '/admin/users/:id', element: <AdminUserQuizzes /> },
           { path: '/admin/quizzes/:id', element: <AdminQuiz /> },
           { path: '/admin/words', element: <AdminWords /> },
+          { path: '/admin/review', element: <AdminReview /> },
           { path: '/admin/*', element: <NotFound /> },
         ],
       },

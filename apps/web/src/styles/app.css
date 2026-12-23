@@ -291,3 +291,25 @@ textarea.reason { min-height: 112px; padding: var(--sp-3); line-height: 1.4; res
 @media (max-width: 640px) { .add-word .btn { width: 100%; margin-top: 0; } }
 .words-head { display: flex; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; padding-bottom: var(--sp-2); }
 .add-word ~ .empty-state { margin-top: var(--sp-6); }
+
+/* DS-023 to DS-026: the review queue, the decision and a rejected quiz (D-039) */
+.review-head { display: grid; gap: var(--sp-2); padding-top: var(--sp-7); padding-bottom: var(--sp-2); }
+.review-head .note-muted { font-variant-numeric: tabular-nums; }
+.quiz-row .by { color: var(--fg-3); }
+.quiz-row .chips { margin-top: var(--sp-2); }
+.badge-danger { background: transparent; color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+.badge-ok { background: transparent; color: var(--success); box-shadow: inset 0 0 0 1px var(--success); }
+.panel-review { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-4); align-items: center; padding: var(--sp-4) var(--sp-5); margin-bottom: var(--sp-5); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-tint); }
+.panel-review h2 { font-size: var(--fs-body); }
+.panel-review p { color: var(--fg-2); margin: var(--sp-1) 0 var(--sp-2); }
+.review-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.decided { align-items: center; margin-bottom: var(--sp-5); }
+.decided p { margin: 0; }
+.why-rejected { color: var(--fg-2); overflow-wrap: anywhere; margin-bottom: var(--sp-4); }
+.why-rejected b { color: var(--fg-1); }
+.review-rejected { box-shadow: inset 0 0 0 1px var(--danger); background: transparent; }
+.review-rejected .mark { color: var(--danger); }
+.review-rejected blockquote { margin: var(--sp-1) 0; padding: var(--sp-2) var(--sp-4); border-left: 3px solid var(--danger); color: var(--fg-1); overflow-wrap: anywhere; }
+.review .ask { margin-top: var(--sp-2); display: flex; gap: var(--sp-3); align-items: center; flex-wrap: wrap; }
+.review .ask .err { color: var(--danger); font-size: var(--fs-small); }
+@media (max-width: 640px) { .panel-review { grid-template-columns: 1fr; } }

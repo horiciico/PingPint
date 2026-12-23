@@ -169,6 +169,38 @@ designs:
     source: apps/web/src/pages/Dashboard.tsx
     screens: screens/DS-022.dark.png, screens/DS-022.light.png, screens/DS-022.dark.small.png, screens/DS-022.ro.dark.png
     notes: Approved 2026-12-22 (D-038). An Under review badge next to the title of a quiz card while the quiz waits for an admin; the card stays editable. Based on DS-011.
+  - id: DS-023
+    kind: screen
+    name: Admin - pending reviews
+    status: implemented
+    mock: mocks/DS-023.admin-review-queue.html
+    source: apps/web/src/pages/AdminReview.tsx
+    screens: screens/DS-023.dark.png, screens/DS-023.light.png, screens/DS-023.dark.small.png, screens/DS-023.ro.dark.png, screens/DS-023.menu.dark.png
+    notes: Approved 2026-12-23 (D-039). A page of its own, reached from the side menu under Admin. Quizzes with a forbidden word wait here, the oldest first, ten to a page, each with its owner and the words found; the count of waiting quizzes is under the title. States - loading, error, empty (Nothing is waiting), long titles and many words, phone, light and dark.
+  - id: DS-024
+    kind: screen
+    name: Admin - decide on a quiz
+    status: implemented
+    mock: mocks/DS-024.admin-review-decision.html
+    source: apps/web/src/pages/AdminQuiz.tsx
+    screens: screens/DS-024.dark.png, screens/DS-024.light.png, screens/DS-024.dark.small.png, screens/DS-024.ro.dark.png, screens/DS-024.reject.dark.png, screens/DS-024.reject-typed.dark.png, screens/DS-024.rejected.dark.png, screens/DS-024.approved.dark.png
+    notes: Approved 2026-12-23 (D-039). A quiz that waits for review shows its status, the forbidden words, and Approve (one click) and Reject (a dialog with a required reason of up to 255 characters, shown to the host). After a decision - Quiz approved or Quiz rejected with the reason; if another admin decided first, a notice. Based on DS-016.
+  - id: DS-025
+    kind: screen
+    name: Quiz editor - rejected quiz
+    status: implemented
+    mock: mocks/DS-025.quiz-rejected.html
+    source: apps/web/src/pages/QuizEditor.tsx
+    screens: screens/DS-025.dark.png, screens/DS-025.light.png, screens/DS-025.dark.small.png, screens/DS-025.ro.dark.png, screens/DS-025.requested.dark.png
+    notes: Approved 2026-12-23 (D-039). A rejected quiz shows the admin's reason and a Request another review button, available at any time; editing does not lift the rejection. States - rejected, requesting, requested, request failed. Based on DS-021.
+  - id: DS-026
+    kind: screen
+    name: Host dashboard - rejected badge
+    status: implemented
+    mock: mocks/DS-026.quiz-rejected-badge.html
+    source: apps/web/src/pages/Dashboard.tsx
+    screens: screens/DS-026.dark.png, screens/DS-026.light.png, screens/DS-026.dark.small.png, screens/DS-026.ro.dark.png
+    notes: Approved 2026-12-23 (D-039). A Rejected badge, with a red outline, next to the title of a rejected quiz, beside the Under review badge of DS-022. The card stays editable. Based on DS-022.
   - id: DS-012
     kind: screen
     name: Quiz editor
