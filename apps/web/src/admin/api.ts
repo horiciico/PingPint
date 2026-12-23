@@ -1,12 +1,16 @@
-import type { AdminQuizView, ForbiddenWord, AdminQuizzesPage, AdminUser, AdminUsersPage, Role } from '@pingpint/shared'
+import type { AdminQuizView, ForbiddenWord, AdminQuizzesPage, AdminUser, AdminUsersPage, Quiz, ReviewQueuePage, Role } from '@pingpint/shared'
 import { json, request } from '../api'
 
-/** The admin API (C-015). Every call throws an ApiError when it fails. */
+/** The admin API (C-017). Every call throws an ApiError when it fails. */
 export const adminApi = {
   users: async (page: number) => json<AdminUsersPage>(await request(`/api/admin/users?page=${page}`, 'GET')),
   userQuizzes: async (id: string, page: number) =>
     json<AdminQuizzesPage>(await request(`/api/admin/users/${id}/quizzes?page=${page}`, 'GET')),
   quiz: async (id: string) => json<AdminQuizView>(await request(`/api/admin/quizzes/${id}`, 'GET')),
+  review: async (page: number) => json<ReviewQueuePage>(await request(`/api/admin/review?page=${page}`, 'GET')),
+  /** Approve a quiz in review, or reject it with a reason (D-039). */
+  decide: async (id: string, decision: 'APPROVED' | 'REJECTED', reason?: string) =>
+    (await json<{ quiz: Quiz }>(await request(`/api/admin/quizzes/${id}/review`, 'PUT', { decision, reason }))).quiz,
   deleteQuiz: async (id: string, reason: string) => {
     await request(`/api/admin/quizzes/${id}`, 'DELETE', { reason })
   },

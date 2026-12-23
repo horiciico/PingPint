@@ -45,6 +45,21 @@ describe('counts in the two languages', () => {
     expect([1, 2, 500, 1000].map(ro.admin.points)).toEqual(['1 punct', '2 puncte', '500 de puncte', '1000 de puncte'])
   })
 
+  it('counts the quizzes that wait for a decision', () => {
+    expect([0, 1, 3, 20].map(en.admin.reviewCount)).toEqual([
+      '0 quizzes wait for a decision',
+      '1 quiz waits for a decision',
+      '3 quizzes wait for a decision',
+      '20 quizzes wait for a decision',
+    ])
+    expect([0, 1, 3, 20].map(ro.admin.reviewCount)).toEqual([
+      '0 quiz-uri așteaptă o decizie',
+      '1 quiz așteaptă o decizie',
+      '3 quiz-uri așteaptă o decizie',
+      '20 de quiz-uri așteaptă o decizie',
+    ])
+  })
+
   it('counts empty answers', () => {
     expect([en.editor.answersEmpty(1), en.editor.answersEmpty(3)]).toEqual(['One answer is empty.', '3 answers are empty.'])
     expect([ro.editor.answersEmpty(1), ro.editor.answersEmpty(3)]).toEqual(['Un răspuns este gol.', '3 răspunsuri sunt goale.'])

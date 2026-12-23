@@ -7,6 +7,7 @@ const quiz: Quiz = {
   title: 'Friday',
   description: null,
   review: 'APPROVED',
+  reviewReason: null,
   createdAt: '2026-12-14T10:00:00.000Z',
   updatedAt: '2026-12-14T10:00:00.000Z',
   questions: [

@@ -109,6 +109,7 @@ export function Dashboard() {
                     {quiz.title || t.dashboard.untitled}
                   </h2>
                   {quiz.review === 'PENDING_REVIEW' && <span className="badge badge-accent">{t.dashboard.underReview}</span>}
+                  {quiz.review === 'REJECTED' && <span className="badge badge-danger">{t.dashboard.rejected}</span>}
                 </div>
                 <p className="note-muted">
                   {`${t.dashboard.questions(quiz._count.questions)} · ${t.dashboard.updated(

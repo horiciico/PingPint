@@ -30,8 +30,8 @@ export interface Question {
   options: AnswerOption[]
 }
 
-/** Whether a quiz may be hosted (D-038): a forbidden word holds it for an admin's review. */
-export const QUIZ_REVIEWS = ['APPROVED', 'PENDING_REVIEW'] as const
+/** Whether a quiz may be hosted (D-038, D-039): a forbidden word holds it for an admin's review, who approves or rejects it. */
+export const QUIZ_REVIEWS = ['APPROVED', 'PENDING_REVIEW', 'REJECTED'] as const
 export type QuizReview = (typeof QUIZ_REVIEWS)[number]
 
 /** A quiz as the API answers it. Times are ISO 8601 text. */
@@ -40,6 +40,8 @@ export interface QuizInfo {
   title: string
   description: string | null
   review: QuizReview
+  /** The admin's reason while the quiz is REJECTED, otherwise null. */
+  reviewReason: string | null
   createdAt: string
   updatedAt: string
 }

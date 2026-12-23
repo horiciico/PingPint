@@ -67,7 +67,10 @@ export async function quizRoutes(app: FastifyInstance) {
     }))
     const quiz = await getDb().$transaction(async (tx) => {
       // First, so two saves of one quiz wait for each other instead of mixing their questions.
-      const { count } = await tx.quiz.updateMany({ where, data: { ...info, review } })
+      // A quiz an admin rejected stays blocked whatever the text, also after the host asked again (it keeps its reason): only an admin's approval lifts it (D-039).
+      const free = { OR: [{ review: 'APPROVED' as const }, { review: 'PENDING_REVIEW' as const, reviewReason: null }] }
+      const changed = await tx.quiz.updateMany({ where: { ...where, ...free }, data: { ...info, review } })
+      const { count } = changed.count ? changed : await tx.quiz.updateMany({ where, data: info })
       if (!count) return null
       await tx.question.deleteMany({ where: { quizId: where.id } })
       await tx.question.createMany({ data: rows.map((row) => row.question) })
@@ -79,6 +82,19 @@ export async function quizRoutes(app: FastifyInstance) {
       return tx.quiz.findUniqueOrThrow({ where: { id: where.id }, select: FULL })
     })
     return quiz ? { quiz, flaggedWords } : notFound(reply)
+  })
+
+  // The host asks again after a rejection, with no change needed (D-039). Only a rejected quiz can ask.
+  app.post('/:id/review-request', async (request, reply) => {
+    const where = owned(request)
+    if (!where) return notFound(reply)
+    const db = getDb()
+    const { count } = await db.quiz.updateMany({ where: { ...where, review: 'REJECTED' }, data: { review: 'PENDING_REVIEW' } })
+    const quiz = await db.quiz.findFirst({ where, select: FULL })
+    if (!quiz) return notFound(reply)
+    if (!count) return reply.code(409).send(problem('quiz_not_rejected'))
+    const { flaggedWords } = await reviewOf(quiz)
+    return { quiz, flaggedWords }
   })
 
   app.delete('/:id', async (request, reply) => {

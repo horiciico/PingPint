@@ -11,4 +11,5 @@ export const navLinks: { to: string; key: keyof Messages['pages']; group: keyof 
   { to: '/login', key: 'login', group: 'Account', icon: 'login' },
   { to: '/register', key: 'register', group: 'Account', icon: 'user' },
   { to: '/admin', key: 'admin', group: 'Platform', icon: 'shield' },
+  { to: '/admin/review', key: 'adminReview', group: 'Platform', icon: 'list' },
 ]

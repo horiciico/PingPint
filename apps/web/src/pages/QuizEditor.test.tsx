@@ -22,6 +22,7 @@ const quiz = (extra: Partial<Quiz> = {}): Quiz => ({
   title: 'Friday pub quiz',
   description: 'Geography',
   review: 'APPROVED',
+  reviewReason: null,
   createdAt: at,
   updatedAt: at,
   questions: [question(0, 'Which river flows through Cluj?'), question(1, 'Capital of Australia?', { timeLimitSec: 30, points: 2000 })],

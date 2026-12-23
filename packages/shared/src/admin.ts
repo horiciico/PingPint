@@ -55,4 +55,29 @@ export interface AdminQuizzesPage {
 export interface AdminQuizView {
   quiz: Quiz
   owner: { id: string; name: string }
+  /** The listed words found in the quiz now (not stored). */
+  words: string[]
+}
+
+/** One quiz waiting for an admin's decision (C-017). */
+export interface ReviewQueueItem {
+  id: string
+  title: string
+  description: string | null
+  updatedAt: string
+  questionCount: number
+  owner: { id: string; name: string }
+  /** The listed words found in the quiz now (not stored). */
+  words: string[]
+}
+
+/** One page of the review queue, the oldest first. Ten to a page, like the users (ADMIN_PAGE_SIZE). */
+export interface ReviewQueuePage {
+  quizzes: ReviewQueueItem[]
+  /** The page shown, from 1: the one asked for, or the last one when that is past the end. */
+  page: number
+  /** At least 1, also when nothing waits. */
+  pages: number
+  /** All quizzes that wait, on every page. */
+  total: number
 }

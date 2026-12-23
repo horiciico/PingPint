@@ -89,6 +89,10 @@ function Editing({ quiz }: { quiz: Quiz }) {
   const [warn, setWarn] = useState(false)
   /** The forbidden words the last save found (D-038): the quiz waits for an admin until they are gone. */
   const [flagged, setFlagged] = useState<string[]>([])
+  /** Where the quiz stands with the admins (D-039): the reason an admin gave is kept while it waits again. */
+  const [standing, setStanding] = useState({ review: quiz.review, reason: quiz.reviewReason })
+  const [asking, setAsking] = useState(false)
+  const [askFailure, setAskFailure] = useState<ErrorCode | null>(null)
 
   const dirty = JSON.stringify(toBody(draft)) !== held
   const unsaved = useUnsaved(dirty)
@@ -111,7 +115,9 @@ function Editing({ quiz }: { quiz: Quiz }) {
     try {
       const saved = await quizzes.save(quiz.id, body)
       const fresh = fromQuiz(saved.quiz)
-      setFlagged(saved.flaggedWords)
+      // A rejected quiz is not "needing review" again: the notice about the admin's reason says it already.
+      setFlagged(saved.quiz.review === 'PENDING_REVIEW' ? saved.flaggedWords : [])
+      setStanding({ review: saved.quiz.review, reason: saved.quiz.reviewReason })
       setHeld(JSON.stringify(toBody(fresh)))
       // What the server kept (trimmed texts) replaces the draft, unless more was typed meanwhile.
       setDraft((current) => (JSON.stringify(toBody(current)) === sent ? fresh : current))
@@ -120,6 +126,18 @@ function Editing({ quiz }: { quiz: Quiz }) {
       setFailure((error as ApiError).code)
       setStatus('idle')
     }
+  }
+
+  async function askAgain() {
+    setAsking(true)
+    setAskFailure(null)
+    try {
+      const { quiz: asked } = await quizzes.requestReview(quiz.id)
+      setStanding({ review: asked.review, reason: asked.reviewReason })
+    } catch (error) {
+      setAskFailure((error as ApiError).code)
+    }
+    setAsking(false)
   }
 
   const count = draft.questions.length
@@ -182,6 +200,41 @@ function Editing({ quiz }: { quiz: Quiz }) {
             !
           </span>
           <p>{t.errors[failure]}</p>
+        </div>
+      )}
+
+      {standing.review === 'REJECTED' && (
+        <div className="alert review review-rejected" role="status">
+          <span className="mark" aria-hidden="true">
+            !
+          </span>
+          <div className="alert-body">
+            <b>{e.rejectedTitle}</b>
+            <blockquote>{standing.reason}</blockquote>
+            <p className="why">{e.rejectedWhy}</p>
+            <div className="ask">
+              <button type="button" className="btn btn-secondary" onClick={askAgain} disabled={asking}>
+                {asking ? e.requesting : e.requestReview}
+              </button>
+              {askFailure && (
+                <span className="err" role="alert">
+                  {t.errors[askFailure]}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {standing.review === 'PENDING_REVIEW' && standing.reason !== null && (
+        <div className="alert alert-warn review" role="status">
+          <span className="mark" aria-hidden="true">
+            !
+          </span>
+          <div className="alert-body">
+            <b>{e.requestedTitle}</b>
+            <p className="why">{e.requestedText}</p>
+          </div>
         </div>
       )}
 

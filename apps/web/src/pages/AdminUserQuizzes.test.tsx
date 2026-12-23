@@ -11,6 +11,7 @@ const quiz = (n: number, extra: Partial<QuizSummary> = {}): QuizSummary => ({
   title: `Quiz ${n}`,
   description: `About quiz ${n}`,
   review: 'APPROVED',
+  reviewReason: null,
   createdAt: '2026-12-01T10:00:00.000Z',
   updatedAt: '2026-12-18T10:00:00.000Z',
   _count: { questions: 12 },

@@ -11,6 +11,7 @@ const summary = (id: string, title: string, count: number, updatedAt = '2026-12-
   title,
   description: null,
   review,
+  reviewReason: null,
   createdAt: updatedAt,
   updatedAt,
   _count: { questions: count },
@@ -64,6 +65,17 @@ describe('host dashboard (DS-011)', () => {
     await screen.findByRole('heading', { name: 'Casino night' })
     expect(within(card('Casino night')).getByText('Under review')).toBeTruthy()
     expect(within(card('Friday pub quiz')).queryByText('Under review')).toBeNull()
+    expect(within(card('Casino night')).getByRole('link', { name: 'Edit' })).toBeTruthy()
+  })
+
+  it('marks a rejected quiz with a Rejected badge, and keeps it editable (DS-026)', async () => {
+    const rejected = summary('q5', 'Casino night', 3, '2026-12-14T10:00:00.000Z', 'REJECTED')
+    fakeApi(host, { [LIST]: reply(200, { quizzes: [rejected, friday] }) })
+    renderDashboard()
+    await screen.findByRole('heading', { name: 'Casino night' })
+    expect(within(card('Casino night')).getByText('Rejected')).toBeTruthy()
+    expect(within(card('Casino night')).queryByText('Under review')).toBeNull()
+    expect(within(card('Friday pub quiz')).queryByText('Rejected')).toBeNull()
     expect(within(card('Casino night')).getByRole('link', { name: 'Edit' })).toBeTruthy()
   })
 
