@@ -27,7 +27,7 @@ describe.skipIf(!process.env.DATABASE_URL)('scanning the approved quizzes when a
 
   beforeEach(async () => {
     await clean()
-    ana = (await getDb().user.create({ data: { name: 'ana', email: `ana${DOMAIN}`, passwordHash: 'x', emailVerifiedAt: new Date() } })).id
+    ana = (await getDb().user.create({ data: { name: 'ana', email: `ana${DOMAIN}`, passwordHash: 'x', emailVerifiedAt: new Date(), createdAt: new Date('2020-01-01T00:00:00Z') } })).id
   })
   afterAll(clean)
 
@@ -45,7 +45,7 @@ describe.skipIf(!process.env.DATABASE_URL)('scanning the approved quizzes when a
     await getDb().question.create({ data: { quizId: byQuestion.id, position: 0, text: `Who sells ${WORD.toUpperCase()}?` } })
     const byAnswer = await quiz('Two')
     const q = await getDb().question.create({ data: { quizId: byAnswer.id, position: 0, text: 'Which?' } })
-    await getDb().answerOption.create({ data: { questionId: q.id, position: 0, text: 'QZKȚIGARĂ'.replace('ȚIGARĂ', 'tigara'), isCorrect: true } })
+    await getDb().answerOption.create({ data: { questionId: q.id, position: 0, text: 'Qzkțigară', isCorrect: true } })
     await scan([WORD])
     expect((await stateOf(byQuestion.id)).review).toBe('PENDING_REVIEW')
     expect((await stateOf(byAnswer.id)).review).toBe('PENDING_REVIEW')
@@ -104,6 +104,28 @@ describe.skipIf(!process.env.DATABASE_URL)('scanning the approved quizzes when a
     expect((await stateOf(racing.id)).review).toBe('APPROVED')
   })
 
+  it('goes on when a quiz is deleted while the scan runs', async () => {
+    const made = await Promise.all([1, 2, 3, 4].map((n) => quiz(`${WORD} ${n}`)))
+    const real = getDb()
+    let deleted = false
+    const db = {
+      quiz: {
+        findMany: async (args: never) => {
+          const rows = await real.quiz.findMany(args)
+          if (!deleted && rows.length) {
+            deleted = true
+            await real.quiz.deleteMany({ where: { id: rows[rows.length - 1].id } })
+          }
+          return rows
+        },
+        updateMany: (args: never) => real.quiz.updateMany(args),
+      },
+    } as never
+    await scan([WORD], 2, db)
+    const states = await Promise.all(made.map((m) => real.quiz.findUnique({ where: { id: m.id }, select: { review: true } })))
+    expect(states.filter((state) => state && state.review === 'PENDING_REVIEW').length).toBeGreaterThanOrEqual(3)
+  })
+
   it('runs one scan at a time, and checks the words added meanwhile together afterwards', async () => {
     const first = await quiz(`${WORD} night`)
     const second = await quiz(`${OTHER} night`)
@@ -148,7 +170,7 @@ describe.skipIf(!process.env.DATABASE_URL)('scanning the approved quizzes when a
 
   describe('from the admin API (C-017)', () => {
     async function admin(app: ReturnType<typeof buildApp>['app']) {
-      const user = await getDb().user.create({ data: { name: 'boss', role: 'ADMIN' as Role, email: `boss${DOMAIN}`, passwordHash: 'x', emailVerifiedAt: new Date() } })
+      const user = await getDb().user.create({ data: { name: 'boss', role: 'ADMIN' as Role, email: `boss${DOMAIN}`, passwordHash: 'x', emailVerifiedAt: new Date(), createdAt: new Date('2020-01-01T00:00:00Z') } })
       return app.jwt.sign({ userId: user.id, role: 'ADMIN' })
     }
 
