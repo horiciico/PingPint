@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PingPint — Admin menu: pending reviews marker</title>
+<!-- DS-028 — Mock approved 2026-12-23. Admin side menu: a small red marker on the Pending reviews entry with the number of quizzes waiting, 9+ above nine, nothing at zero (D-042, which reverses the badge that D-039 rejected). Based on DS-027. Theme: ?theme=dark|light. The page lists every state; ?nav=open opens the real menu. Count: ?count=0|3|9|10|120 (default 3). The page behind shows every state side by side. -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+.page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--sp-5); }
+.lang { display: inline-flex; padding: 2px; border-radius: var(--r-3); box-shadow: inset 0 0 0 1px var(--line-2); }
+.lang button { min-width: 36px; min-height: 36px; border: 0; border-radius: var(--r-2); background: transparent; color: var(--fg-2); font: var(--fw-medium) var(--fs-mini) / 1 var(--font-sans); }
+.lang button[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent-text); font-weight: var(--fw-semibold); }
+h1 { font-size: var(--fs-title1); font-weight: var(--fw-semibold); letter-spacing: var(--ls-display); line-height: 1.15; }
+h2 { font-size: var(--fs-large); font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--fg-3); font-size: var(--fs-small); }
+.card { background: var(--bg-2); border-radius: var(--r-4); box-shadow: var(--shadow-1); padding: var(--sp-4); }
+.btn-danger { background: var(--danger); color: var(--bg-0); }
+@media (max-width: 640px) {
+  .topbar { gap: var(--sp-2); }
+  .topbar .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .topbar-end { gap: var(--sp-1); }
+  .topbar-end .btn:not(.btn-icon) { display: none; }
+  .page { padding: 0 var(--sp-4); }
+}
+
+.back { display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--fg-2); font-size: var(--fs-small); text-decoration: none; padding: var(--sp-6) 0 0; }
+.back:hover { color: var(--fg-1); }
+.head { padding: var(--sp-4) 0 var(--sp-5); display: grid; gap: var(--sp-2); }
+.head h1, .head .muted { overflow-wrap: anywhere; }
+.skeleton { display: none; height: 320px; border-radius: var(--r-4); background: var(--bg-2); margin-bottom: var(--sp-7); }
+.fail { display: none; gap: var(--sp-3); align-items: center; padding: var(--sp-3); border-radius: var(--r-3); box-shadow: inset 0 0 0 1px var(--danger); margin-bottom: var(--sp-5); }
+.is-loading .skeleton { display: block; }
+.is-error .fail { display: flex; }
+.is-loading .body, .is-error .body, .is-loading .pager, .is-error .pager { display: none; }
+.pager { display: flex; justify-content: center; align-items: center; gap: var(--sp-4); padding: var(--sp-5) 0 var(--sp-7); }
+.sub { padding-bottom: var(--sp-4); display: flex; gap: var(--sp-3); align-items: baseline; }
+
+.quizzes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.qrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-4); align-items: center; padding: var(--sp-4) var(--sp-5); }
+.qrow a { color: inherit; text-decoration: none; }
+.qrow h3 { font-size: var(--fs-body); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.qrow p { color: var(--fg-2); font-size: var(--fs-small); overflow-wrap: anywhere; }
+.qrow .meta { text-align: right; white-space: nowrap; color: var(--fg-3); font-size: var(--fs-small); display: grid; gap: var(--sp-1); }
+.untitled { color: var(--fg-3); }
+.empty { display: none; justify-items: center; text-align: center; gap: var(--sp-3); padding: var(--sp-8) var(--sp-4); border-radius: var(--r-4); border: 1px dashed var(--line-2); color: var(--fg-2); }
+.is-empty .empty { display: grid; }
+.is-empty .quizzes, .is-empty .pager { display: none; }
+@media (max-width: 640px) { .qrow { grid-template-columns: 1fr; } .qrow .meta { text-align: left; display: flex; gap: var(--sp-3); } }
+.chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.chip { padding: 2px var(--sp-3); border-radius: var(--r-pill); background: var(--bg-0); color: var(--fg-1); box-shadow: inset 0 0 0 1px var(--accent); font-weight: var(--fw-medium); overflow-wrap: anywhere; }
+.badge-danger { background: transparent; color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+.badge-ok { background: transparent; color: var(--success); box-shadow: inset 0 0 0 1px var(--success); }
+.head { padding-top: var(--sp-7); }
+.lead { color: var(--fg-2); max-width: 62ch; padding-bottom: var(--sp-5); }
+.qrow .by { color: var(--fg-3); font-size: var(--fs-small); }
+.qrow .chips { margin-top: var(--sp-2); }
+.count-badge { font-variant-numeric: tabular-nums; }
+
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); padding-bottom: var(--sp-7); }
+.stat { display: grid; gap: var(--sp-2); align-content: start; padding: var(--sp-5); }
+.stat.wide { grid-column: 1 / -1; }
+.stat h2 { font-size: var(--fs-body); font-weight: var(--fw-semibold); color: var(--fg-2); display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
+.stat .num { font-size: var(--fs-display, 48px); font-weight: var(--fw-semibold); letter-spacing: var(--ls-display); line-height: 1; font-variant-numeric: tabular-nums; }
+.stat p { color: var(--fg-2); }
+.stat .go { display: inline-flex; gap: var(--sp-2); align-items: center; color: var(--accent-text); text-decoration: none; font-size: var(--fs-small); margin-top: var(--sp-2); }
+.stat .go:hover { text-decoration: underline; }
+.stat.soon .num { color: var(--fg-3); }
+.bars { list-style: none; margin: var(--sp-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-3); align-items: end; height: 150px; }
+.bars li { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: var(--sp-1); height: 100%; min-width: 0; }
+.bars .v { color: var(--fg-2); font-size: var(--fs-mini); font-variant-numeric: tabular-nums; }
+.bars .col { width: 100%; max-width: 44px; align-self: end; border-radius: var(--r-2) var(--r-2) 0 0; background: var(--accent); min-height: 3px; }
+.bars .col.zero { background: var(--line-2); }
+.bars .d { color: var(--fg-3); font-size: var(--fs-mini); }
+.bars li.today .d { color: var(--accent-text); font-weight: var(--fw-semibold); }
+.nav-user { padding: var(--sp-1) var(--sp-3); display: grid; gap: 2px; } .nav-user span { color: var(--fg-3); font-size: var(--fs-mini); }
+.stat .empty-note { display: none; }
+.is-empty .num { color: var(--fg-3); }
+.is-empty .bars { display: none; }
+.is-empty .empty-note { display: block; }
+.is-empty .go { display: none; }
+.is-loading .cards, .is-error .cards { display: none; }
+@media (max-width: 640px) { .cards { grid-template-columns: minmax(0, 1fr); } .stat .num { font-size: 40px; } .bars { gap: var(--sp-2); } }
+
+.nav-link.has-mark { position: relative; padding-right: var(--sp-7); }
+.nav-mark { position: absolute; top: 2px; right: 6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-pill); background: var(--danger); color: var(--bg-0); font-size: var(--fs-micro); font-weight: var(--fw-semibold); line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--bg-1); }
+.nav-mark[hidden] { display: none; }
+.specimen { display: grid; gap: var(--sp-3); max-width: 400px; margin-top: var(--sp-5); }
+.specimen .row { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: var(--sp-3); color: var(--fg-3); font-size: var(--fs-small); }
+.specimen .box { background: var(--bg-1); border-radius: var(--r-3); padding: var(--sp-1); }
+.specimen .nav-link { pointer-events: none; }
+.note2 { color: var(--fg-2); max-width: 62ch; }
+</style>
+<script>
+  var q = new URLSearchParams(location.search);
+  document.documentElement.dataset.theme = q.get('theme') || 'dark';
+</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="btn btn-ghost btn-icon" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10"/></svg></button>
+  <a class="brand" href="#"><img class="brand-mark" src="../../../apps/web/public/favicon.png" alt="" width="26" height="26"><span class="brand-name">PingPint</span></a>
+  <div class="topbar-end">
+    <div class="lang" role="group" aria-label="Language"><button aria-pressed="false">RO</button><button aria-pressed="true">EN</button></div>
+    <button class="btn btn-ghost btn-icon" aria-label="Switch theme"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg></button>
+    <span class="badge">Admin</span>
+    <button class="btn btn-secondary">Log out</button>
+  </div>
+</header>
+<div class="nav-scrim" data-nav-close></div>
+<nav class="nav" id="nav" aria-label="Main">
+  <div class="nav-head">
+    <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg></span>PingPint</a>
+    <button class="btn btn-ghost btn-icon" data-nav-close aria-label="Close menu"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+  </div>
+  <div class="nav-label">Play</div>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg>Player game</a>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12v8H2zM6 13.5h4"/></svg>Projection screen</a>
+  <div class="nav-label">Host</div>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12v8H2zM6 13.5h4"/></svg>Host dashboard</a>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg>Host game control</a>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg>Event results</a>
+  <div class="nav-label">Admin</div>
+  <a class="nav-link" href="#" aria-current="page"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z"/></svg>Dashboard</a>
+  <a class="nav-link" href="DS-013.admin-users.html"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM3 13.5c.5-2.6 2.5-4 5-4s4.5 1.4 5 4"/></svg>Users</a>
+  <a class="nav-link" href="DS-020.admin-words.html"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5V3h5.5l5.5 5.5L8 14zM5.5 5.5h.01"/></svg>Forbidden words</a>
+  <a class="nav-link has-mark" href="DS-023.admin-review-queue.html"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg>Pending reviews<span class="mark" id="mark" aria-hidden="true">3</span><span class="sr" id="mark-sr"> 3 waiting</span></a>
+  <div class="nav-label">Account</div>
+  <div class="nav-user"><b>Admin</b><span>admin@example.com</span></div>
+  <a class="nav-link" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h3M9 5l3 3-3 3M12 8H6"/></svg>Log out</a>
+  <div class="nav-foot"><button class="nav-link" data-theme-toggle style="background:none;border:0;font:inherit;cursor:pointer;text-align:left"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg>Switch theme</button></div>
+</nav>
+<main class="page">
+<div class="head"><h1>Pending reviews marker</h1><span class="muted">The side menu entry, in every state</span></div>
+<p class="note2">The marker sits in the top right corner of the entry. It shows how many quizzes wait for a decision, “9+” from ten up, and nothing when none wait. A screen reader hears the number after the name of the entry.</p>
+<div class="specimen">
+<div class="row"><span>None</span><div class="box"><a class="nav-link has-mark" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg>Pending reviews</a></div></div><div class="row"><span>3 waiting</span><div class="box"><a class="nav-link has-mark" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg>Pending reviews<span class="mark" aria-hidden="true">3</span><span class="sr"> 3 waiting</span></a></div></div><div class="row"><span>9 waiting</span><div class="box"><a class="nav-link has-mark" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg>Pending reviews<span class="mark" aria-hidden="true">9</span><span class="sr"> 9 waiting</span></a></div></div><div class="row"><span>10 waiting</span><div class="box"><a class="nav-link has-mark" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg>Pending reviews<span class="mark" aria-hidden="true">9+</span><span class="sr"> 10 waiting</span></a></div></div><div class="row"><span>120 waiting</span><div class="box"><a class="nav-link has-mark" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg>Pending reviews<span class="mark" aria-hidden="true">9+</span><span class="sr"> 120 waiting</span></a></div></div>
+</div>
+</main>
+<script src="mock.js"></script>
+<script>
+var n = Number(q.get('count') || 3), mk = document.getElementById('mark'), sr = document.getElementById('mark-sr');
+if (!n) { mk.hidden = true; sr.hidden = true } else { mk.textContent = n > 9 ? '9+' : String(n); sr.textContent = ' ' + n + ' waiting' }
+</script>
+</body>
+</html>

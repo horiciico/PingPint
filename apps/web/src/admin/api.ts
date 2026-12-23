@@ -1,8 +1,9 @@
-import type { AdminQuizView, ForbiddenWord, AdminQuizzesPage, AdminUser, AdminUsersPage, Quiz, ReviewQueuePage, Role } from '@pingpint/shared'
+import type { AdminQuizView, ForbiddenWord, AdminQuizzesPage, AdminUser, AdminUsersPage, AdminStats, Quiz, ReviewQueuePage, Role } from '@pingpint/shared'
 import { json, request } from '../api'
 
-/** The admin API (C-017). Every call throws an ApiError when it fails. */
+/** The admin API (C-017, C-019). Every call throws an ApiError when it fails. */
 export const adminApi = {
+  stats: async () => json<AdminStats>(await request('/api/admin/stats', 'GET')),
   users: async (page: number) => json<AdminUsersPage>(await request(`/api/admin/users?page=${page}`, 'GET')),
   userQuizzes: async (id: string, page: number) =>
     json<AdminQuizzesPage>(await request(`/api/admin/users/${id}/quizzes?page=${page}`, 'GET')),

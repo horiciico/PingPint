@@ -28,7 +28,7 @@ const last = page([person(21)], 3)
 const route = (n: number) => `GET /api/admin/users?page=${n}`
 
 function renderAdmin() {
-  const router = createMemoryRouter(routes, { initialEntries: ['/admin'] })
+  const router = createMemoryRouter(routes, { initialEntries: ['/admin/users'] })
   render(<RouterProvider router={router} />)
   return router
 }
@@ -56,7 +56,7 @@ describe('admin: users (DS-013)', () => {
       return api(path, init)
     })
     renderAdmin()
-    expect(await screen.findByRole('heading', { level: 1, name: 'Admin' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Users' })).toBeTruthy()
     expect((await main().findByRole('status')).textContent).toBe('Loading the users…')
     release()
     await main().findByRole('table')
@@ -111,7 +111,8 @@ describe('admin: users (DS-013)', () => {
 
     fireEvent.click(button('Previous'))
     await main().findByText('Person 11')
-    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+    // The menu's own read of the number of quizzes in review (D-042) is not about paging.
+    expect(fetch.mock.calls.map(([url]) => url).filter((url) => url !== '/api/admin/stats')).toEqual([
       '/api/auth/me',
       '/api/admin/users?page=1',
       '/api/admin/users?page=2',
@@ -192,6 +193,7 @@ describe('admin: users (DS-013)', () => {
       'fetch',
       vi.fn(async (path: string) => {
         if (path === '/api/auth/me') return new Response(JSON.stringify({ user: admin }))
+        if (path === '/api/admin/stats') return new Response(JSON.stringify({ pendingReviews: 0 })) // the menu's marker (D-042), not the page
         if (path.startsWith('/api/admin/')) return new Promise<Response>((resolve) => (settle = resolve))
         return new Response(JSON.stringify({ quizzes: [] })) // the dashboard, once the page is left
       }),

@@ -2,6 +2,7 @@ import { REASON_MAX, type ErrorCode, type Quiz } from '@pingpint/shared'
 import { useCallback, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { adminApi } from '../admin/api'
+import { useRefreshPending } from '../admin/pending'
 import { useLoaded } from '../admin/useLoaded'
 import type { ApiError } from '../api'
 import { ConfirmDialog } from '../components/ConfirmDialog'
@@ -17,6 +18,7 @@ export function AdminQuiz() {
   const load = useCallback(() => adminApi.quiz(id), [id])
   const { data, setData, loading, failure, retry } = useLoaded(load)
   const navigate = useNavigate()
+  const refreshPending = useRefreshPending()
   /** The delete dialog: open or not, the reason typed so far, the call running, and what went wrong. */
   const [asking, setAsking] = useState(false)
   const [reason, setReason] = useState('')
@@ -35,10 +37,12 @@ export function AdminQuiz() {
 
   /** The answer of a decision, or the news that someone else decided first, in which case the quiz is read again. */
   function afterDecision(outcome: 'approved' | 'rejected', quiz: Quiz) {
+    refreshPending()
     setData((current) => current && { ...current, quiz })
     setDecided(outcome)
   }
   function decidedElsewhere() {
+    refreshPending()
     setDecided('conflict')
     retry()
   }
@@ -100,7 +104,7 @@ export function AdminQuiz() {
 
   return (
     <>
-      <Link className="back" to={data ? `/admin/users/${data.owner.id}` : '/admin'}>
+      <Link className="back" to={data ? `/admin/users/${data.owner.id}` : '/admin/users'}>
         <Icon name="back" />
         {data ? data.owner.name : t.admin.backToUsers}
       </Link>

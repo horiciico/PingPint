@@ -137,8 +137,16 @@ test('an admin can log in with the username and open the admin page', async ({ p
   await page.goto('/login')
   await fillLogin(page, ADMIN_USERNAME)
   await expect(page).toHaveURL('/admin')
-  await page.goto('/admin')
-  await expect(page.getByRole('heading', { level: 1, name: 'Admin' })).toBeVisible()
+  // The dashboard (D-041): the quizzes that wait, the live sessions placeholder, and the new users of the week.
+  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Pending reviews' })).toBeVisible()
+  await expect(page.getByRole('region', { name: /^Live sessions/ })).toContainText('Coming soon')
+  await expect(page.getByRole('region', { name: 'New users' }).getByRole('listitem')).toHaveCount(7)
+  // The user list is in the Admin section of the menu.
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Users' }).click()
+  await expect(page).toHaveURL('/admin/users')
+  await expect(page.getByRole('heading', { level: 1, name: 'Users' })).toBeVisible()
 
   // The user list shows ten to a page; the seed holds more than ten accounts.
   const rows = page.getByRole('table').getByRole('row')
@@ -249,7 +257,7 @@ test('an admin can log in with the username and open the admin page', async ({ p
   await other.close()
 
   // The forbidden words: add one in capitals and with diacritics, find it, see it refused twice, remove it.
-  await page.getByRole('link', { name: 'Forbidden words' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'Forbidden words' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Forbidden words' })).toBeVisible()
   await page.getByLabel('New word').fill('Țigară')
   await page.getByRole('button', { name: 'Add' }).click()
@@ -307,6 +315,10 @@ test('an admin can log in with the username and open the admin page', async ({ p
   await rejected.getByRole('button', { name: 'Request another review' }).click()
   await expect(hostPage.getByText('Review requested.')).toBeVisible()
   await page.goto('/admin/review')
+  // The menu marks the entry with the number of quizzes that wait (D-042).
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /^Pending reviews/ }).locator('.nav-mark')).toBeVisible()
+  await page.keyboard.press('Escape')
   await page.getByRole('link', { name: 'Quiz night' }).click()
   await page.getByRole('button', { name: 'Approve' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Quiz approved.' })).toBeVisible()

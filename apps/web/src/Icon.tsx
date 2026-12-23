@@ -64,6 +64,8 @@ const PATHS = {
     </>
   ),
   back: <path d="M13 8H3M7 4 3 8l4 4" />,
+  grid: <path d="M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z" />,
+  tag: <path d="M2.5 8.5V3h5.5l5.5 5.5L8 14zM5.5 5.5h.01" />,
 } as const
 
 export type IconName = keyof typeof PATHS

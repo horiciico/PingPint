@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { RefreshPendingContext, usePendingReviews } from './admin/pending'
 import { useAuth } from './auth/context'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { useI18n } from './i18n/context'
@@ -43,6 +44,7 @@ export function Layout() {
   const [, toggleTheme] = useTheme()
   const { user, isLoading, logout } = useAuth()
   const navigate = useNavigate()
+  const pending = usePendingReviews(user?.role === 'ADMIN' ? user.id : null)
   const [logoutFailed, setLogoutFailed] = useState(false)
   const unsaved = useRef(false)
   const [asking, setAsking] = useState(false)
@@ -176,9 +178,17 @@ export function Layout() {
               {links
                 .filter((l) => l.group === group)
                 .map(({ to, key, icon }) => (
-                  <NavLink key={to} className="nav-link" to={to} end onClick={() => setOpen(false)}>
+                  <NavLink key={to} className={key === 'adminReview' ? 'nav-link has-mark' : 'nav-link'} to={to} end onClick={() => setOpen(false)}>
                     <Icon name={icon} />
                     {t.pages[key]}
+                    {key === 'adminReview' && pending.count > 0 && (
+                      <>
+                        <span className="nav-mark" aria-hidden="true">
+                          {pending.count > 9 ? '9+' : pending.count}
+                        </span>
+                        <span className="sr"> {t.admin.pendingWaiting(pending.count)}</span>
+                      </>
+                    )}
                   </NavLink>
                 ))}
             </div>
@@ -221,7 +231,9 @@ export function Layout() {
 
       <main className="page">
         <UnsavedContext value={unsaved}>
-          <Outlet />
+          <RefreshPendingContext value={pending.refresh}>
+            <Outlet />
+          </RefreshPendingContext>
         </UnsavedContext>
       </main>
     </div>

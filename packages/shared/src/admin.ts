@@ -81,3 +81,16 @@ export interface ReviewQueuePage {
   /** All quizzes that wait, on every page. */
   total: number
 }
+
+/** The numbers on the admin's dashboard (C-019). */
+export interface AdminStats {
+  /** Quizzes waiting for a decision. */
+  pendingReviews: number
+  newUsers: {
+    total: number
+    /** Accounts created in each of the last 7 periods of 24 hours, oldest first; the last ends at `until`. */
+    perDay: number[]
+    /** The server's time of the request, ISO 8601. */
+    until: string
+  }
+}
