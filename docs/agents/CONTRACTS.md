@@ -284,6 +284,7 @@
 - **User row:** `{ id, name, email, role: "HOST" | "ADMIN", createdAt, emailConfirmed, isActive, quizCount, isEnvAdmin, ban }`, where `ban` is `{ reason, until: ISO date | null } | null`: the ban in force, `null` for none or one that has ended. Never the password hash.
 - **Errors:** as in C-007; the new codes are in `packages/shared/src/errors.ts`.
 - **Evidence:** the review queue: plan and mocks (DS-023, DS-024) approved in the chat, 2026-12-23; replaces C-015, whose other routes are copied unchanged; plan and mock (DS-020) approved in the chat, 2026-12-21; bans: plan and mock (DS-018), 2026-12-21; account deletion: plan and mock (DS-017), 2026-12-21; the quiz route: plan and mock (DS-016), 2026-12-21; earlier routes: plan and mocks (DS-014, DS-015), 2026-12-20
+- **Confirmed:** 2026-12-23
 
 ## C-018 · Quiz HTTP API with review decisions
 - **Status:** approved
@@ -302,7 +303,7 @@
 - **Defaults and limits:** texts are trimmed and may be empty (`title` and `text` default to `""`, `description` to `null`). Title 100 characters, description 500, question 300, option 200. At most 100 questions, 4 options each, one marked correct. `timeLimitSec` 5 to 120, default 20; `points` 1 to 10000, default 1000.
 - **Errors:** as in C-005; a field is named by its path, such as `questions.0.options.1.text`.
 - **Evidence:** plan and mocks (DS-024, DS-025, DS-026) approved in the chat, 2026-12-23; replaces C-016. `reviewReason` is the admin's reason while `REJECTED`, and stays while the quiz waits again after a re-request; an approval clears it; otherwise `null`. Admin reads (C-017) return the quiz object too.
-
+- **Confirmed:** 2026-12-23
 
 ## Consumed
 

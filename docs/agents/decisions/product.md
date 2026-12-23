@@ -116,3 +116,4 @@
 - **Rejected:** an email on a decision; a count badge in the side menu; a rejection that lifts when the host edits; a reason chosen from a fixed list; a confirm dialog on Approve
 - **Evidence:** user's answers and approval of the mocks and proposal in the chat, 2026-12-23
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-23
