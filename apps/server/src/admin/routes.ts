@@ -7,6 +7,7 @@ import { requireAdmin, requireAuth, requireNotBanned } from '../auth/guards.js'
 import { accountDeletedMail, quizDeletedMail, type Mailer } from '../auth/mail.js'
 import { getDb } from '../db.js'
 import { parse } from '../parse.js'
+import { createRechecker } from '../quizzes/recheck.js'
 import { FULL, INFO } from '../quizzes/select.js'
 import { banSchema, decisionSchema, reasonSchema, roleSchema, usersQuerySchema, wordSchema } from './schemas.js'
 
@@ -38,6 +39,10 @@ export async function adminRoutes(app: FastifyInstance, { adminEmail, mailer, ap
   app.addHook('onRequest', requireAuth)
   app.addHook('onRequest', requireNotBanned)
   app.addHook('onRequest', requireAdmin)
+
+  // A word that is added is looked for in the quizzes already saved, after the answer (D-040).
+  const recheck = createRechecker(app.log)
+  app.addHook('onClose', () => recheck.idle())
 
   const toRow = ({ emailVerifiedAt, createdAt, _count, bannedAt, bannedUntil, banReason, ...user }: NonNullable<Awaited<ReturnType<typeof readRow>>>): AdminUser => ({
     ...user,
@@ -255,6 +260,7 @@ export async function adminRoutes(app: FastifyInstance, { adminEmail, mailer, ap
     const { count } = await db.forbiddenWord.createMany({ data: { word: input.word }, skipDuplicates: true })
     if (count === 0) return reply.code(409).send(problem('word_exists'))
     const word = await db.forbiddenWord.findUniqueOrThrow({ where: { word: input.word }, select: { id: true, word: true } })
+    recheck.start([input.word])
     return reply.code(201).send({ word })
   })
 
